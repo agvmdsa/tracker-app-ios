@@ -1,0 +1,39 @@
+name: iOS
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "applications/ios/**"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    paths:
+      - "applications/ios/**"
+      - ".github/workflows/ios.yml"
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # The project builds with Xcode 26 (iOS 26 SDK); the image's default Xcode is used.
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: applications/ios
+    steps:
+      - uses: actions/checkout@v4
+
+      # Whichever iPhone simulator the image has: the names change with each Xcode.
+      - name: Pick a simulator
+        run: echo "SIM=$(xcrun simctl list devices available | grep -m1 -o 'iPhone [^(]*' | sed 's/ *$//')" >> "$GITHUB_ENV"
+
+      # `make test` also writes Secrets.swift from its example: it is gitignored but compiled in, and
+      # the placeholder key is enough (nothing here talks to the real API).
+      - name: Unit tests
+        run: make test SIM="$SIM"
+
+      - name: Tests of the scripts
+        run: make test-scripts
