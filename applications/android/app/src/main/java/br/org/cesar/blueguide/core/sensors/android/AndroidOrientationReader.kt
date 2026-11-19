@@ -17,11 +17,11 @@ import javax.inject.Inject
  * than a single raw accelerometer sample, same reasoning as the iOS reader.
  *
  * `getOrientation()` returns `[azimuth, pitch, roll]` (its own, fixed order) — mapped here
- * to this app's `yaw/pitch/roll` names, but Android's axis convention is not the same as
- * `CMDeviceMotion`'s `xArbitraryZVertical` attitude the iOS reader uses. Both are "radians,
- * yaw not tied to true/magnetic north", but a model trained on one platform's values should
- * not assume the other's agree on sign or zero point — the fingerprint recording's metadata
- * documents which convention a given file used.
+ * to this app's `yaw/pitch/roll` names. The rotation vector sensor fuses the magnetometer, so
+ * the azimuth is measured from magnetic north, and the iOS reader reports the same angles with
+ * the same signs (from CoreMotion's gravity and magnetic field), so a model trained on one
+ * platform's values can read the other's. The fingerprint recording's metadata documents the
+ * convention.
  */
 class AndroidOrientationReader @Inject constructor(@ApplicationContext context: Context) : DeviceMotionReading, SensorEventListener {
 

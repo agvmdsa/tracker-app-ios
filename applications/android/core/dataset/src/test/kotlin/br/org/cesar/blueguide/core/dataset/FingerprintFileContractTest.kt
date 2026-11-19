@@ -105,7 +105,7 @@ class FingerprintFileContractTest {
         assertEquals(metadata, FingerprintRecordingMetadata.fromJson(Fixtures.text("fingerprint_metadata.json")))
     }
 
-    /** What phones recorded before version 2, and the iOS app still writes. */
+    /** What phones recorded before version 2, on either app. */
     @Test
     fun `a version 1 json reads, without a positioning setup`() {
         val old = FingerprintRecordingMetadata.fromJson(Fixtures.text("fingerprint_metadata_v1.json"))

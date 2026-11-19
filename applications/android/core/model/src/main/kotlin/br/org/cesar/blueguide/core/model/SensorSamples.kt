@@ -6,11 +6,11 @@ package br.org.cesar.blueguide.core.model
  * how the body might be blocking the antenna), as opposed to a single raw accelerometer
  * sample, which mixes gravity and actual movement into the same three numbers.
  *
- * Axis convention differs from iOS by construction (`AndroidOrientationReader` derives
- * these from `SensorManager`'s `getOrientation()`, a different sensor-fusion API than
- * `CMDeviceMotion`'s `xArbitraryZVertical` attitude) — both are "roll/pitch/yaw in radians,
- * yaw not tied to true/magnetic north", but not guaranteed to agree on sign or zero point.
- * The fingerprint recording's metadata documents which convention a given file used.
+ * Roll, pitch and yaw are `SensorManager.getOrientation()`'s (`AndroidOrientationReader`
+ * derives them from the rotation vector sensor, which fuses the magnetometer, so yaw is the
+ * azimuth from magnetic north). The iOS app reports the same angles with the same sign and zero
+ * point, from CoreMotion's gravity and magnetic field. The fingerprint recording's metadata
+ * documents the convention a given file used.
  */
 data class DeviceMotionSample(val roll: Double, val pitch: Double, val yaw: Double)
 
@@ -44,7 +44,7 @@ enum class MotionActivityState(val wireValue: String) {
     }
 }
 
-/** [confidence] is 0-100 (the platform's own `DetectedActivity.confidence` range) — a
- *  different scale from the iOS app's 0/1/2, documented in the recording's metadata rather
- *  than remapped, so nothing is lost or invented converting between them. */
+/** [confidence] is 0-100 (the platform's own `DetectedActivity.confidence` range). The iOS app
+ *  writes the same scale: CoreMotion only reports low/medium/high, which it maps to 33/67/100,
+ *  so a 67 from an iPhone is a coarse "medium", not a measured percentage. */
 data class MotionActivitySample(val state: MotionActivityState, val confidence: Int)

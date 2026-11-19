@@ -115,13 +115,16 @@ class CsvFingerprintRecordingStore @Inject constructor(
             recordsPerBeacon = info.recordsPerBeacon.mapKeys { it.key.value },
             scanApi = "Android BluetoothLeScanner.startScan, service UUID filter, SCAN_MODE_LOW_LATENCY",
             orientationConvention = "radians, SensorManager TYPE_ROTATION_VECTOR via getOrientation() " +
-                "(yaw=azimuth, then pitch, then roll, Android's own axis convention — see AndroidOrientationReader); " +
-                "yaw is relative, not tied to true/magnetic north",
+                "(yaw=azimuth, 0 = the top of the phone toward magnetic north, positive clockwise seen " +
+                "from above; then pitch, -pi/2 held upright, top up; then roll, positive when the right " +
+                "edge goes down); the iOS app reports the same angles, so yaw is tied to magnetic north",
             orientationRateHz = ORIENTATION_RATE_HZ,
-            altitudeConvention = "metres, SensorManager.getAltitude() relative to the barometric pressure " +
-                "recorded when this recording started — not sea level or a floor number; pressure in kPa",
+            altitudeConvention = "metres, SensorManager.getAltitude() relative to the first barometric " +
+                "pressure reading since the recorder started listening (when the collector screen " +
+                "opened, not when this recording started) — not sea level or a floor number; pressure in kPa",
             motionActivityConvention = "DetectedActivity type mapped to stationary/walking/running/automotive/" +
-                "cycling/unknown; confidence 0-100 (Android's own scale — NOT the iOS app's 0/1/2); an empty " +
+                "cycling/unknown; confidence 0-100 (the iOS app uses the same scale, but CoreMotion only " +
+                "reports low/medium/high, which it maps to 33/67/100); an empty " +
                 "row value means no update had arrived yet or permission wasn't granted, not literally 'unknown'",
             beacons = info.setup.anchors.sortedBy { it.id.value }.map(FingerprintRecordingMetadata.BeaconSnapshot::of),
             positioning = FingerprintRecordingMetadata.PositioningSnapshot.of(info.setup)

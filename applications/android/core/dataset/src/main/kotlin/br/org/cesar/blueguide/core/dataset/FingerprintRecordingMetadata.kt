@@ -59,8 +59,7 @@ data class FingerprintRecordingMetadata(
      *  copy, not a reference: moving a beacon later doesn't rewrite recordings made before. */
     val beacons: List<BeaconSnapshot>,
     /** How the app would have placed the phone during the recording, so it can be replayed
-     *  exactly. Since version 2; null in older files and in the iOS app's, which doesn't write
-     *  it yet. */
+     *  exactly. Since version 2, which both apps write; null in older files. */
     val positioning: PositioningSnapshot? = null
 ) {
     /** The beacons as the anchors the positioning engine ranges. */
