@@ -22,6 +22,8 @@ struct ARAnchorCaptureView: View {
     @Environment(\.anchorStore) private var anchorStore: AnchorStore
     @State private var selectedBeaconID: BeaconID?
 
+    @State private var scanListener: ScanListener?
+
     var body: some View {
         ZStack(alignment: .bottom) {
             ARCameraPreview(session: tracker.session)
@@ -67,11 +69,13 @@ struct ARAnchorCaptureView: View {
         }
         .onAppear {
             tracker.start()
-            scanner.startScanning()
+            // Only the scanner's list of nearby beacons is used here, not each advertisement.
+            scanListener = scanner.listen { _ in }
         }
         .onDisappear {
             tracker.stop()
-            scanner.stopScanning()
+            scanListener?.cancel()
+            scanListener = nil
         }
     }
 

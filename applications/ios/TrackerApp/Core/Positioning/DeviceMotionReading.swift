@@ -1,13 +1,12 @@
 import Foundation
 
-/// The phone's attitude (orientation), in radians, from CoreMotion's sensor fusion
-/// (accelerometer + gyroscope, and the magnetometer where available) rather than a single raw
-/// accelerometer sample — this is what makes the reading tell how the phone is being held (and so
-/// how the body might be blocking the antenna), without gravity and actual movement mixed into
-/// the same three numbers the way a raw accelerometer reading has them. `roll`/`pitch` are tilt
-/// relative to gravity; `yaw` turns with the phone around the vertical axis but, with this
-/// reader's reference frame, isn't tied to true/magnetic north, so only relative changes in `yaw`
-/// are meaningful, not its absolute value.
+/// The phone's attitude (orientation), in radians, the way the Android app's
+/// `SensorManager.getOrientation()` reports it, so both apps' recordings agree: `yaw` is the azimuth
+/// (0 when the top of the phone points to magnetic north, positive clockwise seen from above), `pitch`
+/// is -pi/2 when the phone is held upright, and `roll` is positive when its right edge goes down.
+/// `DeviceMotionSample.init(gravity:magneticField:)` computes it from gravity and Earth's magnetic
+/// field, which is what makes the reading tell how the phone is being held (and so how the body might
+/// be blocking the antenna). `yaw` depends on the compass, so it is only as good as its calibration.
 struct DeviceMotionSample: Equatable {
     let roll: Double
     let pitch: Double

@@ -6,22 +6,18 @@ struct ObserverView: View {
     @Environment(\.beaconScanner) private var scanner: any BeaconScanning
     @Environment(\.anchorStore) private var anchorStore: AnchorStore
     @Environment(\.savedLocationStore) private var savedLocationStore: SavedLocationStore
-    @State private var engine: PositioningEngine?
+    @State private var session: PositioningSession?
     @State private var pendingBeaconID: BeaconID?
     @State private var isARCaptureActive = false
     @State private var isSavingLocation = false
     @State private var newLocationLabel = ""
-    @AppStorage("trackerapp.positioning.centerRSSI") private var centerRSSI = PathLossModel.defaultCenterRSSI
-    @AppStorage("trackerapp.positioning.touchRSSI") private var touchRSSI = PathLossModel.defaultTouchRSSI
-    @AppStorage("trackerapp.positioning.isSpeedLimited") private var isSpeedLimited = true
-    @AppStorage("trackerapp.positioning.maxSpeedKmh") private var maxSpeedKmh = MotionLimit.defaultMaxSpeedKmh
-
-    private var speedLimit: Double? { isSpeedLimited ? maxSpeedKmh : nil }
+    @Environment(\.calibrationStore) private var calibrationStore: CalibrationStore
 
     var body: some View {
+        @Bindable var calibration = calibrationStore
         List {
             Section("Mapa") {
-                PositionMapView(anchors: anchorStore.anchors, ranges: engine?.anchorRanges ?? [], fix: engine?.fix)
+                PositionMapView(anchors: anchorStore.anchors, ranges: session?.anchorRanges ?? [], fix: session?.fix)
                     .frame(height: 300)
                     .listRowInsets(EdgeInsets())
                 MapLegend()
@@ -31,7 +27,7 @@ struct ObserverView: View {
             }
 
             Section("Posição estimada") {
-                if let fix = engine?.fix {
+                if let fix = session?.fix {
                     Text(String(format: "x: %.2f m   y: %.2f m", fix.position.x, fix.position.y))
                         .font(.headline)
                     Text(String(format: "incerteza: %.2f m", fix.uncertaintyMeters))
@@ -49,8 +45,8 @@ struct ObserverView: View {
                         .foregroundStyle(.secondary)
                 }
                 ForEach(savedLocationStore.locations) { location in
-                    if let engine {
-                        NavigationLink(destination: NavigateToLocationView(target: location, engine: engine)) {
+                    if let session {
+                        NavigationLink(destination: NavigateToLocationView(target: location, session: session)) {
                             VStack(alignment: .leading) {
                                 Text(location.label).bold()
                                 Text(String(format: "(%.1f, %.1f) m", location.position.x, location.position.y))
@@ -69,7 +65,7 @@ struct ObserverView: View {
                     newLocationLabel = ""
                     isSavingLocation = true
                 }
-                .disabled(engine?.fix == nil)
+                .disabled(session?.fix == nil)
             }
 
             Section("Âncoras configuradas") {
@@ -118,63 +114,63 @@ struct ObserverView: View {
             }
 
             Section {
-                Stepper(value: $centerRSSI, in: -100...(-30), step: 1) {
+                Stepper(value: $calibration.centerRSSI, in: -100...(-30), step: 1) {
                     HStack {
                         Text("RSSI no centro")
                         Spacer()
-                        Text(String(format: "%.0f dBm", centerRSSI))
+                        Text(String(format: "%.0f dBm", calibrationStore.centerRSSI))
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                     }
                 }
                 Button {
-                    if let current = engine?.currentCenterRSSI {
-                        centerRSSI = current.rounded()
+                    if let current = session?.currentCenterRSSI {
+                        calibrationStore.centerRSSI = current.rounded()
                     }
                 } label: {
-                    if let current = engine?.currentCenterRSSI {
+                    if let current = session?.currentCenterRSSI {
                         Text(String(format: "Usar a leitura de agora (%.0f dBm)", current))
                     } else {
                         Text("Usar a leitura de agora")
                     }
                 }
-                .disabled(engine?.currentCenterRSSI == nil)
+                .disabled(session?.currentCenterRSSI == nil)
 
-                Stepper(value: $touchRSSI, in: -60...(-10), step: 1) {
+                Stepper(value: $calibration.touchRSSI, in: -60...(-10), step: 1) {
                     HStack {
                         Text("RSSI encostado")
                         Spacer()
-                        Text(String(format: "%.0f dBm", touchRSSI))
+                        Text(String(format: "%.0f dBm", calibrationStore.touchRSSI))
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                     }
                 }
                 Button {
-                    if let current = engine?.currentTouchRSSI {
-                        touchRSSI = current.rounded()
+                    if let current = session?.currentTouchRSSI {
+                        calibrationStore.touchRSSI = current.rounded()
                     }
                 } label: {
-                    if let current = engine?.currentTouchRSSI {
+                    if let current = session?.currentTouchRSSI {
                         Text(String(format: "Usar a leitura de agora (%.0f dBm)", current))
                     } else {
                         Text("Usar a leitura de agora")
                     }
                 }
-                .disabled(engine?.currentTouchRSSI == nil)
+                .disabled(session?.currentTouchRSSI == nil)
 
-                Toggle("Limitar pela velocidade", isOn: $isSpeedLimited)
-                Stepper(value: $maxSpeedKmh, in: MotionLimit.speedRangeKmh, step: MotionLimit.speedStepKmh) {
+                Toggle("Limitar pela velocidade", isOn: $calibration.isSpeedLimited)
+                Stepper(value: $calibration.maxSpeedKmh, in: MotionLimit.speedRangeKmh, step: MotionLimit.speedStepKmh) {
                     HStack {
                         Text("Velocidade máxima")
                         Spacer()
-                        Text(String(format: "%.1f km/h", maxSpeedKmh).replacingOccurrences(of: ".", with: ","))
+                        Text(String(format: "%.1f km/h", calibrationStore.maxSpeedKmh).replacingOccurrences(of: ".", with: ","))
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                     }
                 }
-                .disabled(!isSpeedLimited)
+                .disabled(!calibrationStore.isSpeedLimited)
 
-                if let calibration = engine?.calibration {
+                if let calibration = session?.calibration {
                     Text(calibrationSummary(calibration))
                         .font(.caption)
                         .foregroundStyle(calibration.usesTouchRSSI ? Color.secondary : Color.orange)
@@ -204,38 +200,29 @@ struct ObserverView: View {
         .alert("Salvar posição atual", isPresented: $isSavingLocation) {
             TextField("Nome (ex: Meu carro)", text: $newLocationLabel)
             Button("Salvar") {
-                guard let position = engine?.fix?.position else { return }
+                guard let position = session?.fix?.position else { return }
                 let label = newLocationLabel.trimmingCharacters(in: .whitespaces)
                 savedLocationStore.save(label: label.isEmpty ? "Local salvo" : label, position: position)
             }
             Button("Cancelar", role: .cancel) {}
         }
         .onAppear {
-            let newEngine = PositioningEngine(
+            let newSession = PositioningSession(
                 scanner: scanner,
                 anchorStore: anchorStore,
+                calibrationStore: calibrationStore,
                 reporter: PositioningAPIClient()
             )
-            engine = newEngine
-            newEngine.centerRSSI = centerRSSI
-            newEngine.touchRSSI = touchRSSI
-            newEngine.maxSpeedKmh = speedLimit
-            newEngine.start()
+            session = newSession
+            newSession.start()
         }
-        .onChange(of: centerRSSI) { _, newValue in
-            engine?.centerRSSI = newValue
-            engine?.refresh()
-        }
-        .onChange(of: touchRSSI) { _, newValue in
-            engine?.touchRSSI = newValue
-            engine?.refresh()
-        }
-        .onChange(of: speedLimit) { _, newValue in
-            engine?.maxSpeedKmh = newValue
+        // A new calibration or anchor shows at once, from the last refresh's readings.
+        .onChange(of: calibrationStore.positioningSetup(anchors: anchorStore.anchors)) { _, _ in
+            session?.setupChanged()
         }
         .onDisappear {
-            engine?.stop()
-            engine = nil
+            session?.stop()
+            session = nil
         }
     }
 
@@ -268,7 +255,7 @@ enum MapPalette {
 }
 
 /// A top-down map: the beacons where they were placed, a ring around each one as far as its RSSI says
-/// the iPhone is, and the iPhone where the multilateration puts it. It reads the engine's state, so it
+/// the iPhone is, and the iPhone where the multilateration puts it. It reads the session's state, so it
 /// follows every refresh, and the movement is animated so it glides instead of jumping.
 struct PositionMapView: View {
     let anchors: [Anchor]

@@ -2,11 +2,11 @@ import SwiftUI
 
 struct NavigateToLocationView: View {
     let target: SavedLocation
-    let engine: PositioningEngine
+    let session: PositioningSession
 
     var body: some View {
         VStack(spacing: 28) {
-            if let current = engine.fix?.position {
+            if let current = session.fix?.position {
                 Image(systemName: "location.north.fill")
                     .font(.system(size: 72))
                     .foregroundStyle(.blue)
@@ -51,13 +51,13 @@ struct NavigateToLocationView: View {
         anchorC: BeaconSighting(beaconID: anchorC, rssi: -70, seenAt: Date()),
     ])
 
-    let engine = PositioningEngine(scanner: scanner, anchorStore: anchorStore)
-    engine.refresh()
+    let session = PositioningSession(scanner: scanner, anchorStore: anchorStore, calibrationStore: CalibrationStore())
+    session.refresh()
 
     return NavigationView {
         NavigateToLocationView(
             target: SavedLocation(id: UUID(), label: "Meu carro", position: Point2D(x: 5, y: 8), savedAt: Date()),
-            engine: engine
+            session: session
         )
     }
 }

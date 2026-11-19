@@ -12,6 +12,14 @@ private struct AnchorStoreKey: EnvironmentKey {
     static let defaultValue = AnchorStore()
 }
 
+private struct CalibrationStoreKey: EnvironmentKey {
+    static let defaultValue = CalibrationStore()
+}
+
+private struct FingerprintUploadQueueKey: EnvironmentKey {
+    static let defaultValue = FingerprintUploadQueue(upload: RecordingUpload(api: PositioningAPIClient()))
+}
+
 private struct ARPositionTrackingKey: EnvironmentKey {
     static let defaultValue: any ARPositionTracking = ARPositionTracker()
 }
@@ -46,6 +54,17 @@ extension EnvironmentValues {
     var anchorStore: AnchorStore {
         get { self[AnchorStoreKey.self] }
         set { self[AnchorStoreKey.self] = newValue }
+    }
+
+    var calibrationStore: CalibrationStore {
+        get { self[CalibrationStoreKey.self] }
+        set { self[CalibrationStoreKey.self] = newValue }
+    }
+
+    /// One for the whole app, so an upload outlives the screen that started it.
+    var fingerprintUploads: FingerprintUploadQueue {
+        get { self[FingerprintUploadQueueKey.self] }
+        set { self[FingerprintUploadQueueKey.self] = newValue }
     }
 
     var arPositionTracker: any ARPositionTracking {

@@ -14,6 +14,16 @@
 		0E3F16CE0D9FC2EDD09615DA /* ARPositionTracking.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122486DBAB88ED59DE4A0829 /* ARPositionTracking.swift */; };
 		1327A92D590CA2C39C651716 /* AnchorPositionEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D4DB0E7E1E098ADBCD33DB5 /* AnchorPositionEditor.swift */; };
 		1483957E7DFE5989388F31FC /* PositioningTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED3DE53F020F6CD8150D6B37 /* PositioningTests.swift */; };
+		02C72BBB8AD19DD895484900 /* FingerprintUploadQueueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 595DF4F6E5FB2B493FFBF008 /* FingerprintUploadQueueTests.swift */; };
+		2555537BCD75575988AEBFA9 /* RecordingUploadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A9DD1B43C5EB7CAB311D356 /* RecordingUploadTests.swift */; };
+		0D139303ACD36E2D772B40CE /* FingerprintRecordingStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2ACC85FF467EBEA71E3184C9 /* FingerprintRecordingStoreTests.swift */; };
+		18C0932566B6E9A810CF5A1E /* FingerprintCSVTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72704B1F12F182175F61529D /* FingerprintCSVTests.swift */; };
+		9CCFF9F0008227D16F0B138C /* ContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A05BE1A566E843AC4D55B3F /* ContractTests.swift */; };
+		3B3C9CFDB7B01E0D871A2995 /* ContractFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B39DD63EB77B1236EFC7210 /* ContractFixtures.swift */; };
+		C38556463D2A29FAD1AB9B85 /* PathLossPositioningEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3BF8630BDB34D97FBFF4E10 /* PathLossPositioningEngineTests.swift */; };
+		88FC4444EE7DCD7E15A5A359 /* PositioningScenarios.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96D5BC67AD348E94FCA98B11 /* PositioningScenarios.swift */; };
+		FFC22863B4F57ED6D5DDE2E9 /* CalibrationStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54A0E124C1BAE383F0A21629 /* CalibrationStoreTests.swift */; };
+		53C1CEC9ED899F23F657CE04 /* ScanListenersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1D0A27CA0AD1232D7168197 /* ScanListenersTests.swift */; };
 		1EECF39FBCA7119E4AE5F7CF /* ProximityTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A3EF66CD4261D558C80E98 /* ProximityTracker.swift */; };
 		2849F5ECE631236BBAD84856 /* NavigateToLocationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5326BC2A5756FCFBA7532F2E /* NavigateToLocationView.swift */; };
 		2FB87CA1912A5A29D19213F5 /* HandshakeChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97EB6440A1B62608F1EC436D /* HandshakeChannel.swift */; };
@@ -25,7 +35,15 @@
 		4CF1EDB1924A77191CB93BA3 /* EnvironmentValues+Managers.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD5A1D50367633A63605ECD8 /* EnvironmentValues+Managers.swift */; };
 		5354171F4EDC7A93970C4B47 /* BLEHandshake.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A434BEF72BFECEAB964A146 /* BLEHandshake.swift */; };
 		55EF7BD176FD2CA3F1B1AA08 /* BeaconScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73210D805147A7EFD959BA63 /* BeaconScanner.swift */; };
-		59F620F3D6256160983BCF86 /* PositioningEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BFCCF757915E07BEC77C5E5 /* PositioningEngine.swift */; };
+		59F620F3D6256160983BCF86 /* PositioningSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BFCCF757915E07BEC77C5E5 /* PositioningSession.swift */; };
+		498DCDEEE27A1B35463610C3 /* FingerprintUpload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 614B7E248227A79E197A2192 /* FingerprintUpload.swift */; };
+		BBD5B12A25ABC0ADAF71E155 /* FingerprintRecordingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F1BCA171B71FB4FAF9525F3 /* FingerprintRecordingStore.swift */; };
+		B3DE7B7AE6AA539132A2B936 /* FingerprintCSV.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25D913F00C09DFAF350B0BBA /* FingerprintCSV.swift */; };
+		EFA771591AE5547ABB58F6D7 /* CalibrationStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F858509F2EF9F733A783397 /* CalibrationStore.swift */; };
+		44FE308107D10A317B7B4198 /* PositioningReplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2909FEFA419BB9F23BA8987 /* PositioningReplay.swift */; };
+		9C68C0C3B2F9ECC72DBF13B8 /* PathLossPositioningEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ADA1C2067F4B575C4573C23 /* PathLossPositioningEngine.swift */; };
+		362F96376DB77C42A927130D /* PositionEstimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 146A5B3B24C1CB2B026D5CB0 /* PositionEstimator.swift */; };
+		96FE61C043934FB77C186C0C /* PositioningEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6448302DB7392124D60707FE /* PositioningEngine.swift */; };
 		5C14A5BA2E49B77C0FAA6926 /* PositioningPreviewFakes.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCDFDB3F7D214ACC4B101DDC /* PositioningPreviewFakes.swift */; };
 		5C1D4036A1A906BAB604258A /* UWBManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F6526C0A9AD158D22944812 /* UWBManager.swift */; };
 		5C5B53E7FDF8EFF3F876F40D /* BLEHandshakeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91D5A2546BF3FA9E036BA20F /* BLEHandshakeTests.swift */; };
@@ -82,7 +100,15 @@
 		007ACF35B52B1DAF1B483383 /* TrackerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerApp.swift; sourceTree = "<group>"; };
 		06D2A5EA6C42151C9D837CD8 /* ProximityTracking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProximityTracking.swift; sourceTree = "<group>"; };
 		090F8A62C92128CAA3092C81 /* Multilateration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Multilateration.swift; sourceTree = "<group>"; };
-		0BFCCF757915E07BEC77C5E5 /* PositioningEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PositioningEngine.swift; sourceTree = "<group>"; };
+		0BFCCF757915E07BEC77C5E5 /* PositioningSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PositioningSession.swift; sourceTree = "<group>"; };
+		614B7E248227A79E197A2192 /* FingerprintUpload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FingerprintUpload.swift; sourceTree = "<group>"; };
+		7F1BCA171B71FB4FAF9525F3 /* FingerprintRecordingStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FingerprintRecordingStore.swift; sourceTree = "<group>"; };
+		25D913F00C09DFAF350B0BBA /* FingerprintCSV.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FingerprintCSV.swift; sourceTree = "<group>"; };
+		7F858509F2EF9F733A783397 /* CalibrationStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalibrationStore.swift; sourceTree = "<group>"; };
+		E2909FEFA419BB9F23BA8987 /* PositioningReplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PositioningReplay.swift; sourceTree = "<group>"; };
+		3ADA1C2067F4B575C4573C23 /* PathLossPositioningEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PathLossPositioningEngine.swift; sourceTree = "<group>"; };
+		146A5B3B24C1CB2B026D5CB0 /* PositionEstimator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PositionEstimator.swift; sourceTree = "<group>"; };
+		6448302DB7392124D60707FE /* PositioningEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PositioningEngine.swift; sourceTree = "<group>"; };
 		0C83E489EA7DEACFEED2123B /* BeaconIDTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeaconIDTests.swift; sourceTree = "<group>"; };
 		0F6526C0A9AD158D22944812 /* UWBManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UWBManager.swift; sourceTree = "<group>"; };
 		1045D8F6BB1EE6A27F5ECB6D /* Point2D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Point2D.swift; sourceTree = "<group>"; };
@@ -132,6 +158,16 @@
 		E10DEF21ACE2311185263682 /* BeaconSighting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeaconSighting.swift; sourceTree = "<group>"; };
 		E93860EA18C14D02A6C521D7 /* UWBManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UWBManagerTests.swift; sourceTree = "<group>"; };
 		ED3DE53F020F6CD8150D6B37 /* PositioningTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PositioningTests.swift; sourceTree = "<group>"; };
+		595DF4F6E5FB2B493FFBF008 /* FingerprintUploadQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FingerprintUploadQueueTests.swift; sourceTree = "<group>"; };
+		1A9DD1B43C5EB7CAB311D356 /* RecordingUploadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingUploadTests.swift; sourceTree = "<group>"; };
+		2ACC85FF467EBEA71E3184C9 /* FingerprintRecordingStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FingerprintRecordingStoreTests.swift; sourceTree = "<group>"; };
+		72704B1F12F182175F61529D /* FingerprintCSVTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FingerprintCSVTests.swift; sourceTree = "<group>"; };
+		7A05BE1A566E843AC4D55B3F /* ContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractTests.swift; sourceTree = "<group>"; };
+		1B39DD63EB77B1236EFC7210 /* ContractFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractFixtures.swift; sourceTree = "<group>"; };
+		B3BF8630BDB34D97FBFF4E10 /* PathLossPositioningEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PathLossPositioningEngineTests.swift; sourceTree = "<group>"; };
+		96D5BC67AD348E94FCA98B11 /* PositioningScenarios.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PositioningScenarios.swift; sourceTree = "<group>"; };
+		54A0E124C1BAE383F0A21629 /* CalibrationStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalibrationStoreTests.swift; sourceTree = "<group>"; };
+		D1D0A27CA0AD1232D7168197 /* ScanListenersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanListenersTests.swift; sourceTree = "<group>"; };
 		EE916B23505F772D712C1AE9 /* EnvironmentValues+Positioning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EnvironmentValues+Positioning.swift"; sourceTree = "<group>"; };
 		EE947435DB967D7A19A6062E /* BeaconID.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeaconID.swift; sourceTree = "<group>"; };
 		F14B29308C4CBD4720D76EEC /* SavedLocationStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedLocationStore.swift; sourceTree = "<group>"; };
@@ -244,7 +280,15 @@
 				B8E740EFEB6C510CB564D305 /* BeaconScanning.swift */,
 				73210D805147A7EFD959BA63 /* BeaconScanner.swift */,
 				1FD3CDEB0B5A211FF656A37F /* AnchorStore.swift */,
-				0BFCCF757915E07BEC77C5E5 /* PositioningEngine.swift */,
+				0BFCCF757915E07BEC77C5E5 /* PositioningSession.swift */,
+				614B7E248227A79E197A2192 /* FingerprintUpload.swift */,
+				7F1BCA171B71FB4FAF9525F3 /* FingerprintRecordingStore.swift */,
+				25D913F00C09DFAF350B0BBA /* FingerprintCSV.swift */,
+				7F858509F2EF9F733A783397 /* CalibrationStore.swift */,
+				E2909FEFA419BB9F23BA8987 /* PositioningReplay.swift */,
+				3ADA1C2067F4B575C4573C23 /* PathLossPositioningEngine.swift */,
+				146A5B3B24C1CB2B026D5CB0 /* PositionEstimator.swift */,
+				6448302DB7392124D60707FE /* PositioningEngine.swift */,
 				57DA62D3129370861CA9F021 /* PositioningReporting.swift */,
 				35A4DA66FFD50BC3B7A67D38 /* FingerprintUploading.swift */,
 				30524E0DD07A4CFB23211676 /* PositioningAPIClient.swift */,
@@ -271,6 +315,16 @@
 			children = (
 				E93860EA18C14D02A6C521D7 /* UWBManagerTests.swift */,
 				ED3DE53F020F6CD8150D6B37 /* PositioningTests.swift */,
+				595DF4F6E5FB2B493FFBF008 /* FingerprintUploadQueueTests.swift */,
+				1A9DD1B43C5EB7CAB311D356 /* RecordingUploadTests.swift */,
+				2ACC85FF467EBEA71E3184C9 /* FingerprintRecordingStoreTests.swift */,
+				72704B1F12F182175F61529D /* FingerprintCSVTests.swift */,
+				7A05BE1A566E843AC4D55B3F /* ContractTests.swift */,
+				1B39DD63EB77B1236EFC7210 /* ContractFixtures.swift */,
+				B3BF8630BDB34D97FBFF4E10 /* PathLossPositioningEngineTests.swift */,
+				96D5BC67AD348E94FCA98B11 /* PositioningScenarios.swift */,
+				54A0E124C1BAE383F0A21629 /* CalibrationStoreTests.swift */,
+				D1D0A27CA0AD1232D7168197 /* ScanListenersTests.swift */,
 				0C83E489EA7DEACFEED2123B /* BeaconIDTests.swift */,
 				91D5A2546BF3FA9E036BA20F /* BLEHandshakeTests.swift */,
 				38D23574686F211E6D22CCBB /* ProximityTrackerTests.swift */,
@@ -371,7 +425,15 @@
 				0592133BD9F543E105224D9A /* BeaconScanning.swift in Sources */,
 				55EF7BD176FD2CA3F1B1AA08 /* BeaconScanner.swift in Sources */,
 				F662DD02D49D978D56891744 /* AnchorStore.swift in Sources */,
-				59F620F3D6256160983BCF86 /* PositioningEngine.swift in Sources */,
+				59F620F3D6256160983BCF86 /* PositioningSession.swift in Sources */,
+				498DCDEEE27A1B35463610C3 /* FingerprintUpload.swift in Sources */,
+				BBD5B12A25ABC0ADAF71E155 /* FingerprintRecordingStore.swift in Sources */,
+				B3DE7B7AE6AA539132A2B936 /* FingerprintCSV.swift in Sources */,
+				EFA771591AE5547ABB58F6D7 /* CalibrationStore.swift in Sources */,
+				44FE308107D10A317B7B4198 /* PositioningReplay.swift in Sources */,
+				9C68C0C3B2F9ECC72DBF13B8 /* PathLossPositioningEngine.swift in Sources */,
+				362F96376DB77C42A927130D /* PositionEstimator.swift in Sources */,
+				96FE61C043934FB77C186C0C /* PositioningEngine.swift in Sources */,
 				775E98163F33433EE7BB2D83 /* PositioningReporting.swift in Sources */,
 				423BA3DC5E0B0F84D8AF5515 /* FingerprintUploading.swift in Sources */,
 				8AB635B98CC4D2FA42543424 /* PositioningAPIClient.swift in Sources */,
@@ -413,6 +475,16 @@
 			files = (
 				782ADFAAA9875E62B74F803E /* UWBManagerTests.swift in Sources */,
 				1483957E7DFE5989388F31FC /* PositioningTests.swift in Sources */,
+				02C72BBB8AD19DD895484900 /* FingerprintUploadQueueTests.swift in Sources */,
+				2555537BCD75575988AEBFA9 /* RecordingUploadTests.swift in Sources */,
+				0D139303ACD36E2D772B40CE /* FingerprintRecordingStoreTests.swift in Sources */,
+				18C0932566B6E9A810CF5A1E /* FingerprintCSVTests.swift in Sources */,
+				9CCFF9F0008227D16F0B138C /* ContractTests.swift in Sources */,
+				3B3C9CFDB7B01E0D871A2995 /* ContractFixtures.swift in Sources */,
+				C38556463D2A29FAD1AB9B85 /* PathLossPositioningEngineTests.swift in Sources */,
+				88FC4444EE7DCD7E15A5A359 /* PositioningScenarios.swift in Sources */,
+				FFC22863B4F57ED6D5DDE2E9 /* CalibrationStoreTests.swift in Sources */,
+				53C1CEC9ED899F23F657CE04 /* ScanListenersTests.swift in Sources */,
 				0732298A7528F79FF702A2A7 /* BeaconIDTests.swift in Sources */,
 				5C5B53E7FDF8EFF3F876F40D /* BLEHandshakeTests.swift in Sources */,
 				81F17E9120E79A10DE5E10DF /* ProximityTrackerTests.swift in Sources */,

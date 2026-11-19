@@ -1,19 +1,5 @@
 import Foundation
 
-struct AnchorRange {
-    let anchor: Anchor
-    let distanceMeters: Double
-    /// The median RSSI (dBm) the distance was computed from, when it came from the radio. Shown on the
-    /// map, because calibrating the path loss model needs the dBm and not only the distance.
-    var rssi: Double? = nil
-}
-
-struct ObserverFix {
-    let readings: [AnchorRange]
-    let position: Point2D
-    let uncertaintyMeters: Double
-}
-
 enum Multilateration {
     private static let epsilon = 1e-9
 

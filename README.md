@@ -281,9 +281,22 @@ constants):
   moves towards each new fix by at most the speed times the time since the last one.
 - `AnchorStore` — anchor positions are entered per deployment (not a fixed layout) and persisted
   in `UserDefaults`.
-- `PositioningEngine` — ties a `BeaconScanning` instance and an `AnchorStore` together, recomputes
-  the ranges and the fix every second from the windows' medians, and reports each round (with the
-  sample count, RSSI spread and device model) to the API.
+- `PositioningEngine` — the contract the rest of the app depends on, the same as the Android app's
+  (`:core:positioning`): `record` every advertisement, `refresh` once a second, `rangeAgain` after
+  a new setup, `reset`, configured by a `PositioningSetup` (the anchors and the calibration).
+  `PathLossPositioningEngine` is the app's: RSSI window → median → calibrated distance → position
+  (a `PositionEstimator`, `MultilaterationEstimator` today) → speed limit. A trained model plugs in
+  as another estimator or another engine; `PositioningScenarios` (tests) is what any engine has to
+  pass, the same scenarios as Android's.
+- `PositioningSession` — observing, live: one scanner listener feeds the engine, a timer refreshes it
+  every second, and each round (with the sample count, RSSI spread and device model) goes to the API.
+- `PositioningReplay` — runs a recording's rows through an engine the way the session does live, so
+  what the app would have shown each second can be worked out offline (a test checks live and
+  replay match). On a computer, `make android-replay` does it over either app's recordings.
+- `CalibrationStore` — "RSSI no centro", "RSSI encostado" and the speed limit, kept in one place: the
+  Observer screen edits it and each fingerprint recording copies it into its metadata.
+- `BeaconScanner` — one radio scan shared by every listener (`listen`), so the Observer screen and a
+  fingerprint recording never take it from each other.
 
 The Observer screen draws the beacons (orange), a ring per beacon at its RSSI distance with the
 distance and dBm next to it, and the phone (blue) with its uncertainty, live. Positions can be
@@ -329,9 +342,9 @@ received (`FingerprintRecord`):
 | `system_version` | e.g. `"iOS 26.0.1"` |
 | `beacon` | the 8-hex beacon ID, from the advertisement's manufacturer data or local name |
 | `rssi` | dBm, as CoreBluetooth reported it |
-| `roll`, `pitch`, `yaw` | the phone's attitude in radians from CoreMotion's sensor fusion: `roll`/`pitch` are tilt against gravity; `yaw` is not tied to north, so only its changes mean something (empty when there is none) |
+| `roll`, `pitch`, `yaw` | the phone's attitude in radians, as Android's `SensorManager.getOrientation()` gives it (the iOS app computes it from CoreMotion's gravity and magnetic field): `roll`/`pitch` are tilt against gravity, `yaw` is the azimuth from magnetic north, so it needs the compass calibrated (empty when there is none) |
 | `relative_altitude_m`, `pressure_kpa` | barometer: metres relative to where altitude updates started, and the pressure (empty without a barometer) |
-| `motion_state`, `motion_confidence` | `stationary`, `walking`, `running`, `automotive`, `cycling` or `unknown`, and 0–2 (empty before the permission is granted) |
+| `motion_state`, `motion_confidence` | `stationary`, `walking`, `running`, `automotive`, `cycling` or `unknown`, and 0–100 (on iOS CoreMotion only says low, medium or high: 33, 67 or 100). Empty before the permission is granted |
 | `session`, `point`, `x`, `y` | the label |
 
 When a recording runs to the end, a **`.json` with the same name** is written next to it
@@ -390,8 +403,20 @@ extension, not something to fake by recording while moving.
   Motion & Fitness permission). Attitude tells how the phone was being held, which affects RSSI
   through antenna orientation and body shadowing; the barometer separates floors; the activity
   marks rows where the phone was not actually still.
-- **Uploaded to the API.** When a recording ends, its rows are also sent to `POST /fingerprints`
-  (the file is written either way).
+- **Uploaded to the API, from the files.** When a recording ends, `FingerprintUploadQueue` sends its
+  CSV to `POST /fingerprints` in batches of 1,000 (`RecordingUpload`), saving after each batch how
+  many rows the API has, so a new attempt carries on and no row is sent twice. It waits for a
+  network, tries again with a backoff from 30 s (doubling, up to 10 attempts) on a dropped connection,
+  408, 429 or 5xx, and gives up on other refusals. Each recording shows its upload (sending, attempt
+  n, sent with its row count, or failed with the reason and "Tentar de novo"); deleting one stops
+  it. The Android app does this with WorkManager, which also runs with the app closed; on iOS it
+  runs with the app open, and what was pending when it closed goes on the next launch. The files are
+  written either way.
+- **Version 2 of the metadata** keeps the calibration the recording started with (`positioning`:
+  center and touching RSSI, speed limit, the path loss model they give, the engine's window), so a
+  replay places the phone as the app did. Version 1 files (no `positioning`) still read.
+- **Rows reach the file once a second**, not on every advertisement (`FingerprintRecordingStore`
+  keeps the files; the recorder only decides what to record and when).
 - **Model and system version are on every row**, so files from different phones can be
   concatenated and still tell apart radios that read RSSI differently.
 - **Getting the files off the phone:** share one from the list (AirDrop), use "Exportar todas",
@@ -416,8 +441,8 @@ with these platform differences handled:
 | `timestamp_ms` | Unix ms (`Date()`) | `System.currentTimeMillis()` |
 | `model` / `system_version` | `"iPhone15,2"` / `"iOS 26.0.1"` | `"<Build.MANUFACTURER> <Build.MODEL>"` / `"Android <Build.VERSION.RELEASE>"` |
 | Unavailable RSSI | 127, dropped | not expected; drop 127 anyway |
-| `roll/pitch/yaw` | CoreMotion attitude, radians | rotation-vector sensor; axis conventions differ and are described in each recording's JSON (`AndroidOrientationReader`) |
-| `motion_state/confidence` | `CMMotionActivityManager`, confidence 0–2 | `ActivityRecognitionClient`; its confidence scale differs and is described in the JSON |
+| `roll/pitch/yaw` | computed from CoreMotion's gravity and magnetic field (`xMagneticNorthZVertical`), radians | rotation-vector sensor through `getOrientation()` (`AndroidOrientationReader`); same angles, signs and zero point |
+| `motion_state/confidence` | `CMMotionActivityManager`; low/medium/high become 33/67/100 | `ActivityRecognitionClient`, 0–100 as reported |
 | JSON `platform` / `scan_api` | `"iOS"` / CoreBluetooth | `"Android"` / a description of the scan settings above |
 | JSON `beacons` | copy of `AnchorStore.anchors` at the start of the recording, sorted by ID | the same structure, from the Android app's own anchor list |
 
@@ -447,14 +472,19 @@ TrackerApp/
       Anchor.swift / PathLossModel.swift                     Path loss model, RSSIWindow, calibration
       Multilateration.swift                                 N-anchor weighted least-squares solver
       AnchorStore.swift                                      User-configured anchor positions
-      PositioningEngine.swift                                Sightings + anchors -> fix
+      PositioningEngine.swift / PositionEstimator.swift      The engine's contract, setup and update
+      PathLossPositioningEngine.swift                        The app's engine
+      PositioningSession.swift / PositioningReplay.swift     The engine live, and over a recording
+      CalibrationStore.swift                                 "RSSI no centro", "RSSI encostado", speed limit
       PositioningReporting.swift / PositioningAPIClient.swift  Positioning API client (Render)
       FingerprintUploading.swift                              Uploads fingerprint rows for ML training
       ARPositionTracker.swift / ARPositionTracking.swift       ARKit-based anchor position capture
       DeviceMotionReader.swift / DeviceMotionReading.swift     CoreMotion orientation (roll/pitch/yaw)
       AltitudeReader.swift / AltitudeReading.swift             CoreMotion relative altitude
       MotionActivityReader.swift / MotionActivityReading.swift CoreMotion activity (stationary/walking/...)
-      FingerprintRecord.swift / FingerprintRecorder.swift      Labelled RSSI dataset -> CSV + API upload
+      FingerprintRecord.swift / FingerprintRecorder.swift      Labelled RSSI dataset -> CSV + metadata
+      FingerprintCSV.swift / FingerprintRecordingStore.swift   Reading recordings back; the files
+      FingerprintUpload.swift                                  Upload from the files, with retries
   Models/                  HandshakeState, RangingState, TrackingLogEntry
   UI/
     MainView.swift / TrackingView.swift
@@ -488,10 +518,21 @@ Run via `Product > Test` in Xcode, or `xcodebuild test` from an environment with
 - `FingerprintRecorderTests` — label validation, the CSV row format (quoting, empty
   sensor fields), and the recorder against fake `BeaconScanning` and sensor implementations: only advertisements received while recording are written, a recording stops on
   its own when its time is up, cancelling discards the file, per-beacon counts and rates, the
-  metadata JSON (window on both clocks, counts, the beacon positions copied when the recording
-  started), the beacon-layout warnings, anchors saved before `height` existed still loading, how a
-  CSV without its JSON is reported, file listing
-  and deletion.
+  metadata JSON (window on both clocks, counts, the beacon positions and the calibration copied when
+  the recording started), rows flushed once a second, finished recordings handed over to be sent and
+  deleted ones stopped, the beacon-layout warnings, anchors saved before `height` existed still
+  loading, how a CSV without its JSON is reported, file listing and deletion.
+- `PositioningScenarios` / `PathLossPositioningScenariosTests` — what any `PositioningEngine` has to
+  do (the middle for equal RSSIs, on a beacon read as touching, order and strangers changing nothing,
+  stale and removed anchors left out, the speed limit, `rangeAgain`, `reset`, the API's counts);
+  `PathLossPositioningEngineTests` and `PositioningReplayTests`, the same cases as Android's.
+- `ContractTests` — the CSV, the metadata JSON (versions 1 and 2), the JSON sent to `/sightings`,
+  `/fixes` and `/fingerprints` (times with their milliseconds) and the BLE constants, against the
+  Android contract tests' expected files (`ContractFixtures`): the two apps write and send the same.
+- `FingerprintCSVTests`, `FingerprintRecordingStoreTests`, `RecordingUploadTests`,
+  `FingerprintUploadQueueTests`, `CalibrationStoreTests`, `ScanListenersTests` — reading recordings
+  back, the files, the upload (batches, resuming, what is retried), the queue (backoff, waiting for a
+  network, cancelling, resuming after a relaunch), the calibration settings and the shared scan.
 
 The `Core/Positioning` math (`Point2D`, `Anchor`, `Multilateration`, `PathLossModel`, `BeaconID`)
 depends only on Foundation, so it can be typechecked and run outside Xcode with the `swift`
@@ -501,7 +542,7 @@ CLI if needed.
 
 The project builds with `SWIFT_STRICT_CONCURRENCY = complete`. Every `@Observable` manager
 (`ProximityTracker`, `BLEHandshake`, `UWBManager`, `BeaconAdvertiser`, `BeaconScanner`,
-`AnchorStore`, `PositioningEngine`, `ARPositionTracker`, the motion sensor readers,
+`AnchorStore`, `CalibrationStore`, `PositioningSession`, `FingerprintUploadQueue`, `ARPositionTracker`, the motion sensor readers,
 `FingerprintRecorder`, `BluetoothPermissionMonitor`, and the `PositioningPreviewFakes`) and their
 matching protocols (`ProximityTracking`, `HandshakeChannel`, `UWBManaging`, `BeaconAdvertising`,
 `BeaconScanning`, `ARPositionTracking` and the sensor reading protocols) are `@MainActor` — this is true in
@@ -511,7 +552,7 @@ Designated initializers referenced from an `EnvironmentKey`'s `defaultValue` (a 
 context) are marked `nonisolated`, along with any `private static` helper they call during `init`
 (e.g. `AnchorStore.load()`). `PositioningReport`, `PositioningReportingError`, and
 `PositioningReporting`/`PositioningAPIClient` are `Sendable` instead, since reporting genuinely
-runs off the main actor inside `PositioningEngine.refresh()`'s `Task { }`.
+runs off the main actor inside `PositioningSession.refresh()`'s `Task { }`.
 
 This was verified for real, not just reasoned about: `swiftc -typecheck -strict-concurrency=complete`
 against the iPhoneSimulator SDK comes back clean for every file that doesn't need `Observation`

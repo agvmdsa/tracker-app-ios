@@ -13,20 +13,27 @@ final class BeaconScanner: NSObject {
         centralManager.delegate = self
     }
 
+    func listen(_ onSighting: @escaping @MainActor (BeaconSighting) -> Void) -> ScanListener {
+        listeners.add(onSighting)
+    }
+
+    /// Created on first use, on the main actor (the initializer above isn't isolated).
+    @ObservationIgnored private lazy var listeners = ScanListeners(
+        onFirst: { [weak self] in self?.startScanning() },
+        onLast: { [weak self] in self?.stopScanning() }
+    )
+
     private static let staleAfter: TimeInterval = 5.0
     /// What CoreBluetooth reports when it couldn't read the signal strength.
     private static let rssiUnavailable = 127
 
     private(set) var sightings: [BeaconID: BeaconSighting] = [:]
     private(set) var isBluetoothUnavailable = false
-    var onSighting: ((BeaconSighting) -> Void)?
-
-    private var recentRSSI: [BeaconID: [Int]] = [:]
     private let centralManager: CBCentralManager
     private var scanRequested = false
     private var pruneTimer: Timer?
 
-    func startScanning() {
+    private func startScanning() {
         scanRequested = true
         schedulePruning()
         guard centralManager.state == .poweredOn else {
@@ -36,7 +43,7 @@ final class BeaconScanner: NSObject {
         beginScanning()
     }
 
-    func stopScanning() {
+    private func stopScanning() {
         scanRequested = false
         centralManager.stopScan()
         pruneTimer?.invalidate()
@@ -53,11 +60,6 @@ final class BeaconScanner: NSObject {
     private func pruneStaleSightings() {
         let cutoff = Date().addingTimeInterval(-Self.staleAfter)
         sightings = sightings.filter { $0.value.seenAt >= cutoff }
-    }
-
-    func drainRecentRSSI(for beaconID: BeaconID) -> [Int] {
-        defer { recentRSSI[beaconID] = nil }
-        return recentRSSI[beaconID] ?? []
     }
 
     private func beginScanning() {
@@ -92,7 +94,6 @@ extension BeaconScanner: CBCentralManagerDelegate {
         // Both clocks are read here, the earliest point the app sees the advertisement.
         let sighting = BeaconSighting(beaconID: beaconID, rssi: RSSI.intValue, seenAt: Date(), monotonicMs: MonotonicClock.nowMs())
         sightings[beaconID] = sighting
-        recentRSSI[beaconID, default: []].append(RSSI.intValue)
-        onSighting?(sighting)
+        listeners.notify(sighting)
     }
 }

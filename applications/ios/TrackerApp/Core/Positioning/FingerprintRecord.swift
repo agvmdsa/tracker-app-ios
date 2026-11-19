@@ -80,8 +80,12 @@ struct FingerprintRecord {
 /// heard for the whole recording" apart from "not part of it". And since this file is written only
 /// when a recording ends normally, a CSV without it was cut short (the app was killed) and should be
 /// discarded.
-struct FingerprintRecordingMetadata: Encodable, Equatable {
-    static let currentSchemaVersion = 1
+///
+/// The Android app writes the same file (`:core:dataset`'s `FingerprintRecordingMetadata`), and either
+/// app's tooling reads either's: `ContractTests` pins the format to the shared expected files.
+struct FingerprintRecordingMetadata: Codable, Equatable {
+    /// 2 added `positioning`.
+    static let currentSchemaVersion = 2
 
     let schemaVersion: Int
     let platform: String
@@ -114,8 +118,93 @@ struct FingerprintRecordingMetadata: Encodable, Equatable {
     /// Where each beacon was when the recording started, in the same frame as `x`/`y`. A copy, not a
     /// reference: moving a beacon later doesn't rewrite the recordings made before.
     let beacons: [Beacon]
+    /// How the app would have placed the phone during the recording, so it can be replayed exactly
+    /// (`PositioningReplay`, or `make android-replay` on a computer). Since version 2; nil in older
+    /// files.
+    var positioning: Positioning? = nil
 
-    struct Beacon: Encodable, Equatable {
+    /// The beacons as the anchors the positioning engine ranges.
+    var anchors: [Anchor] {
+        beacons.compactMap { beacon in
+            BeaconID(hex: beacon.id).map { Anchor(id: $0, label: beacon.label, position: Point2D(x: beacon.x, y: beacon.y), height: beacon.heightM) }
+        }
+    }
+
+    /// What the app would have positioned with during the recording; nil before version 2.
+    var positioningSetup: PositioningSetup? {
+        positioning.map { PositioningSetup(anchors: anchors, centerRSSI: $0.centerRSSI, touchRSSI: $0.touchRSSI, maxSpeedKmh: $0.maxSpeedKmh) }
+    }
+
+    /// The calibration at the start of the recording ("RSSI no centro", "RSSI encostado", the speed
+    /// limit) and what the engine made of it.
+    struct Positioning: Codable, Equatable {
+        let centerRSSI: Double
+        let touchRSSI: Double
+        /// Nil when the speed limit was off.
+        let maxSpeedKmh: Double?
+        /// The path loss model those give for the beacons: the RSSI at 1 m and the exponent, for
+        /// tooling that doesn't recompute them.
+        let referenceRSSI: Double
+        let pathLossExponent: Double
+        /// False when the touching RSSI was ignored and the center alone calibrated.
+        let usesTouchRSSI: Bool
+        /// The app engine's RSSI window and refresh interval, in case they change later.
+        let rssiWindowMs: Int64
+        let refreshIntervalMs: Int64
+
+        init(centerRSSI: Double, touchRSSI: Double, maxSpeedKmh: Double?, referenceRSSI: Double, pathLossExponent: Double,
+             usesTouchRSSI: Bool, rssiWindowMs: Int64, refreshIntervalMs: Int64) {
+            self.centerRSSI = centerRSSI
+            self.touchRSSI = touchRSSI
+            self.maxSpeedKmh = maxSpeedKmh
+            self.referenceRSSI = referenceRSSI
+            self.pathLossExponent = pathLossExponent
+            self.usesTouchRSSI = usesTouchRSSI
+            self.rssiWindowMs = rssiWindowMs
+            self.refreshIntervalMs = refreshIntervalMs
+        }
+
+        /// What `setup` gives with the app's engine.
+        init(_ setup: PositioningSetup) {
+            let calibration = setup.calibration
+            self.init(
+                centerRSSI: setup.centerRSSI,
+                touchRSSI: setup.touchRSSI,
+                maxSpeedKmh: setup.maxSpeedKmh,
+                referenceRSSI: calibration.referenceRSSI,
+                pathLossExponent: calibration.exponent,
+                usesTouchRSSI: calibration.usesTouchRSSI,
+                rssiWindowMs: PathLossPositioningEngine.rssiWindowMs,
+                refreshIntervalMs: PositioningRefresh.intervalMs
+            )
+        }
+
+        enum CodingKeys: String, CodingKey {
+            case centerRSSI = "center_rssi"
+            case touchRSSI = "touch_rssi"
+            case maxSpeedKmh = "max_speed_kmh"
+            case referenceRSSI = "reference_rssi"
+            case pathLossExponent = "path_loss_exponent"
+            case usesTouchRSSI = "uses_touch_rssi"
+            case rssiWindowMs = "rssi_window_ms"
+            case refreshIntervalMs = "refresh_interval_ms"
+        }
+
+        /// `max_speed_kmh` is written as `null` when off, as Android does, rather than left out.
+        func encode(to encoder: Encoder) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(centerRSSI, forKey: .centerRSSI)
+            try container.encode(touchRSSI, forKey: .touchRSSI)
+            try container.encode(maxSpeedKmh, forKey: .maxSpeedKmh)
+            try container.encode(referenceRSSI, forKey: .referenceRSSI)
+            try container.encode(pathLossExponent, forKey: .pathLossExponent)
+            try container.encode(usesTouchRSSI, forKey: .usesTouchRSSI)
+            try container.encode(rssiWindowMs, forKey: .rssiWindowMs)
+            try container.encode(refreshIntervalMs, forKey: .refreshIntervalMs)
+        }
+    }
+
+    struct Beacon: Codable, Equatable {
         let id: String
         let label: String
         let x: Double
@@ -123,12 +212,16 @@ struct FingerprintRecordingMetadata: Encodable, Equatable {
         /// Metres above the floor; `null` when it wasn't entered.
         let heightM: Double?
 
+        init(id: String, label: String, x: Double, y: Double, heightM: Double?) {
+            self.id = id
+            self.label = label
+            self.x = x
+            self.y = y
+            self.heightM = heightM
+        }
+
         init(_ anchor: Anchor) {
-            id = anchor.id.value
-            label = anchor.label
-            x = anchor.position.x
-            y = anchor.position.y
-            heightM = anchor.height
+            self.init(id: anchor.id.value, label: anchor.label, x: anchor.position.x, y: anchor.position.y, heightM: anchor.height)
         }
 
         enum CodingKeys: String, CodingKey {
@@ -164,13 +257,49 @@ struct FingerprintRecordingMetadata: Encodable, Equatable {
         case orientationRateHz = "orientation_rate_hz"
         case altitudeConvention = "altitude_convention"
         case motionActivityConvention = "motion_activity_convention"
-        case beacons
+        case beacons, positioning
     }
 
     func jsonData() throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try encoder.encode(self)
+    }
+
+    /// Reads a recording's JSON, from either app. Keys this version doesn't know are skipped, and a
+    /// file without `schema_version` is version 1 (Android wrote none until it was fixed). Anything that
+    /// isn't a recording's metadata throws.
+    static func decode(_ data: Data) throws -> FingerprintRecordingMetadata {
+        try JSONDecoder().decode(FingerprintRecordingMetadata.self, from: data)
+    }
+}
+
+extension FingerprintRecordingMetadata {
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = try container.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? 1
+        platform = try container.decode(String.self, forKey: .platform)
+        node = try container.decode(String.self, forKey: .node)
+        model = try container.decode(String.self, forKey: .model)
+        systemVersion = try container.decode(String.self, forKey: .systemVersion)
+        session = try container.decode(String.self, forKey: .session)
+        point = try container.decode(String.self, forKey: .point)
+        x = try container.decode(Double.self, forKey: .x)
+        y = try container.decode(Double.self, forKey: .y)
+        csvFile = try container.decode(String.self, forKey: .csvFile)
+        startedTMs = try container.decode(Int64.self, forKey: .startedTMs)
+        endedTMs = try container.decode(Int64.self, forKey: .endedTMs)
+        startedTimestampMs = try container.decode(Int64.self, forKey: .startedTimestampMs)
+        endedTimestampMs = try container.decode(Int64.self, forKey: .endedTimestampMs)
+        plannedDurationS = try container.decode(Double.self, forKey: .plannedDurationS)
+        recordsPerBeacon = try container.decode([String: Int].self, forKey: .recordsPerBeacon)
+        scanAPI = try container.decode(String.self, forKey: .scanAPI)
+        orientationConvention = try container.decode(String.self, forKey: .orientationConvention)
+        orientationRateHz = try container.decode(Double.self, forKey: .orientationRateHz)
+        altitudeConvention = try container.decode(String.self, forKey: .altitudeConvention)
+        motionActivityConvention = try container.decode(String.self, forKey: .motionActivityConvention)
+        beacons = try container.decode([Beacon].self, forKey: .beacons)
+        positioning = try container.decodeIfPresent(Positioning.self, forKey: .positioning)
     }
 }
 

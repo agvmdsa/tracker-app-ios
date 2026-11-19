@@ -17,7 +17,7 @@ final class MotionActivityReader {
         activityManager.startActivityUpdates(to: .main) { [weak self] activity in
             guard let activity else { return }
             MainActor.assumeIsolated {
-                self?.latest = MotionActivitySample(state: Self.state(of: activity), confidence: activity.confidence.rawValue)
+                self?.latest = MotionActivitySample(state: Self.state(of: activity), confidence: Self.percent(for: activity.confidence))
             }
         }
     }
@@ -25,6 +25,18 @@ final class MotionActivityReader {
     func stop() {
         activityManager.stopActivityUpdates()
         latest = nil
+    }
+
+    /// `CMMotionActivityConfidence` only says low, medium or high, while Android's `DetectedActivity`
+    /// gives 0 to 100, which is what the dataset's `motion_confidence` holds. The three levels are the
+    /// thirds of that scale, so the column reads the same on both platforms.
+    nonisolated static func percent(for confidence: CMMotionActivityConfidence) -> Int {
+        switch confidence {
+        case .low: return 33
+        case .medium: return 67
+        case .high: return 100
+        @unknown default: return 0
+        }
     }
 
     /// CoreMotion's flags aren't mutually exclusive in principle, so this picks the most specific

@@ -26,16 +26,29 @@ final class FakeBeaconAdvertising: BeaconAdvertising {
 final class FakeBeaconScanning: BeaconScanning {
     var sightings: [BeaconID: BeaconSighting]
     var isBluetoothUnavailable: Bool
-    var onSighting: ((BeaconSighting) -> Void)?
+    /// Whether anyone listens, as the radio would be scanning.
+    private(set) var isScanning = false
+    private lazy var listeners = ScanListeners(
+        onFirst: { [weak self] in self?.isScanning = true },
+        onLast: { [weak self] in self?.isScanning = false }
+    )
 
     init(sightings: [BeaconID: BeaconSighting] = [:], isBluetoothUnavailable: Bool = false) {
         self.sightings = sightings
         self.isBluetoothUnavailable = isBluetoothUnavailable
     }
 
-    func startScanning() {}
-    func stopScanning() {}
-    func drainRecentRSSI(for beaconID: BeaconID) -> [Int] { [] }
+    var hasListeners: Bool { !listeners.isEmpty }
+
+    func listen(_ onSighting: @escaping @MainActor (BeaconSighting) -> Void) -> ScanListener {
+        listeners.add(onSighting)
+    }
+
+    /// Delivers `sighting` to every listener, as the radio would.
+    func emit(_ sighting: BeaconSighting) {
+        sightings[sighting.beaconID] = sighting
+        listeners.notify(sighting)
+    }
 }
 
 @MainActor
@@ -66,7 +79,7 @@ final class FakeAltitudeReading: AltitudeReading {
 final class FakeMotionActivityReading: MotionActivityReading {
     var latest: MotionActivitySample?
 
-    init(latest: MotionActivitySample? = MotionActivitySample(state: .stationary, confidence: 2)) {
+    init(latest: MotionActivitySample? = MotionActivitySample(state: .stationary, confidence: 100)) {
         self.latest = latest
     }
 

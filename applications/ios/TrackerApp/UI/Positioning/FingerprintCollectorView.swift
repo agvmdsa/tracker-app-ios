@@ -8,6 +8,8 @@ struct FingerprintCollectorView: View {
     @Environment(\.altimeter) private var altimeter: any AltitudeReading
     @Environment(\.motionActivity) private var motionActivity: any MotionActivityReading
     @Environment(\.anchorStore) private var anchorStore: AnchorStore
+    @Environment(\.calibrationStore) private var calibrationStore: CalibrationStore
+    @Environment(\.fingerprintUploads) private var uploads: FingerprintUploadQueue
     @State private var recorder: FingerprintRecorder?
     @State private var editingBeaconID: BeaconID?
     @State private var session = ""
@@ -125,34 +127,43 @@ struct FingerprintCollectorView: View {
                         Text("Nenhuma ainda.")
                             .foregroundStyle(.secondary)
                     }
-                    ForEach(recorder.recordings, id: \.self) { url in
-                        let files = recorder.files(of: url)
-                        ShareLink(items: files) {
-                            Label {
-                                Text(url.lastPathComponent)
-                                // No metadata: the app quit before the recording's time was up.
-                                if files.count < 2 {
-                                    Text("Incompleta — descarte")
-                                        .font(.caption)
-                                        .foregroundStyle(.red)
+                    ForEach(recorder.recordings) { recording in
+                        HStack {
+                            ShareLink(items: recording.files) {
+                                Label {
+                                    Text(recording.csv.lastPathComponent)
+                                    // No metadata: the app quit before the recording's time was up.
+                                    if !recording.isComplete {
+                                        Text("Incompleta — descarte")
+                                            .font(.caption)
+                                            .foregroundStyle(.red)
+                                    }
+                                    if let status = uploads.statuses[recording.name] {
+                                        UploadStatusText(status: status)
+                                    }
+                                } icon: {
+                                    Image(systemName: "doc.text")
                                 }
-                            } icon: {
-                                Image(systemName: "doc.text")
+                            }
+                            if case .failed = uploads.statuses[recording.name] {
+                                Spacer()
+                                Button("Tentar de novo") { uploads.retry(recording) }
+                                    .buttonStyle(.borderless)
                             }
                         }
                     }
                     .onDelete { offsets in
-                        for url in offsets.map({ recorder.recordings[$0] }) {
-                            recorder.deleteRecording(url)
+                        for recording in offsets.map({ recorder.recordings[$0] }) {
+                            recorder.deleteRecording(recording)
                         }
                     }
                     if recorder.recordings.count > 1 {
-                        ShareLink("Exportar todas", items: recorder.recordings.flatMap { recorder.files(of: $0) })
+                        ShareLink("Exportar todas", items: recorder.recordings.flatMap(\.files))
                     }
                 } header: {
                     Text("Gravações")
                 } footer: {
-                    Text("Cada gravação é um .csv com as leituras e um .json com a janela e o contexto; compartilhe os dois.")
+                    Text("Cada gravação é um .csv com as leituras e um .json com a janela, o contexto e a calibração; compartilhe os dois. Ao terminar, ela é enviada à API em segundo plano, com o app aberto: sem rede, espera e tenta de novo, e continua de onde parou ao reabrir o app.")
                 }
             }
         }
@@ -175,13 +186,14 @@ struct FingerprintCollectorView: View {
         }
         .onAppear {
             let anchorStore = anchorStore
+            let calibrationStore = calibrationStore
             let newRecorder = FingerprintRecorder(
                 scanner: scanner,
                 deviceMotion: deviceMotion,
                 altimeter: altimeter,
                 motionActivity: motionActivity,
-                uploader: PositioningAPIClient(),
-                anchors: { anchorStore.anchors }
+                uploads: uploads,
+                setup: { calibrationStore.positioningSetup(anchors: anchorStore.anchors) }
             )
             recorder = newRecorder
             newRecorder.start()
@@ -297,7 +309,7 @@ private struct MotionActivityRow: View {
     var body: some View {
         LabeledContent("Atividade") {
             if let sample = motionActivity.latest {
-                Text("\(sample.state.rawValue) (confiança \(sample.confidence))")
+                Text("\(sample.state.rawValue) (confiança \(sample.confidence)%)")
             } else {
                 Text("indisponível")
             }
@@ -325,5 +337,27 @@ private struct MotionActivityRow: View {
             .environment(\.altimeter, FakeAltitudeReading())
             .environment(\.motionActivity, FakeMotionActivityReading())
             .environment(\.anchorStore, anchorStore)
+    }
+}
+
+/// How a recording's upload is going, under its name.
+private struct UploadStatusText: View {
+    let status: UploadStatus
+
+    var body: some View {
+        switch status {
+        case .pending(let attempt):
+            Text(attempt == 1 ? "Enviando à API…" : "Enviando à API (tentativa \(attempt))…")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        case .uploaded(let rows):
+            Text("Enviada à API: \(rows) linhas")
+                .font(.caption)
+                .foregroundStyle(.green)
+        case .failed(let reason):
+            Text("Envio falhou: \(reason)")
+                .font(.caption)
+                .foregroundStyle(.red)
+        }
     }
 }

@@ -35,10 +35,13 @@ enum PathLossModel {
     /// not in the middle), so the touching RSSI is then ignored.
     static let plausibleExponents: ClosedRange<Double> = 1.0...6.0
 
+    /// The bench square's mean distance from the corners to the middle.
+    static let benchCenterDistanceMeters: Double = 2.5 / 2.0.squareRoot()
+
     /// The bench calibration: the default readings on the 2.5 m square.
     static let defaultCalibration = calibration(
         centerRSSI: defaultCenterRSSI,
-        centerDistanceMeters: 2.5 / 2.0.squareRoot(),
+        centerDistanceMeters: benchCenterDistanceMeters,
         touchRSSI: defaultTouchRSSI
     )
     /// The RSSI at 1 m of `defaultCalibration`: about -62 dBm.
@@ -110,6 +113,12 @@ struct RSSIWindow {
         if readings.count > capacity {
             readings.removeFirst(readings.count - capacity)
         }
+    }
+
+    /// The RSSIs heard from `sinceMs` on, oldest first: what `SampleStats` count since the last
+    /// refresh.
+    func samples(sinceMs: Int64) -> [Int] {
+        readings.filter { $0.atMs >= sinceMs }.map(\.rssi)
     }
 
     /// The median of the readings from the last `durationMs` before `now`: the middle one, or the

@@ -461,79 +461,90 @@ final class PositioningTests: XCTestCase {
     }
 }
 
-/// The engine ranges from the median of every advertisement heard in the last few seconds, not from
-/// the last one it happened to read.
+/// The session ranges from the median of every advertisement heard in the last few seconds, not from
+/// the last one it happened to read, through the app's engine.
 @MainActor
-final class PositioningEngineTests: XCTestCase {
+final class PositioningSessionTests: XCTestCase {
     /// `AnchorStore`'s key in `UserDefaults`: it persists on every change, so a test starts and ends clean.
     private let anchorsKey = "trackerapp.positioning.anchors"
+    private let calibrationSuite = "PositioningSessionTests"
 
     override func setUp() {
         UserDefaults.standard.removeObject(forKey: anchorsKey)
+        UserDefaults(suiteName: calibrationSuite)?.removePersistentDomain(forName: calibrationSuite)
     }
 
     override func tearDown() {
         UserDefaults.standard.removeObject(forKey: anchorsKey)
+        UserDefaults(suiteName: calibrationSuite)?.removePersistentDomain(forName: calibrationSuite)
     }
 
     private struct Rig {
-        let engine: PositioningEngine
+        let session: PositioningSession
         let scanner: FakeBeaconScanning
+        let calibration: CalibrationStore
         let ids: [BeaconID]
+
+        /// The speed limit, nil for none, as the Observer screen sets it.
+        @MainActor func limitSpeed(to kmh: Double?) {
+            calibration.isSpeedLimited = kmh != nil
+            if let kmh { calibration.maxSpeedKmh = kmh }
+        }
     }
 
     private func makeRig(anchorsAt positions: [Point2D]) -> Rig {
         let scanner = FakeBeaconScanning()
         let store = AnchorStore()
+        let calibration = CalibrationStore(defaults: UserDefaults(suiteName: calibrationSuite)!)
         let ids = positions.map { _ in BeaconID.random() }
         for (id, position) in zip(ids, positions) {
             store.addAnchor(id: id, position: position)
         }
-        let engine = PositioningEngine(scanner: scanner, anchorStore: store, observerID: BeaconID.random())
-        engine.start()
-        return Rig(engine: engine, scanner: scanner, ids: ids)
+        let session = PositioningSession(scanner: scanner, anchorStore: store, calibrationStore: calibration, observerID: BeaconID.random())
+        session.start()
+        return Rig(session: session, scanner: scanner, calibration: calibration, ids: ids)
     }
 
-    /// One advertisement, `ageMs` old by the time the engine looks at it.
+    /// One advertisement, `ageMs` old by the time the session looks at it.
     private func hear(_ rig: Rig, _ index: Int, rssi: Int, ageMs: Int64 = 0) {
-        rig.scanner.onSighting?(
+        rig.scanner.emit(
             BeaconSighting(beaconID: rig.ids[index], rssi: rssi, seenAt: Date(), monotonicMs: MonotonicClock.nowMs() - ageMs)
         )
     }
 
     func test_refresh_rangesFromTheMedianOfTheRecentAdvertisements() throws {
         let rig = makeRig(anchorsAt: [Point2D(x: 0, y: 0)])
-        defer { rig.engine.stop() }
+        defer { rig.session.stop() }
         for rssi in [-60, -61, -60, -92, -59] {
             hear(rig, 0, rssi: rssi)  // the last one heard is -59, the median is -60
         }
 
-        rig.engine.refresh()
+        rig.session.refresh()
 
-        let range = try XCTUnwrap(rig.engine.anchorRanges.first)
+        let range = try XCTUnwrap(rig.session.anchorRanges.first)
         XCTAssertEqual(range.distanceMeters, PathLossModel.distanceMeters(rssi: -60), accuracy: 1e-9)
         XCTAssertEqual(try XCTUnwrap(range.rssi), -60, accuracy: 1e-9, "the range keeps the median RSSI it was computed from")
     }
 
     func test_refresh_ignoresAdvertisementsOlderThanTheWindow() {
         let rig = makeRig(anchorsAt: [Point2D(x: 0, y: 0)])
-        defer { rig.engine.stop() }
+        defer { rig.session.stop() }
         hear(rig, 0, rssi: -70, ageMs: 10_000)
 
-        rig.engine.refresh()
+        rig.session.refresh()
 
-        XCTAssertTrue(rig.engine.anchorRanges.isEmpty, "an anchor that has not been heard lately has no range")
+        XCTAssertTrue(rig.session.anchorRanges.isEmpty, "an anchor that has not been heard lately has no range")
     }
 
     func test_refresh_locatesThePhoneFromThreeAnchors() throws {
         let anchors = [Point2D(x: 0, y: 0), Point2D(x: 6, y: 0), Point2D(x: 3, y: 5)]
         let rig = makeRig(anchorsAt: anchors)
-        defer { rig.engine.stop() }
+        defer { rig.session.stop() }
         // What a phone at (2, 2) would hear by the engine's model, rounded to whole dBm.
         let calibration = PathLossModel.calibration(
-            centerRSSI: rig.engine.centerRSSI,
+            centerRSSI: rig.calibration.centerRSSI,
             centerDistanceMeters: try XCTUnwrap(PathLossModel.centerDistanceMeters(of: anchors)),
-            touchRSSI: rig.engine.touchRSSI
+            touchRSSI: rig.calibration.touchRSSI
         )
         let phone = Point2D(x: 2, y: 2)
         for (index, anchor) in anchors.enumerated() {
@@ -541,9 +552,9 @@ final class PositioningEngineTests: XCTestCase {
             for _ in 0..<5 { hear(rig, index, rssi: Int(rssi.rounded())) }
         }
 
-        rig.engine.refresh()
+        rig.session.refresh()
 
-        let fix = try XCTUnwrap(rig.engine.fix)
+        let fix = try XCTUnwrap(rig.session.fix)
         XCTAssertLessThan(fix.position.distance(to: Point2D(x: 2, y: 2)), 0.1)
     }
 
@@ -553,17 +564,17 @@ final class PositioningEngineTests: XCTestCase {
     func test_refresh_beaconsHeardAtDifferentRates_withTheSameRSSI_isTheCenter() throws {
         let corners = [Point2D(x: 0, y: 0), Point2D(x: 2.5, y: 0), Point2D(x: 2.5, y: 2.5), Point2D(x: 0, y: 2.5)]
         let rig = makeRig(anchorsAt: corners)
-        defer { rig.engine.stop() }
+        defer { rig.session.stop() }
         for (index, count) in [30, 3, 10, 1].enumerated() {
             for packet in 0..<count {
                 hear(rig, index, rssi: -66, ageMs: Int64(packet * 2_900 / count))
             }
         }
 
-        rig.engine.refresh()
+        rig.session.refresh()
 
-        XCTAssertEqual(rig.engine.anchorRanges.count, 4)
-        let fix = try XCTUnwrap(rig.engine.fix)
+        XCTAssertEqual(rig.session.anchorRanges.count, 4)
+        let fix = try XCTUnwrap(rig.session.fix)
         XCTAssertLessThan(fix.position.distance(to: Point2D(x: 1.25, y: 1.25)), 1e-6)
     }
 
@@ -572,18 +583,18 @@ final class PositioningEngineTests: XCTestCase {
     func test_refresh_theCenterRSSIIsReadAsTheDistanceToTheMiddleOfTheAnchors() throws {
         let corners = [Point2D(x: 0, y: 0), Point2D(x: 2.5, y: 0), Point2D(x: 2.5, y: 2.5), Point2D(x: 0, y: 2.5)]
         let rig = makeRig(anchorsAt: corners)
-        defer { rig.engine.stop() }
-        rig.engine.centerRSSI = -76
+        defer { rig.session.stop() }
+        rig.calibration.centerRSSI = -76
         for index in corners.indices {
             for _ in 0..<5 { hear(rig, index, rssi: -76) }
         }
 
-        rig.engine.refresh()
+        rig.session.refresh()
 
-        for range in rig.engine.anchorRanges {
+        for range in rig.session.anchorRanges {
             XCTAssertEqual(range.distanceMeters, 2.5 / 2.0.squareRoot(), accuracy: 1e-9)
         }
-        let fix = try XCTUnwrap(rig.engine.fix)
+        let fix = try XCTUnwrap(rig.session.fix)
         XCTAssertLessThan(fix.position.distance(to: Point2D(x: 1.25, y: 1.25)), 1e-6)
         XCTAssertLessThan(fix.uncertaintyMeters, 1e-6)
     }
@@ -592,20 +603,20 @@ final class PositioningEngineTests: XCTestCase {
     func test_refresh_theTouchingRSSIIsReadAsTheTouchingDistance() throws {
         let corners = [Point2D(x: 0, y: 0), Point2D(x: 2.5, y: 0), Point2D(x: 2.5, y: 2.5), Point2D(x: 0, y: 2.5)]
         let rig = makeRig(anchorsAt: corners)
-        defer { rig.engine.stop() }
-        rig.engine.centerRSSI = -72
-        rig.engine.touchRSSI = -38
+        defer { rig.session.stop() }
+        rig.calibration.centerRSSI = -72
+        rig.calibration.touchRSSI = -38
         for _ in 0..<5 { hear(rig, 0, rssi: -38) }
         for index in 1..<4 {
             for _ in 0..<5 { hear(rig, index, rssi: -72) }
         }
 
-        rig.engine.refresh()
+        rig.session.refresh()
 
-        let ranges = Dictionary(uniqueKeysWithValues: rig.engine.anchorRanges.map { ($0.anchor.position, $0.distanceMeters) })
+        let ranges = Dictionary(uniqueKeysWithValues: rig.session.anchorRanges.map { ($0.anchor.position, $0.distanceMeters) })
         XCTAssertEqual(try XCTUnwrap(ranges[corners[0]]), PathLossModel.touchDistanceMeters, accuracy: 1e-9)
         XCTAssertEqual(try XCTUnwrap(ranges[corners[1]]), 2.5 / 2.0.squareRoot(), accuracy: 1e-9)
-        XCTAssertTrue(rig.engine.calibration.usesTouchRSSI)
+        XCTAssertTrue(rig.session.calibration.usesTouchRSSI)
     }
 
     /// The bench, end to end: a 2.5 m square with the default calibration (-70 dBm in the middle,
@@ -617,14 +628,14 @@ final class PositioningEngineTests: XCTestCase {
         let byTheModel = [2.5, 2.5 * 2.0.squareRoot(), 2.5].map { Int(calibration.rssi(atDistance: $0).rounded()) }
         for others in [byTheModel, [-70, -70, -70], [-72, -76, -72]] {
             let rig = makeRig(anchorsAt: corners)
-            defer { rig.engine.stop() }
+            defer { rig.session.stop() }
             for (index, rssi) in zip(0..., [-30] + others) {
                 for _ in 0..<5 { hear(rig, index, rssi: rssi) }
             }
 
-            rig.engine.refresh()
+            rig.session.refresh()
 
-            let fix = try XCTUnwrap(rig.engine.fix)
+            let fix = try XCTUnwrap(rig.session.fix)
             XCTAssertEqual(fix.position.x, 0, accuracy: 1e-9, "others \(others)")
             XCTAssertEqual(fix.position.y, 0, accuracy: 1e-9, "others \(others)")
         }
@@ -636,14 +647,14 @@ final class PositioningEngineTests: XCTestCase {
         let corners = [Point2D(x: 0, y: 0), Point2D(x: 2.5, y: 0), Point2D(x: 2.5, y: 2.5), Point2D(x: 0, y: 2.5)]
         for rssi in [-30, -45, -60, -70, -80, -90] {
             let rig = makeRig(anchorsAt: corners)
-            defer { rig.engine.stop() }
+            defer { rig.session.stop() }
             for index in corners.indices {
                 for _ in 0..<5 { hear(rig, index, rssi: rssi) }
             }
 
-            rig.engine.refresh()
+            rig.session.refresh()
 
-            let fix = try XCTUnwrap(rig.engine.fix)
+            let fix = try XCTUnwrap(rig.session.fix)
             XCTAssertEqual(fix.position.x, 1.25, accuracy: 1e-6, "\(rssi) dBm")
             XCTAssertEqual(fix.position.y, 1.25, accuracy: 1e-6, "\(rssi) dBm")
         }
@@ -656,22 +667,22 @@ final class PositioningEngineTests: XCTestCase {
         let middle = Point2D(x: 1.25, y: 1.25)
         for limit in [1.0, nil] {
             let rig = makeRig(anchorsAt: corners)
-            defer { rig.engine.stop() }
-            rig.engine.maxSpeedKmh = limit
+            defer { rig.session.stop() }
+            rig.limitSpeed(to: limit)
             let start = MonotonicClock.nowMs()
             for index in corners.indices {
                 for _ in 0..<5 { hear(rig, index, rssi: -70, ageMs: MonotonicClock.nowMs() - start) }
             }
-            rig.engine.refresh(nowMs: start)
-            XCTAssertLessThan(try XCTUnwrap(rig.engine.fix).position.distance(to: middle), 1e-6)
+            rig.session.refresh(nowMs: start)
+            XCTAssertLessThan(try XCTUnwrap(rig.session.fix).position.distance(to: middle), 1e-6)
 
             // The first readings leave the 3 s window by then.
             for (index, rssi) in zip(0..., [-30, -70, -70, -70]) {
                 for _ in 0..<5 { hear(rig, index, rssi: rssi, ageMs: MonotonicClock.nowMs() - (start + 3_050)) }
             }
-            rig.engine.refresh(nowMs: start + 3_100)
+            rig.session.refresh(nowMs: start + 3_100)
 
-            let position = try XCTUnwrap(rig.engine.fix).position
+            let position = try XCTUnwrap(rig.session.fix).position
             if let limit {
                 XCTAssertEqual(position.distance(to: middle), limit / 3.6 * 3.1, accuracy: 1e-6)
                 XCTAssertEqual(position.x, position.y, accuracy: 1e-9, "along the diagonal, towards (0, 0)")
@@ -685,38 +696,76 @@ final class PositioningEngineTests: XCTestCase {
     func test_currentTouchRSSI_isTheStrongestRangedAnchorsMedian() throws {
         let corners = [Point2D(x: 0, y: 0), Point2D(x: 2.5, y: 0), Point2D(x: 2.5, y: 2.5)]
         let rig = makeRig(anchorsAt: corners)
-        defer { rig.engine.stop() }
-        XCTAssertNil(rig.engine.currentTouchRSSI, "nothing heard yet")
+        defer { rig.session.stop() }
+        XCTAssertNil(rig.session.currentTouchRSSI, "nothing heard yet")
         for (index, rssi) in [-80, -37, -75].enumerated() {
             for _ in 0..<3 { hear(rig, index, rssi: rssi) }
         }
 
-        rig.engine.refresh()
+        rig.session.refresh()
 
-        XCTAssertEqual(try XCTUnwrap(rig.engine.currentTouchRSSI), -37, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(rig.session.currentTouchRSSI), -37, accuracy: 1e-9)
     }
 
     /// Standing in the middle and taking what the phone hears now: the mean of the anchors' medians.
     func test_currentCenterRSSI_isTheMeanOfTheRangedAnchorsMedians() throws {
         let corners = [Point2D(x: 0, y: 0), Point2D(x: 2.5, y: 0), Point2D(x: 2.5, y: 2.5), Point2D(x: 0, y: 2.5)]
         let rig = makeRig(anchorsAt: corners)
-        defer { rig.engine.stop() }
-        XCTAssertNil(rig.engine.currentCenterRSSI, "nothing heard yet")
+        defer { rig.session.stop() }
+        XCTAssertNil(rig.session.currentCenterRSSI, "nothing heard yet")
         for (index, rssi) in [-70, -72, -74, -76].enumerated() {
             for _ in 0..<3 { hear(rig, index, rssi: rssi) }
         }
 
-        rig.engine.refresh()
+        rig.session.refresh()
 
-        XCTAssertEqual(try XCTUnwrap(rig.engine.currentCenterRSSI), -73, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(rig.session.currentCenterRSSI), -73, accuracy: 1e-9)
+    }
+
+    /// The replay gives what the app would have shown: 8 s of advertisements heard live, a refresh each
+    /// second, and the same advertisements replayed come out the same every second, the speed limit
+    /// included (the phone walks from the middle towards beacon A).
+    func test_replayingWhatWasHeardLive_givesWhatTheSessionShowedEverySecond() throws {
+        let corners = [Point2D(x: 0, y: 0), Point2D(x: 2.5, y: 0), Point2D(x: 2.5, y: 2.5), Point2D(x: 0, y: 2.5)]
+        let rig = makeRig(anchorsAt: corners)
+        defer { rig.session.stop() }
+        let start: Int64 = 1_000_000
+        var sightings: [RecordedSighting] = []
+        for tick in 1...80 {
+            let atMs = start + Int64(tick) * 100
+            // Beacon A gets stronger as the phone walks to it; the others weaken a little.
+            let rssis = [-70 + tick / 3, -70 - tick / 10, -70 - tick / 8, -70 - tick / 10]
+            for (index, rssi) in rssis.enumerated() {
+                sightings.append(RecordedSighting(beacon: rig.ids[index], rssi: rssi, atMs: atMs))
+            }
+        }
+        var live: [(position: Point2D?, distances: [Double])] = []
+        for second in 1...8 {
+            let refreshMs = start + Int64(second) * 1_000
+            for sighting in sightings where sighting.atMs > refreshMs - 1_000 && sighting.atMs <= refreshMs {
+                rig.scanner.emit(BeaconSighting(beaconID: sighting.beacon, rssi: sighting.rssi, seenAt: Date(), monotonicMs: sighting.atMs))
+            }
+            rig.session.refresh(nowMs: refreshMs)
+            live.append((rig.session.fix?.position, rig.session.anchorRanges.map(\.distanceMeters)))
+        }
+
+        let replayed = PositioningReplay.replay(sightings, setup: rig.session.setup, startMs: start, endMs: start + 8_000)
+
+        XCTAssertEqual(replayed.count, 8)
+        for (second, update) in replayed.enumerated() {
+            XCTAssertEqual(update.ranges.map(\.distanceMeters), live[second].distances, "second \(second + 1)")
+            let position = try XCTUnwrap(update.fix?.position)
+            XCTAssertEqual(position, try XCTUnwrap(live[second].position), "second \(second + 1)")
+        }
+        XCTAssertNotNil(rig.session.setup.maxSpeedKmh, "the speed limit took part")
     }
 
     func test_stop_detachesFromTheScanner() {
         let rig = makeRig(anchorsAt: [Point2D(x: 0, y: 0)])
 
-        rig.engine.stop()
+        rig.session.stop()
 
-        XCTAssertNil(rig.scanner.onSighting)
+        XCTAssertFalse(rig.scanner.hasListeners)
     }
 }
 

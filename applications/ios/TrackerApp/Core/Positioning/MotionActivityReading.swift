@@ -9,7 +9,8 @@ enum MotionActivityState: String {
 
 struct MotionActivitySample: Equatable {
     let state: MotionActivityState
-    /// 0 = low, 1 = medium, 2 = high (`CMMotionActivityConfidence`'s own raw values).
+    /// 0 to 100, like the Android app's `DetectedActivity`. CoreMotion only says low, medium or high:
+    /// `MotionActivityReader.percent(for:)` maps those to 33, 67 and 100.
     let confidence: Int
 }
 

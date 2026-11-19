@@ -2,20 +2,18 @@ import Foundation
 import Observation
 import os
 
-/// Records every advertisement the scanner hears into a CSV file, labelled with where the phone
-/// is, to train a fingerprinting model. Each recording lasts a set time and stops on its own, so
-/// every point gets the same amount of data: one file per recording, one row per advertisement
-/// (see `FingerprintRecord`), plus a JSON file with the recording's window and context
-/// (`FingerprintRecordingMetadata`) once it ends.
+/// Records every advertisement the scanner hears, labelled with where the phone is, to train a
+/// fingerprinting model. Each recording lasts a set time and stops on its own, so every point gets the
+/// same amount of data: one row per advertisement (see `FingerprintRecord`), plus the recording's
+/// window and context (`FingerprintRecordingMetadata`) once it ends. The recorder keeps what to record
+/// and when; where the recordings live is `FingerprintRecordingStore`'s, and sending them to the API is
+/// `FingerprintUploadScheduling`'s — the split of the Android app's recorder.
 @Observable
 @MainActor
 final class FingerprintRecorder {
     private static let logger = Logger(subsystem: "com.airtagclone.TrackerApp", category: "FingerprintRecorder")
-
-    /// Inside Documents, so the files also show up in the Files app and in Finder.
-    static var defaultDirectory: URL {
-        URL.documentsDirectory.appending(path: "Fingerprints", directoryHint: .isDirectory)
-    }
+    /// Rows wait in memory and reach the file at most this often, not on every advertisement.
+    static let flushInterval: TimeInterval = 1
 
     struct ActiveRecording {
         let label: FingerprintLabel
@@ -23,18 +21,19 @@ final class FingerprintRecorder {
         let endsAt: Date
         /// `startedAt` on the rows' monotonic clock.
         let startedMonotonicMs: Int64
-        /// The beacons' positions when the recording started.
-        let beacons: [Anchor]
+        /// The beacons' positions and the calibration when the recording started: a copy, so moving a
+        /// beacon or recalibrating later doesn't rewrite it.
+        let setup: PositioningSetup
     }
 
     /// The recording in progress; nil when not recording.
     private(set) var activeRecording: ActiveRecording?
-    /// Rows written so far by the recording in progress.
+    /// Rows recorded so far by the recording in progress.
     private(set) var recordsPerBeacon: [BeaconID: Int] = [:]
     /// What the last recording that ran to the end captured.
     private(set) var lastRecording: FingerprintRecordingSummary?
-    /// Finished recordings, newest first.
-    private(set) var recordings: [URL]
+    /// The recordings on this phone, newest first.
+    private(set) var recordings: [StoredRecording]
     private(set) var errorMessage: String?
 
     let node: BeaconID
@@ -44,33 +43,31 @@ final class FingerprintRecorder {
     var isRecording: Bool { activeRecording != nil }
     var recordCount: Int { recordsPerBeacon.values.reduce(0, +) }
 
-    private let scanner: any BeaconScanning
-    private let deviceMotion: any DeviceMotionReading
-    private let altimeter: any AltitudeReading
-    private let motionActivity: any MotionActivityReading
-    /// Uploads a finished recording's rows to the API for model training. Optional, same as
-    /// `PositioningEngine`'s reporter — nil just means "don't upload", the CSV is still written
-    /// either way.
-    private let uploader: (any FingerprintUploading)?
-    /// The beacons with a position (`AnchorStore.anchors` in the app), copied into each recording.
-    private let anchors: @MainActor () -> [Anchor]
-    private let directory: URL
+    @ObservationIgnored private let scanner: any BeaconScanning
+    @ObservationIgnored private let deviceMotion: any DeviceMotionReading
+    @ObservationIgnored private let altimeter: any AltitudeReading
+    @ObservationIgnored private let motionActivity: any MotionActivityReading
+    @ObservationIgnored private let store: any FingerprintRecordingStore
+    /// Where finished recordings go to be sent to the API. Nil just means "don't upload": the files are
+    /// written either way.
+    @ObservationIgnored private let uploads: (any FingerprintUploadScheduling)?
+    /// The anchors and the calibration now (`CalibrationStore.positioningSetup` in the app), copied into
+    /// each recording.
+    @ObservationIgnored private let setup: @MainActor () -> PositioningSetup
 
-    private var file: FileHandle?
-    private var fileURL: URL?
-    private var endTask: Task<Void, Never>?
-    /// Every row written by the recording in progress, kept only to upload them together once it
-    /// finishes — the CSV on disk, not this array, is the durable copy.
-    private var pendingUploadRows: [FingerprintRecord] = []
+    @ObservationIgnored private var listener: ScanListener?
+    @ObservationIgnored private var writer: (any FingerprintRecordingWriter)?
+    @ObservationIgnored private var endTask: Task<Void, Never>?
+    @ObservationIgnored private var flushTimer: Timer?
 
     init(
         scanner: any BeaconScanning,
         deviceMotion: any DeviceMotionReading,
         altimeter: any AltitudeReading,
         motionActivity: any MotionActivityReading,
-        uploader: (any FingerprintUploading)? = nil,
-        anchors: @escaping @MainActor () -> [Anchor] = { [] },
-        directory: URL = FingerprintRecorder.defaultDirectory,
+        store: any FingerprintRecordingStore = CSVFingerprintRecordingStore(),
+        uploads: (any FingerprintUploadScheduling)? = nil,
+        setup: @escaping @MainActor () -> PositioningSetup = { PositioningSetup() },
         node: BeaconID = DeviceIdentity.beaconID,
         model: String = DeviceIdentity.model,
         systemVersion: String = DeviceIdentity.systemVersion
@@ -79,27 +76,33 @@ final class FingerprintRecorder {
         self.deviceMotion = deviceMotion
         self.altimeter = altimeter
         self.motionActivity = motionActivity
-        self.uploader = uploader
-        self.anchors = anchors
-        self.directory = directory
+        self.store = store
+        self.uploads = uploads
+        self.setup = setup
         self.node = node
         self.model = model
         self.systemVersion = systemVersion
-        recordings = Self.existingRecordings(in: directory)
+        do {
+            recordings = try store.list()
+        } catch {
+            Self.logger.error("could not list the recordings: \(error.localizedDescription, privacy: .public)")
+            recordings = []
+            errorMessage = "Não foi possível listar as gravações: \(error.localizedDescription)"
+        }
     }
 
     /// Positioned beacons that aren't heard right now, and heard beacons without a position.
     var layoutCheck: BeaconLayoutCheck {
-        BeaconLayoutCheck(anchors: anchors(), heard: scanner.sightings.keys)
+        BeaconLayoutCheck(anchors: setup().anchors, heard: scanner.sightings.keys)
     }
 
-    /// Starts listening to the beacons and the sensors; nothing is written until
+    /// Starts listening to the beacons and the sensors; nothing is recorded until
     /// `startRecording(label:duration:)`.
     func start() {
-        scanner.onSighting = { [weak self] sighting in
+        listener?.cancel()
+        listener = scanner.listen { [weak self] sighting in
             self?.record(sighting)
         }
-        scanner.startScanning()
         deviceMotion.start()
         altimeter.start()
         motionActivity.start()
@@ -108,8 +111,8 @@ final class FingerprintRecorder {
     /// Stops listening. A recording still in progress is discarded, as with `cancelRecording()`.
     func stop() {
         cancelRecording()
-        scanner.onSighting = nil
-        scanner.stopScanning()
+        listener?.cancel()
+        listener = nil
         deviceMotion.stop()
         altimeter.stop()
         motionActivity.stop()
@@ -119,28 +122,24 @@ final class FingerprintRecorder {
     func startRecording(label: FingerprintLabel, duration: TimeInterval) {
         cancelRecording()
         errorMessage = nil
-        pendingUploadRows = []
         let startedAt = Date()
-        let url = directory.appending(path: Self.fileName(for: label, startedAt: startedAt))
         do {
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            try Data((FingerprintRecord.csvHeader + "\n").utf8).write(to: url)
-            let handle = try FileHandle(forWritingTo: url)
-            try handle.seekToEnd()
-            file = handle
+            writer = try store.create(label: label, startedAt: startedAt)
         } catch {
-            Self.logger.error("could not create \(url.lastPathComponent, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            Self.logger.error("could not create the recording: \(error.localizedDescription, privacy: .public)")
             errorMessage = "Não foi possível criar o arquivo: \(error.localizedDescription)"
             return
         }
-        fileURL = url
         activeRecording = ActiveRecording(
             label: label,
             startedAt: startedAt,
             endsAt: startedAt.addingTimeInterval(duration),
             startedMonotonicMs: MonotonicClock.nowMs(),
-            beacons: anchors()
+            setup: setup()
         )
+        flushTimer = Timer.scheduledTimer(withTimeInterval: Self.flushInterval, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.flush() }
+        }
         endTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(duration))
             guard !Task.isCancelled else { return }
@@ -148,81 +147,55 @@ final class FingerprintRecorder {
         }
     }
 
-    /// Stops the recording in progress early and deletes its file: a recording that didn't last
-    /// its full time would leave that point with less data than the others.
+    /// Stops the recording in progress early and deletes it: a recording that didn't last its full
+    /// time would leave that point with less data than the others.
     func cancelRecording() {
-        guard activeRecording != nil, let fileURL else { return }
-        closeFile()
-        do {
-            try FileManager.default.removeItem(at: fileURL)
-        } catch {
-            Self.logger.error("could not delete \(fileURL.lastPathComponent, privacy: .public): \(error.localizedDescription, privacy: .public)")
-        }
+        guard activeRecording != nil else { return }
+        stopTimers()
+        writer?.discard()
+        writer = nil
         activeRecording = nil
         recordsPerBeacon = [:]
-        pendingUploadRows = []
     }
 
-    /// Deletes a recording's CSV and its metadata.
-    func deleteRecording(_ url: URL) {
+    /// Deletes a recording's files, and stops sending it.
+    func deleteRecording(_ recording: StoredRecording) {
+        uploads?.cancel(recording)
         do {
-            try FileManager.default.removeItem(at: url)
-            recordings.removeAll { $0 == url }
+            try store.delete(recording)
+            recordings.removeAll { $0 == recording }
         } catch {
-            errorMessage = "Não foi possível apagar \(url.lastPathComponent): \(error.localizedDescription)"
-            return
+            errorMessage = "Não foi possível apagar \(recording.csv.lastPathComponent): \(error.localizedDescription)"
         }
-        try? FileManager.default.removeItem(at: Self.metadataURL(for: url))
-    }
-
-    /// A recording's files, to share or export together: the CSV, then its metadata when it has
-    /// some (recordings made before the metadata existed don't).
-    func files(of recording: URL) -> [URL] {
-        let metadata = Self.metadataURL(for: recording)
-        return FileManager.default.fileExists(atPath: metadata.path()) ? [recording, metadata] : [recording]
-    }
-
-    static func metadataURL(for recording: URL) -> URL {
-        recording.deletingPathExtension().appendingPathExtension("json")
     }
 
     private func finishRecording() {
-        guard let activeRecording, let fileURL else { return }
-        closeFile()
+        guard let activeRecording, let writer else { return }
+        stopTimers()
+        self.writer = nil
         let endedAt = Date()
-        writeMetadata(for: activeRecording, csv: fileURL, endedAt: endedAt, endedMonotonicMs: MonotonicClock.nowMs())
-        recordings.insert(fileURL, at: 0)
+        var finished = writer.recording
+        do {
+            finished = try writer.finish(metadata: metadata(for: activeRecording, csv: writer.recording.csv, endedAt: endedAt, endedMonotonicMs: MonotonicClock.nowMs()))
+        } catch {
+            // The CSV is kept: its rows are fine, it just lacks the window and context.
+            Self.logger.error("could not finish the recording: \(error.localizedDescription, privacy: .public)")
+            errorMessage = "Gravação salva, mas sem os metadados: \(error.localizedDescription)"
+        }
+        recordings.insert(finished, at: 0)
         lastRecording = FingerprintRecordingSummary(
-            file: fileURL,
+            file: finished.csv,
             label: activeRecording.label,
             duration: endedAt.timeIntervalSince(activeRecording.startedAt),
             recordsPerBeacon: recordsPerBeacon
         )
         self.activeRecording = nil
         recordsPerBeacon = [:]
-        let rowsToUpload = pendingUploadRows
-        pendingUploadRows = []
-        uploadIfConfigured(rowsToUpload)
+        if finished.isComplete { uploads?.schedule(finished) }
     }
 
-    /// The CSV (already safely on disk) is kept no matter what happens here — a failed upload
-    /// just means the training data stays local-only until someone exports it by hand, same as
-    /// before this existed.
-    private func uploadIfConfigured(_ records: [FingerprintRecord]) {
-        guard let uploader, !records.isEmpty else { return }
-        Task {
-            do {
-                try await uploader.upload(records)
-            } catch {
-                Self.logger.error("fingerprint upload failed, kept locally only: \(error.localizedDescription, privacy: .public)")
-                errorMessage = "Gravação salva localmente, mas o envio para a API falhou: \(error.localizedDescription)"
-            }
-        }
-    }
-
-    /// The CSV is kept even if this fails: its rows are fine, it just lacks the window and context.
-    private func writeMetadata(for recording: ActiveRecording, csv: URL, endedAt: Date, endedMonotonicMs: Int64) {
-        let metadata = FingerprintRecordingMetadata(
+    private func metadata(for recording: ActiveRecording, csv: URL, endedAt: Date, endedMonotonicMs: Int64) -> FingerprintRecordingMetadata {
+        FingerprintRecordingMetadata(
             schemaVersion: FingerprintRecordingMetadata.currentSchemaVersion,
             platform: "iOS",
             node: node.value,
@@ -240,42 +213,42 @@ final class FingerprintRecorder {
             plannedDurationS: recording.endsAt.timeIntervalSince(recording.startedAt),
             recordsPerBeacon: Dictionary(uniqueKeysWithValues: recordsPerBeacon.map { ($0.key.value, $0.value) }),
             scanAPI: "CoreBluetooth scanForPeripherals, service UUID filter, allow duplicates, foreground",
-            orientationConvention: "radians, CMAttitude roll/pitch/yaw, xArbitraryZVertical reference frame (yaw is relative, not tied to true/magnetic north)",
+            orientationConvention: "radians, as the Android app's SensorManager.getOrientation(): yaw=azimuth (0 = the top of the phone toward magnetic north, positive clockwise seen from above), then pitch (-pi/2 held upright, top up) and roll (positive when the right edge goes down), from CMDeviceMotion gravity and magnetic field in the xMagneticNorthZVertical frame; yaw is tied to magnetic north and needs the compass calibrated",
             orientationRateHz: 1 / DeviceMotionReader.updateInterval,
             altitudeConvention: "metres, CMAltimeter relativeAltitude — relative to wherever altitude updates started this run of the app, not sea level or a floor number; pressure in kPa",
-            motionActivityConvention: "CMMotionActivity state (stationary/walking/running/automotive/cycling/unknown) and confidence (0=low, 1=medium, 2=high); an empty row value means no update had arrived yet or authorization wasn't granted, not literally 'unknown'",
-            beacons: recording.beacons
+            motionActivityConvention: "CMMotionActivity state (stationary/walking/running/automotive/cycling/unknown) and confidence on the Android app's 0-100 scale; CoreMotion only reports low/medium/high, mapped to 33/67/100; an empty row value means no update had arrived yet or authorization wasn't granted, not literally 'unknown'",
+            beacons: recording.setup.anchors
                 .sorted { $0.id.value < $1.id.value }
-                .map(FingerprintRecordingMetadata.Beacon.init)
+                .map(FingerprintRecordingMetadata.Beacon.init),
+            positioning: FingerprintRecordingMetadata.Positioning(recording.setup)
         )
-        let url = Self.metadataURL(for: csv)
-        do {
-            try metadata.jsonData().write(to: url)
-        } catch {
-            Self.logger.error("could not write \(url.lastPathComponent, privacy: .public): \(error.localizedDescription, privacy: .public)")
-            errorMessage = "Gravação salva, mas sem os metadados: \(error.localizedDescription)"
-        }
     }
 
     private static func unixMs(_ date: Date) -> Int64 {
         Int64((date.timeIntervalSince1970 * 1000).rounded())
     }
 
-    private func closeFile() {
+    private func stopTimers() {
         endTask?.cancel()
         endTask = nil
+        flushTimer?.invalidate()
+        flushTimer = nil
+    }
+
+    /// Writes the rows kept since the last flush; a failed write discards the recording.
+    private func flush() {
         do {
-            try file?.close()
+            try writer?.flush()
         } catch {
-            Self.logger.error("could not close the recording: \(error.localizedDescription, privacy: .public)")
+            Self.logger.error("write failed, discarding the recording: \(error.localizedDescription, privacy: .public)")
+            cancelRecording()
+            errorMessage = "Gravação interrompida e descartada: \(error.localizedDescription)"
         }
-        file = nil
-        fileURL = nil
     }
 
     private func record(_ sighting: BeaconSighting) {
-        guard let activeRecording, let file else { return }
-        let record = FingerprintRecord(
+        guard let activeRecording, let writer else { return }
+        writer.append(FingerprintRecord(
             monotonicMs: sighting.monotonicMs,
             seenAt: sighting.seenAt,
             node: node,
@@ -287,32 +260,8 @@ final class FingerprintRecorder {
             altitude: altimeter.latest,
             motionActivity: motionActivity.latest,
             label: activeRecording.label
-        )
-        do {
-            try file.write(contentsOf: Data((record.csvLine + "\n").utf8))
-        } catch {
-            Self.logger.error("write failed, discarding the recording: \(error.localizedDescription, privacy: .public)")
-            cancelRecording()
-            errorMessage = "Gravação interrompida e descartada: \(error.localizedDescription)"
-            return
-        }
+        ))
         recordsPerBeacon[sighting.beaconID, default: 0] += 1
-        pendingUploadRows.append(record)
-    }
-
-    /// Starts with the date so the files sort chronologically, e.g. `20261022-143005_S1_P3.csv`.
-    private static func fileName(for label: FingerprintLabel, startedAt date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyyMMdd-HHmmss"
-        return "\(formatter.string(from: date))_\(label.session)_\(label.point).csv"
-    }
-
-    private static func existingRecordings(in directory: URL) -> [URL] {
-        let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
-        return files
-            .filter { $0.pathExtension == "csv" }
-            .sorted { $0.lastPathComponent > $1.lastPathComponent }
     }
 }
 

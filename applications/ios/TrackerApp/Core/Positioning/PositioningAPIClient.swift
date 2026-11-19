@@ -35,6 +35,16 @@ final class PositioningAPIClient: PositioningReporting, Sendable {
         try await post(fix, to: "fixes")
     }
 
+    /// ISO 8601 in UTC with the milliseconds, as the Android app sends it (`Instant.toString()`): the
+    /// fraction only when there is one, e.g. `2026-01-02T03:04:05.678Z` and `2026-01-01T00:00:00Z`.
+    /// `JSONEncoder`'s `.iso8601` drops the milliseconds, which a fingerprint row's time needs.
+    static func iso8601(_ date: Date) -> String {
+        let milliseconds = Int64((date.timeIntervalSince1970 * 1_000).rounded())
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = milliseconds % 1_000 == 0 ? [.withInternetDateTime] : [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.string(from: Date(timeIntervalSince1970: Double(milliseconds) / 1_000))
+    }
+
     private func post(_ body: some Encodable, to path: String) async throws {
         var request = URLRequest(url: baseURL.appendingPathComponent(path))
         request.httpMethod = "POST"
@@ -42,7 +52,10 @@ final class PositioningAPIClient: PositioningReporting, Sendable {
         request.setValue(apiKey, forHTTPHeaderField: "X-API-Key")
 
         let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
+        encoder.dateEncodingStrategy = .custom { date, encoder in
+            var container = encoder.singleValueContainer()
+            try container.encode(Self.iso8601(date))
+        }
         request.httpBody = try encoder.encode(body)
 
         let (_, response) = try await session.data(for: request)

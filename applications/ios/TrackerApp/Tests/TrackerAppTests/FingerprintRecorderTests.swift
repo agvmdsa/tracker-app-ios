@@ -1,23 +1,21 @@
+import CoreMotion
 import XCTest
 @testable import TrackerApp
 
 @MainActor
 private final class FakeScanner: BeaconScanning {
-    var sightings: [BeaconID: BeaconSighting] = [:]
+    private let radio = FakeBeaconScanning()
+    var sightings: [BeaconID: BeaconSighting] { radio.sightings }
     var isBluetoothUnavailable = false
-    var onSighting: ((BeaconSighting) -> Void)?
-    private(set) var isScanning = false
+    var isScanning: Bool { radio.isScanning }
 
-    func startScanning() { isScanning = true }
-    func stopScanning() { isScanning = false }
-
-    func deliver(_ beacon: BeaconID, rssi: Int, at date: Date = Date(), monotonicMs: Int64 = MonotonicClock.nowMs()) {
-        let sighting = BeaconSighting(beaconID: beacon, rssi: rssi, seenAt: date, monotonicMs: monotonicMs)
-        sightings[beacon] = sighting
-        onSighting?(sighting)
+    func listen(_ onSighting: @escaping @MainActor (BeaconSighting) -> Void) -> ScanListener {
+        radio.listen(onSighting)
     }
 
-    func drainRecentRSSI(for beaconID: BeaconID) -> [Int] { [] }
+    func deliver(_ beacon: BeaconID, rssi: Int, at date: Date = Date(), monotonicMs: Int64 = MonotonicClock.nowMs()) {
+        radio.emit(BeaconSighting(beaconID: beacon, rssi: rssi, seenAt: date, monotonicMs: monotonicMs))
+    }
 }
 
 @MainActor
@@ -47,17 +45,15 @@ private final class FakeMotionActivity: MotionActivityReading {
     func stop() { isRunning = false }
 }
 
-private final class FakeFingerprintUploader: FingerprintUploading, @unchecked Sendable {
-    private(set) var uploadedBatches: [[FingerprintRecord]] = []
-    var errorToThrow: Error?
+/// Keeps what the recorder handed over to be sent.
+@MainActor
+private final class FakeUploads: FingerprintUploadScheduling {
+    private(set) var scheduled: [StoredRecording] = []
+    private(set) var cancelled: [StoredRecording] = []
 
-    func upload(_ records: [FingerprintRecord]) async throws {
-        if let errorToThrow { throw errorToThrow }
-        uploadedBatches.append(records)
-    }
+    func schedule(_ recording: StoredRecording) { scheduled.append(recording) }
+    func cancel(_ recording: StoredRecording) { cancelled.append(recording) }
 }
-
-private struct SomeUploadError: Error {}
 
 @MainActor
 final class FingerprintRecorderTests: XCTestCase {
@@ -70,9 +66,11 @@ final class FingerprintRecorderTests: XCTestCase {
     private var deviceMotion: FakeDeviceMotion!
     private var altimeter: FakeAltimeter!
     private var motionActivity: FakeMotionActivity!
-    private var uploader: FakeFingerprintUploader!
+    private var uploads: FakeUploads!
     /// What the recorder sees as the positioned beacons (the app's `AnchorStore.anchors`).
     private var anchors: [Anchor] = []
+    /// The calibration the recorder sees (the app's `CalibrationStore`).
+    private var calibration = PositioningSetup()
     private var sut: FingerprintRecorder!
 
     override func setUp() {
@@ -82,8 +80,9 @@ final class FingerprintRecorderTests: XCTestCase {
         deviceMotion = FakeDeviceMotion()
         altimeter = FakeAltimeter()
         motionActivity = FakeMotionActivity()
-        uploader = FakeFingerprintUploader()
+        uploads = FakeUploads()
         anchors = []
+        calibration = PositioningSetup()
         sut = makeRecorder()
     }
 
@@ -100,9 +99,13 @@ final class FingerprintRecorderTests: XCTestCase {
             deviceMotion: deviceMotion,
             altimeter: altimeter,
             motionActivity: motionActivity,
-            uploader: uploader,
-            anchors: { [weak self] in self?.anchors ?? [] },
-            directory: directory,
+            store: CSVFingerprintRecordingStore(directory: directory),
+            uploads: uploads,
+            setup: { [weak self] in
+                var setup = self?.calibration ?? PositioningSetup()
+                setup.anchors = self?.anchors ?? []
+                return setup
+            },
             node: node,
             model: "iPhone15,2",
             systemVersion: "iOS 26.0.1"
@@ -218,7 +221,6 @@ final class FingerprintRecorderTests: XCTestCase {
         sut.start()
 
         XCTAssertTrue(scanner.isScanning)
-        XCTAssertNotNil(scanner.onSighting)
         XCTAssertTrue(deviceMotion.isRunning)
         XCTAssertTrue(altimeter.isRunning)
         XCTAssertTrue(motionActivity.isRunning)
@@ -230,8 +232,7 @@ final class FingerprintRecorderTests: XCTestCase {
 
         sut.stop()
 
-        XCTAssertFalse(scanner.isScanning)
-        XCTAssertNil(scanner.onSighting)
+        XCTAssertFalse(scanner.isScanning, "the recorder stopped listening")
         XCTAssertFalse(deviceMotion.isRunning)
         XCTAssertFalse(altimeter.isRunning)
         XCTAssertFalse(motionActivity.isRunning)
@@ -253,7 +254,7 @@ final class FingerprintRecorderTests: XCTestCase {
         try await waitForTheRecordingToEnd()
 
         XCTAssertEqual(sut.recordings.count, 1)
-        XCTAssertTrue(try XCTUnwrap(sut.recordings.first).lastPathComponent.hasSuffix("_S1_P3.csv"))
+        XCTAssertTrue(try XCTUnwrap(sut.recordings.first).csv.lastPathComponent.hasSuffix("_S1_P3.csv"))
     }
 
     func test_recording_writesTheHeader_thenOneRowPerAdvertisement() async throws {
@@ -268,7 +269,7 @@ final class FingerprintRecorderTests: XCTestCase {
         try await waitForTheRecordingToEnd()
         scanner.deliver(beaconA, rssi: -50)  // after recording: not written
 
-        let url = try XCTUnwrap(sut.recordings.first)
+        let url = try XCTUnwrap(sut.recordings.first).csv
         XCTAssertEqual(try lines(of: url), [
             FingerprintRecord.csvHeader,
             "501,1000,9F3C1A02,\"iPhone15,2\",\"iOS 26.0.1\",1A2B3C4D,-61,0.0000,0.0000,-1.0000,,,,,S1,P3,2.00,4.50",
@@ -286,10 +287,12 @@ final class FingerprintRecorderTests: XCTestCase {
         scanner.deliver(beaconB, rssi: -70)
         try await waitForTheRecordingToEnd()
 
-        let csv = try XCTUnwrap(sut.recordings.first)
-        let json = FingerprintRecorder.metadataURL(for: csv)
+        let recording = try XCTUnwrap(sut.recordings.first)
+        let csv = recording.csv
+        let json = recording.metadata
         XCTAssertEqual(json.lastPathComponent, csv.deletingPathExtension().lastPathComponent + ".json")
-        XCTAssertEqual(sut.files(of: csv), [csv, json])
+        XCTAssertTrue(recording.isComplete)
+        XCTAssertEqual(recording.files, [csv, json])
 
         let metadata = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: json)) as? [String: Any])
         XCTAssertEqual(metadata["schema_version"] as? Int, FingerprintRecordingMetadata.currentSchemaVersion)
@@ -349,58 +352,75 @@ final class FingerprintRecorderTests: XCTestCase {
         XCTAssertEqual((metadata["beacons"] as? [Any])?.count, 0)
     }
 
-    private func metadataObject(of csv: URL) throws -> [String: Any] {
-        let data = try Data(contentsOf: FingerprintRecorder.metadataURL(for: csv))
+    private func metadataObject(of recording: StoredRecording) throws -> [String: Any] {
+        let data = try Data(contentsOf: recording.metadata)
         return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+
+    /// Version 2: the calibration at the start goes with the recording, so it can be replayed exactly.
+    func test_metadata_keepsTheCalibrationTheRecordingStartedWith() async throws {
+        anchors = [
+            Anchor(id: beaconA, label: "A", position: Point2D(x: 0, y: 0)),
+            Anchor(id: beaconB, label: "B", position: Point2D(x: 2.5, y: 0)),
+        ]
+        calibration = PositioningSetup(centerRSSI: -72, touchRSSI: -38, maxSpeedKmh: nil)
+        sut.start()
+        sut.startRecording(label: label, duration: shortDuration)
+        calibration.centerRSSI = -90  // recalibrated during the recording: not what it started with
+        try await waitForTheRecordingToEnd()
+
+        let read = try FingerprintRecordingMetadata.decode(Data(contentsOf: XCTUnwrap(sut.recordings.first).metadata))
+        let setup = try XCTUnwrap(read.positioningSetup)
+        XCTAssertEqual(read.schemaVersion, 2)
+        XCTAssertEqual(setup.centerRSSI, -72)
+        XCTAssertEqual(setup.touchRSSI, -38)
+        XCTAssertNil(setup.maxSpeedKmh, "the speed limit was off")
+        XCTAssertEqual(setup.anchors.map(\.id), [beaconA, beaconB])
+        XCTAssertEqual(read.positioning?.rssiWindowMs, PathLossPositioningEngine.rssiWindowMs)
+    }
+
+    /// Rows wait in memory and reach the file once a second, not one write per advertisement.
+    func test_rowsReachTheFileOnceASecond_whileRecording() async throws {
+        sut.start()
+        sut.startRecording(label: label, duration: 120)
+        scanner.deliver(beaconA, rssi: -61)
+        let csv = try XCTUnwrap(try recordedFiles().first.map { directory.appending(path: $0) })
+        XCTAssertEqual(try lines(of: csv), [FingerprintRecord.csvHeader], "not on every advertisement")
+
+        try await Task.sleep(for: .seconds(FingerprintRecorder.flushInterval + 0.3))
+
+        XCTAssertEqual(try lines(of: csv).count, 2)
     }
 
     // MARK: - Fingerprint upload
 
-    /// The upload is fired from `finishRecording()` without being awaited, so a test has to poll
-    /// for it the same way `waitForTheRecordingToEnd()` polls for the recording itself.
-    private func waitForAnUpload() async throws {
-        let deadline = Date().addingTimeInterval(2)
-        while uploader.uploadedBatches.isEmpty && errorFromUpload() == nil && Date() < deadline {
-            try await Task.sleep(for: .milliseconds(10))
-        }
-    }
-
-    private func errorFromUpload() -> String? {
-        sut.errorMessage?.contains("envio") == true ? sut.errorMessage : nil
-    }
-
-    func test_finishedRecording_uploadsItsRowsToTheAPI() async throws {
+    func test_aFinishedRecording_isHandedOverToBeSent() async throws {
         sut.start()
         sut.startRecording(label: label, duration: shortDuration)
         scanner.deliver(beaconA, rssi: -61)
-        scanner.deliver(beaconB, rssi: -70)
         try await waitForTheRecordingToEnd()
-        try await waitForAnUpload()
 
-        XCTAssertEqual(uploader.uploadedBatches.count, 1)
-        let uploaded = try XCTUnwrap(uploader.uploadedBatches.first)
-        XCTAssertEqual(uploaded.map(\.beacon), [beaconA, beaconB])
-        XCTAssertNil(sut.errorMessage)
+        XCTAssertEqual(uploads.scheduled, [try XCTUnwrap(sut.recordings.first)])
     }
 
-    func test_cancelledRecording_isNotUploaded() throws {
+    func test_aCancelledRecording_isNotSent() throws {
         sut.start()
         sut.startRecording(label: label, duration: 120)
         scanner.deliver(beaconA, rssi: -61)
 
         sut.cancelRecording()
 
-        XCTAssertTrue(uploader.uploadedBatches.isEmpty)
+        XCTAssertTrue(uploads.scheduled.isEmpty)
     }
 
-    func test_recordingWithoutAnUploaderConfigured_stillWritesTheCSV() async throws {
+    func test_withoutUploads_aRecordingIsStillWritten() async throws {
         let recorderWithoutUpload = FingerprintRecorder(
             scanner: scanner,
             deviceMotion: deviceMotion,
             altimeter: altimeter,
             motionActivity: motionActivity,
-            uploader: nil,
-            directory: directory,
+            store: CSVFingerprintRecordingStore(directory: directory),
+            uploads: nil,
             node: node,
             model: "iPhone15,2",
             systemVersion: "iOS 26.0.1"
@@ -417,16 +437,15 @@ final class FingerprintRecorderTests: XCTestCase {
         XCTAssertEqual(recorderWithoutUpload.recordings.count, 1)
     }
 
-    func test_aFailedUpload_keepsTheRecordingAndReportsItSeparatelyFromAWriteFailure() async throws {
-        uploader.errorToThrow = SomeUploadError()
+    func test_deletingARecording_stopsSendingIt() async throws {
         sut.start()
         sut.startRecording(label: label, duration: shortDuration)
-        scanner.deliver(beaconA, rssi: -61)
         try await waitForTheRecordingToEnd()
-        try await waitForAnUpload()
+        let recording = try XCTUnwrap(sut.recordings.first)
 
-        XCTAssertEqual(sut.recordings.count, 1, "the CSV is kept even when the upload fails")
-        XCTAssertNotNil(sut.errorMessage)
+        sut.deleteRecording(recording)
+
+        XCTAssertEqual(uploads.cancelled, [recording])
     }
 
     // MARK: - Beacon layout
@@ -477,8 +496,9 @@ final class FingerprintRecorderTests: XCTestCase {
 
         let relaunched = makeRecorder()
 
-        XCTAssertEqual(relaunched.recordings.map(\.lastPathComponent), [orphan.lastPathComponent])
-        XCTAssertEqual(relaunched.files(of: orphan).map(\.lastPathComponent), [orphan.lastPathComponent])
+        XCTAssertEqual(relaunched.recordings.map(\.csv.lastPathComponent), [orphan.lastPathComponent])
+        XCTAssertEqual(relaunched.recordings.first?.files.map(\.lastPathComponent), [orphan.lastPathComponent])
+        XCTAssertEqual(relaunched.recordings.first?.isComplete, false)
     }
 
     func test_finishedRecording_summarisesWhatEachBeaconDelivered() async throws {
@@ -493,7 +513,7 @@ final class FingerprintRecorderTests: XCTestCase {
 
         let summary = try XCTUnwrap(sut.lastRecording)
         XCTAssertEqual(summary.label, label)
-        XCTAssertEqual(summary.file, sut.recordings.first)
+        XCTAssertEqual(summary.file, sut.recordings.first?.csv)
         XCTAssertEqual(summary.recordsPerBeacon, [beaconA: 2, beaconB: 1])
         XCTAssertGreaterThanOrEqual(summary.duration, shortDuration)
         XCTAssertEqual(summary.ratePerSecond(of: beaconA), 2 / summary.duration, accuracy: 1e-9)
@@ -556,19 +576,133 @@ final class FingerprintRecorderTests: XCTestCase {
 
         let relaunched = makeRecorder()
 
-        XCTAssertEqual(relaunched.recordings.map(\.lastPathComponent), [recorded.lastPathComponent])
+        XCTAssertEqual(relaunched.recordings, [recorded])
     }
 
     func test_deleteRecording_removesTheFile_andItsMetadata() async throws {
         sut.start()
         sut.startRecording(label: label, duration: shortDuration)
         try await waitForTheRecordingToEnd()
-        let url = try XCTUnwrap(sut.recordings.first)
+        let recording = try XCTUnwrap(sut.recordings.first)
 
-        sut.deleteRecording(url)
+        sut.deleteRecording(recording)
 
         XCTAssertTrue(sut.recordings.isEmpty)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path()))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: recording.csv.path()))
         XCTAssertEqual(try recordedFiles(), [])
+    }
+
+    // MARK: - Listing the recordings
+
+    /// A first launch has no folder yet: that is an empty list, not a problem.
+    func test_noRecordingsFolderYet_isNotAnError() {
+        XCTAssertTrue(sut.recordings.isEmpty)
+        XCTAssertNil(sut.errorMessage)
+    }
+
+    /// The same tolerance as the Android recorder: a folder that can't be read must not look like "no
+    /// recordings" without saying so.
+    func test_aFolderThatCantBeListed_isReported() throws {
+        try Data().write(to: directory)  // a file where the folder should be
+
+        let relaunched = makeRecorder()
+
+        XCTAssertTrue(relaunched.recordings.isEmpty)
+        XCTAssertNotNil(relaunched.errorMessage)
+    }
+
+    // MARK: - The metadata describes the Android-compatible sensor values
+
+    func test_metadata_saysTheSensorValuesFollowTheAndroidApp() async throws {
+        sut.start()
+        sut.startRecording(label: label, duration: shortDuration)
+        try await waitForTheRecordingToEnd()
+
+        let json = try XCTUnwrap(sut.recordings.first).metadata
+        let metadata = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: json)) as? [String: Any])
+        let orientation = try XCTUnwrap(metadata["orientation_convention"] as? String)
+        let motion = try XCTUnwrap(metadata["motion_activity_convention"] as? String)
+        XCTAssertTrue(orientation.contains("SensorManager.getOrientation"), orientation)
+        XCTAssertTrue(orientation.contains("magnetic north"), orientation)
+        XCTAssertTrue(motion.contains("0-100"), motion)
+    }
+}
+
+// MARK: - Sensor values the same as Android's
+
+final class MotionActivityConfidenceTests: XCTestCase {
+    /// CoreMotion only says low, medium or high; Android's `DetectedActivity` says 0 to 100. The three
+    /// levels are the thirds of that scale, so a row's `motion_confidence` reads the same on both.
+    func test_theThreeLevels_areThirdsOfAndroidsZeroToHundredScale() {
+        XCTAssertEqual(MotionActivityReader.percent(for: .low), 33)
+        XCTAssertEqual(MotionActivityReader.percent(for: .medium), 67)
+        XCTAssertEqual(MotionActivityReader.percent(for: .high), 100)
+    }
+}
+
+/// `SensorManager.getOrientation()`'s roll, pitch and yaw (azimuth) from what CoreMotion reports in the
+/// phone's own axes: gravity and Earth's magnetic field. The expected angles are what the Android
+/// formulas give for each pose, worked out by hand from where the phone's axes point in the world.
+final class DeviceMotionOrientationTests: XCTestCase {
+    /// East, north, up.
+    private typealias Direction = (e: Double, n: Double, u: Double)
+
+    /// Earth's field in the northern hemisphere: mostly north, pointing down (µT).
+    private let earthField: Direction = (0, 20, -25)
+    private let c45 = cos(Double.pi / 4)
+    private let c30 = cos(Double.pi / 6)
+    private let s30 = sin(Double.pi / 6)
+
+    private func dot(_ a: Direction, _ b: Direction) -> Double { a.e * b.e + a.n * b.n + a.u * b.u }
+
+    /// What CoreMotion reports for a phone whose x (right), y (top) and z (out of the screen) axes
+    /// point along the given world directions.
+    private func reading(x: Direction, y: Direction, z: Direction, field: Direction? = nil) -> DeviceMotionSample? {
+        let up: Direction = (0, 0, 1)
+        let field = field ?? earthField
+        return DeviceMotionSample(
+            gravity: CMAcceleration(x: -dot(up, x), y: -dot(up, y), z: -dot(up, z)),
+            magneticField: CMMagneticField(x: dot(field, x), y: dot(field, y), z: dot(field, z))
+        )
+    }
+
+    private func assertAngles(_ sample: DeviceMotionSample?, roll: Double, pitch: Double, yaw: Double, file: StaticString = #filePath, line: UInt = #line) throws {
+        let sample = try XCTUnwrap(sample, file: file, line: line)
+        XCTAssertEqual(sample.roll, roll, accuracy: 1e-9, "roll", file: file, line: line)
+        XCTAssertEqual(sample.pitch, pitch, accuracy: 1e-9, "pitch", file: file, line: line)
+        XCTAssertEqual(sample.yaw, yaw, accuracy: 1e-9, "yaw", file: file, line: line)
+    }
+
+    func test_lyingFaceUp_withTheTopToTheNorth_isAllZero() throws {
+        try assertAngles(reading(x: (1, 0, 0), y: (0, 1, 0), z: (0, 0, 1)), roll: 0, pitch: 0, yaw: 0)
+    }
+
+    func test_turningTheTopToTheEast_isAQuarterTurnClockwise() throws {
+        try assertAngles(reading(x: (0, -1, 0), y: (1, 0, 0), z: (0, 0, 1)), roll: 0, pitch: 0, yaw: .pi / 2)
+    }
+
+    func test_turningTheTopToTheWest_isAQuarterTurnTheOtherWay() throws {
+        try assertAngles(reading(x: (0, 1, 0), y: (-1, 0, 0), z: (0, 0, 1)), roll: 0, pitch: 0, yaw: -.pi / 2)
+    }
+
+    func test_raisingTheTop45Degrees_isANegativePitch() throws {
+        try assertAngles(reading(x: (1, 0, 0), y: (0, c45, c45), z: (0, -c45, c45)), roll: 0, pitch: -.pi / 4, yaw: 0)
+    }
+
+    func test_lowering_theRightEdge30Degrees_isAPositiveRoll() throws {
+        try assertAngles(reading(x: (c30, 0, -s30), y: (0, 1, 0), z: (s30, 0, c30)), roll: .pi / 6, pitch: 0, yaw: 0)
+    }
+
+    func test_heldUpright_isAPitchOfMinusNinetyDegrees() throws {
+        let sample = try XCTUnwrap(reading(x: (1, 0, 0), y: (0, 0, 1), z: (0, -1, 0)))
+        XCTAssertEqual(sample.pitch, -.pi / 2, accuracy: 1e-9)
+        XCTAssertEqual(sample.roll, 0, accuracy: 1e-9)
+    }
+
+    /// Android's `getRotationMatrix` gives up when the field is (almost) parallel to gravity or absent:
+    /// there is no horizontal direction to take the yaw from.
+    func test_withoutAHorizontalFieldToTakeTheYawFrom_thereIsNoSample() {
+        XCTAssertNil(reading(x: (1, 0, 0), y: (0, 1, 0), z: (0, 0, 1), field: (0, 0, -30)))
+        XCTAssertNil(reading(x: (1, 0, 0), y: (0, 1, 0), z: (0, 0, 1), field: (0, 0, 0)))
     }
 }

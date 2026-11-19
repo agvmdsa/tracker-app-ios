@@ -9,6 +9,8 @@ struct TrackerApp: App {
     @State private var anchorStore = AnchorStore()
     @State private var arPositionTracker = ARPositionTracker()
     @State private var savedLocationStore = SavedLocationStore()
+    @State private var calibrationStore = CalibrationStore()
+    @State private var fingerprintUploads = FingerprintUploadQueue(upload: RecordingUpload(api: PositioningAPIClient()))
     @State private var deviceMotion = DeviceMotionReader()
     @State private var altimeter = AltitudeReader()
     @State private var motionActivity = MotionActivityReader()
@@ -24,9 +26,13 @@ struct TrackerApp: App {
                 .environment(\.anchorStore, anchorStore)
                 .environment(\.arPositionTracker, arPositionTracker)
                 .environment(\.savedLocationStore, savedLocationStore)
+                .environment(\.calibrationStore, calibrationStore)
+                .environment(\.fingerprintUploads, fingerprintUploads)
                 .environment(\.deviceMotion, deviceMotion)
                 .environment(\.altimeter, altimeter)
                 .environment(\.motionActivity, motionActivity)
+                // Uploads still pending when the app closed go on now.
+                .task { fingerprintUploads.resume(among: (try? CSVFingerprintRecordingStore().list()) ?? []) }
         }
         .onChange(of: scenePhase) { newPhase in
             // Edge Case: Background Behavior — pause everything in background, resume in foreground.
