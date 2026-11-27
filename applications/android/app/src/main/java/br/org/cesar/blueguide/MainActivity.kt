@@ -262,7 +262,13 @@ private fun FingerprintTab(
         onStartRecording = vm::startRecording,
         onCancelRecording = vm::cancelRecording,
         onDeleteRecording = vm::deleteRecording,
-        onRetryUpload = vm::retryUpload
+        onRetryUpload = vm::retryUpload,
+        onAddWaypoint = vm::addWaypoint,
+        onRemoveWaypoint = vm::removeWaypoint,
+        onMoveWaypoint = vm::moveWaypoint,
+        onMarkWaypoint = vm::markNextWaypoint,
+        onUndoMark = vm::undoLastMark,
+        onFinishNow = vm::finishNow
     )
 }
 

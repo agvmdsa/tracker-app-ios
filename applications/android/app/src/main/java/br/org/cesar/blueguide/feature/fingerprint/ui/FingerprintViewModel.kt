@@ -6,6 +6,7 @@ import br.org.cesar.blueguide.core.ble.BleScanner
 import br.org.cesar.blueguide.core.data.AnchorStore
 import br.org.cesar.blueguide.core.data.CalibrationStore
 import br.org.cesar.blueguide.core.dataset.FingerprintLabel
+import br.org.cesar.blueguide.core.dataset.RouteWaypoint
 import br.org.cesar.blueguide.core.model.DeviceId
 import br.org.cesar.blueguide.core.sensors.AltitudeReading
 import br.org.cesar.blueguide.core.sensors.DeviceMotionReading
@@ -96,6 +97,18 @@ class FingerprintViewModel @AssistedInject constructor(
     fun startRecording(label: FingerprintLabel, durationSeconds: Double) = recorder.startRecording(label, durationSeconds)
 
     fun cancelRecording() = recorder.cancelRecording()
+
+    fun addWaypoint(waypoint: RouteWaypoint) = recorder.addWaypoint(waypoint)
+
+    fun removeWaypoint(index: Int) = recorder.removeWaypoint(index)
+
+    fun moveWaypoint(from: Int, to: Int) = recorder.moveWaypoint(from, to)
+
+    fun markNextWaypoint() = recorder.markNextWaypoint()
+
+    fun undoLastMark() = recorder.undoLastMark()
+
+    fun finishNow() = recorder.finishNow()
 
     fun deleteRecording(recording: StoredRecording) = recorder.deleteRecording(recording)
 

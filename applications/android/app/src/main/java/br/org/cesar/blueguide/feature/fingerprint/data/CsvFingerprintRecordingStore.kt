@@ -4,6 +4,7 @@ import br.org.cesar.blueguide.core.dataset.FingerprintCsv
 import br.org.cesar.blueguide.core.dataset.FingerprintLabel
 import br.org.cesar.blueguide.core.dataset.FingerprintRecord
 import br.org.cesar.blueguide.core.dataset.FingerprintRecordingMetadata
+import br.org.cesar.blueguide.core.dataset.FingerprintRoute
 import br.org.cesar.blueguide.di.RecordingsDirectory
 import br.org.cesar.blueguide.feature.fingerprint.domain.FingerprintRecordingStore
 import br.org.cesar.blueguide.feature.fingerprint.domain.FinishedRecording
@@ -30,7 +31,7 @@ class CsvFingerprintRecordingStore @Inject constructor(
     override fun list(): List<StoredRecording> =
         directory.listFiles { file -> file.extension == "csv" }.orEmpty()
             .sortedByDescending { it.name }
-            .map { csv -> StoredRecording(csv, metadataFile(csv).takeIf { it.exists() }) }
+            .map { csv -> StoredRecording(csv, metadataFile(csv).takeIf { it.exists() }, routeFile(csv).takeIf { it.exists() }) }
 
     override fun create(label: FingerprintLabel, startedAt: Instant): RecordingWriter {
         directory.mkdirs()
@@ -51,6 +52,7 @@ class CsvFingerprintRecordingStore @Inject constructor(
     override fun delete(recording: StoredRecording): Boolean {
         if (!recording.csv.delete()) return false
         metadataFile(recording.csv).delete()
+        routeFile(recording.csv).delete()
         return true
     }
 
@@ -65,11 +67,12 @@ class CsvFingerprintRecordingStore @Inject constructor(
 
         override fun flush() = writer.flush()
 
-        override fun finish(info: FinishedRecording): StoredRecording {
+        override fun finish(info: FinishedRecording, route: FingerprintRoute?): StoredRecording {
             writer.close()
             val metadata = metadataFile(csv)
             metadata.writeText(metadataOf(info, csv).toJson())
-            return StoredRecording(csv, metadata)
+            val routeFile = route?.let { routeFile(csv).apply { writeText(it.toJson()) } }
+            return StoredRecording(csv, metadata, routeFile)
         }
 
         override fun discard() {
@@ -90,6 +93,9 @@ class CsvFingerprintRecordingStore @Inject constructor(
             DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.ROOT).withZone(ZoneId.systemDefault())
 
         private fun metadataFile(csv: File): File = File(csv.parentFile, csv.nameWithoutExtension + ".json")
+
+        /** The route of a walk, the same name the iOS app gives it. */
+        private fun routeFile(csv: File): File = File(csv.parentFile, csv.nameWithoutExtension + ".route.json")
 
         /** Starts with the date so the files sort chronologically, e.g. `20261022-143005_S1_P3.csv`. */
         private fun fileName(label: FingerprintLabel, startedAt: Instant): String =

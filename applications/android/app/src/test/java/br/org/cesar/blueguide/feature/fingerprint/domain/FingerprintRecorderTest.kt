@@ -4,6 +4,8 @@ import br.org.cesar.blueguide.core.ble.BleScanner
 import br.org.cesar.blueguide.core.dataset.FingerprintCsv
 import br.org.cesar.blueguide.core.dataset.FingerprintLabel
 import br.org.cesar.blueguide.core.dataset.FingerprintRecordingMetadata
+import br.org.cesar.blueguide.core.dataset.FingerprintRoute
+import br.org.cesar.blueguide.core.dataset.RouteWaypoint
 import br.org.cesar.blueguide.core.model.AltitudeSample
 import br.org.cesar.blueguide.core.model.Anchor
 import br.org.cesar.blueguide.core.model.BleDevice
@@ -343,6 +345,187 @@ class FingerprintRecorderTest {
         assertEquals(listOf(beaconB), check.withoutPosition)
         assertEquals(listOf(beaconA), check.notHeard)
         assertNull(sut.state.value.activeRecording)
+        sut.stop()
+    }
+
+    // Route: walking past planned points, as in the iOS app.
+
+    private fun waypoint(point: String, x: Double, y: Double) = requireNotNull(RouteWaypoint.of(point, x, y))
+    private val walkLabel get() = requireNotNull(FingerprintLabel.of("W1", "L01", -2.0, -4.5))
+
+    @Test
+    fun `the route is planned in order and can be edited before recording`() = runTest {
+        val sut = recorder(this)
+        sut.addWaypoint(waypoint("L01", -2.0, -4.5))
+        sut.addWaypoint(waypoint("L41", -2.0, 4.5))
+        sut.addWaypoint(waypoint("L50", 2.0, 4.5))
+        runCurrent()
+
+        sut.moveWaypoint(from = 2, to = 1)
+        sut.removeWaypoint(0)
+        runCurrent()
+
+        assertEquals(listOf("L50", "L41"), sut.state.value.route.map { it.point })
+        sut.stop()
+    }
+
+    @Test
+    fun `marking records the next waypoint on the rows' clocks`() = runTest {
+        val sut = recorder(this)
+        sut.addWaypoint(waypoint("L01", -2.0, -4.5))
+        sut.addWaypoint(waypoint("L41", -2.0, 4.5))
+        sut.start()
+        advanceUntilIdle()
+        sut.startRecording(walkLabel, durationSeconds = 120.0)
+        runCurrent()
+
+        assertEquals("L01", sut.state.value.nextWaypoint?.point)
+        fakeClockMs = 1_000
+        sut.markNextWaypoint()
+        runCurrent()
+        fakeClockMs = 9_000
+        sut.markNextWaypoint()
+        runCurrent()
+
+        val marks = sut.state.value.marks
+        assertEquals(listOf("L01", "L41"), marks.map { it.point })
+        assertEquals(listOf(1_000L, 9_000L), marks.map { it.tMs })
+        assertEquals(listOf(1_000L, 9_000L), marks.map { it.timestampMs })
+        assertNull(sut.state.value.nextWaypoint)
+        sut.stop()
+    }
+
+    @Test
+    fun `marking does nothing when not recording or past the last waypoint`() = runTest {
+        val sut = recorder(this)
+        sut.addWaypoint(waypoint("L01", -2.0, -4.5))
+        sut.markNextWaypoint()
+        runCurrent()
+        assertTrue(sut.state.value.marks.isEmpty())
+
+        sut.start()
+        advanceUntilIdle()
+        sut.startRecording(walkLabel, durationSeconds = 120.0)
+        runCurrent()
+        sut.markNextWaypoint()
+        sut.markNextWaypoint()
+        runCurrent()
+
+        assertEquals(1, sut.state.value.marks.size)
+        sut.stop()
+    }
+
+    @Test
+    fun `undo forgets the last mark and that waypoint is next again`() = runTest {
+        val sut = recorder(this)
+        sut.addWaypoint(waypoint("L01", -2.0, -4.5))
+        sut.addWaypoint(waypoint("L41", -2.0, 4.5))
+        sut.start()
+        advanceUntilIdle()
+        sut.startRecording(walkLabel, durationSeconds = 120.0)
+        runCurrent()
+        sut.markNextWaypoint()
+        sut.markNextWaypoint()
+        runCurrent()
+
+        sut.undoLastMark()
+        runCurrent()
+
+        assertEquals(listOf("L01"), sut.state.value.marks.map { it.point })
+        assertEquals("L41", sut.state.value.nextWaypoint?.point)
+        sut.stop()
+    }
+
+    @Test
+    fun `waypoints added during the recording join the route`() = runTest {
+        val sut = recorder(this)
+        sut.addWaypoint(waypoint("L01", -2.0, -4.5))
+        sut.start()
+        advanceUntilIdle()
+        sut.startRecording(walkLabel, durationSeconds = 120.0)
+        runCurrent()
+        sut.markNextWaypoint()
+        runCurrent()
+
+        sut.addWaypoint(waypoint("L41", -2.0, 4.5))
+        runCurrent()
+
+        assertEquals("L41", sut.state.value.nextWaypoint?.point)
+        sut.stop()
+    }
+
+    @Test
+    fun `finishing now ends early, keeps the recording and writes the route next to it`() = runTest {
+        val sut = recorder(this)
+        sut.addWaypoint(waypoint("L01", -2.0, -4.5))
+        sut.addWaypoint(waypoint("L41", -2.0, 4.5))
+        sut.addWaypoint(waypoint("L50", 2.0, 4.5))
+        sut.start()
+        advanceUntilIdle()
+        sut.startRecording(walkLabel, durationSeconds = 120.0)
+        runCurrent()
+        scanner.deliver(beaconA, rssi = -61)
+        runCurrent()
+        sut.markNextWaypoint()
+        sut.markNextWaypoint()
+        runCurrent()
+
+        sut.finishNow()
+        runCurrent()
+
+        val state = sut.state.value
+        assertFalse(state.isRecording)
+        assertTrue(state.marks.isEmpty())
+        val recording = state.recordings.single()
+        assertTrue(recording.isComplete)
+        assertEquals(2, recording.csv.readLines().size)
+        val route = FingerprintRoute.fromJson(requireNotNull(recording.route).readText())
+        assertEquals(recording.csv.name, route.csvFile)
+        assertEquals("W1", route.session)
+        assertEquals(listOf("L01", "L41", "L50"), route.planned.map { it.point })
+        assertEquals(listOf("L01", "L41"), route.marks.map { it.point })
+        sut.stop()
+    }
+
+    /** Its rows carry the starting point's x, y, not where the phone was at each moment: sending
+     *  them to the API would put wrong labels into the training data there. */
+    @Test
+    fun `a recording with a route is not uploaded`() = runTest {
+        val sut = recorder(this)
+        sut.addWaypoint(waypoint("L01", -2.0, -4.5))
+        sut.start()
+        advanceUntilIdle()
+        sut.startRecording(walkLabel, durationSeconds = 120.0)
+        runCurrent()
+        sut.markNextWaypoint()
+        runCurrent()
+
+        sut.finishNow()
+        advanceUntilIdle()
+
+        assertTrue(uploads.scheduled.isEmpty())
+        assertTrue(sut.state.value.recordings.single().hasRoute)
+        sut.stop()
+    }
+
+    @Test
+    fun `a new recording starts with no marks`() = runTest {
+        val sut = recorder(this)
+        sut.addWaypoint(waypoint("L01", -2.0, -4.5))
+        sut.start()
+        advanceUntilIdle()
+        sut.startRecording(walkLabel, durationSeconds = 120.0)
+        runCurrent()
+        sut.markNextWaypoint()
+        runCurrent()
+        sut.cancelRecording()
+        runCurrent()
+
+        sut.startRecording(walkLabel, durationSeconds = 120.0)
+        runCurrent()
+
+        assertTrue(sut.state.value.marks.isEmpty())
+        assertEquals("L01", sut.state.value.nextWaypoint?.point)
         sut.stop()
     }
 }

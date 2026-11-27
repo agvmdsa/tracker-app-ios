@@ -4,6 +4,9 @@ import br.org.cesar.blueguide.core.dataset.ContractSamples
 import br.org.cesar.blueguide.core.dataset.FingerprintCsv
 import br.org.cesar.blueguide.core.dataset.FingerprintLabel
 import br.org.cesar.blueguide.core.dataset.FingerprintRecordingMetadata
+import br.org.cesar.blueguide.core.dataset.FingerprintRoute
+import br.org.cesar.blueguide.core.dataset.RouteMark
+import br.org.cesar.blueguide.core.dataset.RouteWaypoint
 import br.org.cesar.blueguide.core.model.Anchor
 import br.org.cesar.blueguide.core.model.DeviceId
 import br.org.cesar.blueguide.core.model.Point2D
@@ -106,6 +109,39 @@ class CsvFingerprintRecordingStoreTest {
 
         assertTrue(directory.listFiles().orEmpty().isEmpty())
         assertFalse("already gone", store.delete(recording))
+    }
+
+    /** A walk recorded along a route: the route goes in its own file, next to the CSV and the
+     *  JSON, as in the iOS app. Tools that read a recording by name don't see it. */
+    @Test
+    fun `finishing with a route writes it next to the recording, and deleting removes it`() {
+        val writer = store.create(label, startedAt)
+        writer.append(ContractSamples.fingerprintRecord(model = "Pixel 9", withSensors = false))
+        val route = FingerprintRoute(
+            csvFile = writer.recording.csv.name,
+            session = "S1",
+            planned = listOf(requireNotNull(RouteWaypoint.of("L01", -2.0, -4.5))),
+            marks = listOf(RouteMark("L01", -2.0, -4.5, tMs = 1_000, timestampMs = 1_767_323_045_000))
+        )
+
+        val recording = writer.finish(finished(), route)
+
+        val routeFile = requireNotNull(recording.route)
+        assertEquals(recording.csv.nameWithoutExtension + ".route.json", routeFile.name)
+        assertEquals(route, FingerprintRoute.fromJson(routeFile.readText()))
+        assertEquals(listOf(recording.csv, recording.metadata, routeFile), recording.files)
+        assertEquals(listOf(recording), store.list())
+
+        assertTrue(store.delete(recording))
+        assertTrue(directory.listFiles().orEmpty().isEmpty())
+    }
+
+    @Test
+    fun `a recording without a route has no route file`() {
+        val recording = store.create(label, startedAt).finish(finished())
+
+        assertEquals(null, recording.route)
+        assertEquals(listOf(recording.csv, recording.metadata), recording.files)
     }
 
     @Test

@@ -2,13 +2,15 @@ package br.org.cesar.blueguide.feature.fingerprint.domain
 
 import br.org.cesar.blueguide.core.dataset.FingerprintLabel
 import br.org.cesar.blueguide.core.dataset.FingerprintRecord
+import br.org.cesar.blueguide.core.dataset.FingerprintRoute
 import br.org.cesar.blueguide.core.model.DeviceId
 import br.org.cesar.blueguide.core.positioning.PositioningSetup
 import java.io.File
 import java.time.Instant
 
-/** One recording in storage: its CSV and, once it ran to the end, its metadata JSON. */
-data class StoredRecording(val csv: File, val metadata: File?) {
+/** One recording in storage: its CSV and, once it ran to the end, its metadata JSON — and, for
+ *  a walk along a route, its `.route.json`. */
+data class StoredRecording(val csv: File, val metadata: File?, val route: File? = null) {
     /** The file name without the extension, e.g. `20261022-143005_S1_P3`. */
     val name: String get() = csv.nameWithoutExtension
 
@@ -18,7 +20,11 @@ data class StoredRecording(val csv: File, val metadata: File?) {
 
     /** What exporting it sends: the CSV and, when it finished, the JSON — a cut one too, so
      *  nothing is lost by accident. */
-    val files: List<File> get() = listOfNotNull(csv, metadata)
+    val files: List<File> get() = listOfNotNull(csv, metadata, route)
+
+    /** A walk along a route: its rows carry the starting point, not where the phone was at each
+     *  moment, so it stays out of the API's training data. */
+    val hasRoute: Boolean get() = route != null
 
     companion object {
         /** What "Exportar todas" sends: every recording's files, oldest first. */
@@ -68,8 +74,9 @@ interface RecordingWriter {
 
     fun flush()
 
-    /** Closes the CSV and writes the metadata next to it, which makes the recording complete. */
-    fun finish(info: FinishedRecording): StoredRecording
+    /** Closes the CSV and writes the metadata next to it, which makes the recording complete —
+     *  and the [route] of a walk, when there is one. */
+    fun finish(info: FinishedRecording, route: FingerprintRoute? = null): StoredRecording
 
     /** Closes the CSV and deletes it: a recording that didn't last its full time is not kept. */
     fun discard()

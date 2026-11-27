@@ -5,6 +5,9 @@ import br.org.cesar.blueguide.core.data.AnchorLayoutCheck
 import br.org.cesar.blueguide.core.data.AnchorStore
 import br.org.cesar.blueguide.core.dataset.FingerprintLabel
 import br.org.cesar.blueguide.core.dataset.FingerprintRecord
+import br.org.cesar.blueguide.core.dataset.FingerprintRoute
+import br.org.cesar.blueguide.core.dataset.RouteMark
+import br.org.cesar.blueguide.core.dataset.RouteWaypoint
 import br.org.cesar.blueguide.core.model.DeviceId
 import br.org.cesar.blueguide.core.model.DeviceSighting
 import br.org.cesar.blueguide.core.positioning.PositioningSetup
@@ -62,9 +65,16 @@ data class FingerprintRecorderState(
     val lastRecording: FingerprintRecordingSummary? = null,
     /** The recordings kept, finished and cut, newest first. */
     val recordings: List<StoredRecording> = emptyList(),
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    /** The planned route of a walk; empty for a recording standing at one point. */
+    val route: List<RouteWaypoint> = emptyList(),
+    /** When the recording in progress was at each waypoint, in order. */
+    val marks: List<RouteMark> = emptyList()
 ) {
     val isRecording: Boolean get() = activeRecording != null
+
+    /** The waypoint to mark next: the first one of the route not marked yet. */
+    val nextWaypoint: RouteWaypoint? get() = route.getOrNull(marks.size)
     val recordCount: Int get() = recordsPerBeacon.values.sum()
 }
 
@@ -171,6 +181,56 @@ class FingerprintRecorder(
         scope.launch { discardActiveRecording() }
     }
 
+    /** The route can be planned and extended before and during a recording. */
+    fun addWaypoint(waypoint: RouteWaypoint) {
+        scope.launch { _state.update { it.copy(route = it.route + waypoint) } }
+    }
+
+    /** Before recording only: during one, the marks point at the route's positions. */
+    fun removeWaypoint(index: Int) {
+        scope.launch {
+            _state.update { if (it.isRecording || index !in it.route.indices) it else it.copy(route = it.route.filterIndexed { i, _ -> i != index }) }
+        }
+    }
+
+    fun moveWaypoint(from: Int, to: Int) {
+        scope.launch {
+            _state.update {
+                if (it.isRecording || from !in it.route.indices || to !in it.route.indices) return@update it
+                val route = it.route.toMutableList()
+                route.add(to, route.removeAt(from))
+                it.copy(route = route)
+            }
+        }
+    }
+
+    /** Records that the phone is at the next waypoint now: leaving the origin for the first one,
+     *  arriving at each of the others. On the rows' clocks: `t_ms` and `timestamp_ms`. */
+    fun markNextWaypoint() {
+        scope.launch {
+            val current = _state.value
+            if (current.activeRecording == null) return@launch
+            val waypoint = current.nextWaypoint ?: return@launch
+            val mark = RouteMark(waypoint.point, waypoint.x, waypoint.y, tMs = monotonicMs(), timestampMs = now().toEpochMilli())
+            _state.update { it.copy(marks = it.marks + mark) }
+        }
+    }
+
+    /** For a mark tapped at the wrong moment: that waypoint becomes the next one again. */
+    fun undoLastMark() {
+        scope.launch { _state.update { if (it.isRecording && it.marks.isNotEmpty()) it.copy(marks = it.marks.dropLast(1)) else it } }
+    }
+
+    /** Ends the recording in progress now and keeps it, as if its time were up: a walk ends when
+     *  the last waypoint is reached, not when the timer runs out. ([cancelRecording] discards.) */
+    fun finishNow() {
+        scope.launch {
+            if (_state.value.activeRecording == null) return@launch
+            endJob?.cancel()
+            finishRecording()
+        }
+    }
+
     /** Deletes a recording's CSV and its metadata, and stops its upload. */
     fun deleteRecording(target: StoredRecording) {
         scope.launch {
@@ -208,7 +268,7 @@ class FingerprintRecorder(
         }
         lastFlushMs = monotonicMs()
         val active = ActiveFingerprintRecording(label, startedAt, durationSeconds, monotonicMs(), positioningSetup())
-        _state.update { it.copy(activeRecording = active, recordsPerBeacon = emptyMap(), errorMessage = null) }
+        _state.update { it.copy(activeRecording = active, recordsPerBeacon = emptyMap(), marks = emptyList(), errorMessage = null) }
 
         endJob = scope.launch {
             delay((durationSeconds * 1000).toLong())
@@ -222,7 +282,7 @@ class FingerprintRecorder(
         endJob = null
         writer?.discard()
         writer = null
-        _state.update { it.copy(activeRecording = null, recordsPerBeacon = emptyMap()) }
+        _state.update { it.copy(activeRecording = null, recordsPerBeacon = emptyMap(), marks = emptyList()) }
     }
 
     private fun finishRecording() {
@@ -245,8 +305,12 @@ class FingerprintRecorder(
             recordsPerBeacon = recordsPerBeacon,
             setup = active.setup
         )
+        val current = _state.value
+        val walk = current.route.takeIf { it.isNotEmpty() }?.let {
+            FingerprintRoute(csvFile = currentWriter.recording.csv.name, session = active.label.session, planned = it, marks = current.marks)
+        }
         val recording = try {
-            currentWriter.finish(info)
+            currentWriter.finish(info, walk)
         } catch (e: Exception) {
             _state.update { it.copy(errorMessage = "Recording saved, but without metadata: ${e.message}") }
             currentWriter.recording
@@ -263,10 +327,13 @@ class FingerprintRecorder(
                 activeRecording = null,
                 recordsPerBeacon = emptyMap(),
                 lastRecording = summary,
-                recordings = listOf(recording) + it.recordings
+                recordings = listOf(recording) + it.recordings,
+                marks = emptyList()
             )
         }
-        uploads?.schedule(recording)
+        // A walk's rows carry the starting point, not where the phone was at each moment: they
+        // stay on the phone, out of the API's training data.
+        if (walk == null) uploads?.schedule(recording)
     }
 
     private fun onSighting(sighting: DeviceSighting) {
