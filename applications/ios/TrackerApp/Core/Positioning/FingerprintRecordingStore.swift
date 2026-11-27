@@ -6,13 +6,16 @@ struct StoredRecording: Equatable, Identifiable {
     /// False when the app was killed before the time was up: there is no JSON, and the recording is
     /// left out of the dataset.
     let isComplete: Bool
+    /// True when a route was recorded with it (a walk past waypoints): its `.route.json` is next to it.
+    var hasRoute = false
 
     /// The file name without its extension, e.g. `20261022-143005_S1_P3`.
     var name: String { csv.deletingPathExtension().lastPathComponent }
     var id: String { name }
     var metadata: URL { csv.deletingPathExtension().appendingPathExtension("json") }
+    var route: URL { csv.deletingPathExtension().appendingPathExtension("route.json") }
     /// What sharing or exporting it sends: the CSV and, when it finished, its JSON.
-    var files: [URL] { isComplete ? [csv, metadata] : [csv] }
+    var files: [URL] { isComplete ? [csv, metadata] + (hasRoute ? [route] : []) : [csv] }
 }
 
 /// Where the recordings live: listing, creating and deleting them. `FingerprintRecorder` only says
@@ -39,6 +42,9 @@ protocol FingerprintRecordingWriter: AnyObject {
     /// Writes the last rows and the metadata, which makes the recording complete. The CSV is kept even
     /// when the metadata can't be written; then this throws.
     func finish(metadata: FingerprintRecordingMetadata) throws -> StoredRecording
+    /// Same as `finish(metadata:)`, plus the route of a walk next to it, when there is one. The CSV and the
+    /// metadata are kept even when the route can't be written; then this throws.
+    func finish(metadata: FingerprintRecordingMetadata, route: FingerprintRoute?) throws -> StoredRecording
     /// Stops and deletes the file.
     func discard()
 }
@@ -64,7 +70,9 @@ final class CSVFingerprintRecordingStore: FingerprintRecordingStore {
             .sorted { $0.lastPathComponent > $1.lastPathComponent }
             .map { csv in
                 let metadata = csv.deletingPathExtension().appendingPathExtension("json")
-                return StoredRecording(csv: csv, isComplete: FileManager.default.fileExists(atPath: metadata.path()))
+                let route = csv.deletingPathExtension().appendingPathExtension("route.json")
+                return StoredRecording(csv: csv, isComplete: FileManager.default.fileExists(atPath: metadata.path()),
+                                       hasRoute: FileManager.default.fileExists(atPath: route.path()))
             }
     }
 
@@ -78,6 +86,7 @@ final class CSVFingerprintRecordingStore: FingerprintRecordingStore {
     func delete(_ recording: StoredRecording) throws {
         try FileManager.default.removeItem(at: recording.csv)
         try? FileManager.default.removeItem(at: recording.metadata)
+        try? FileManager.default.removeItem(at: recording.route)
     }
 
     /// Starts with the date so the files sort chronologically, e.g. `20261022-143005_S1_P3.csv`.
@@ -117,6 +126,14 @@ private final class CSVRecordingWriter: FingerprintRecordingWriter {
         try close()
         try metadata.jsonData().write(to: recording.metadata)
         recording = StoredRecording(csv: recording.csv, isComplete: true)
+        return recording
+    }
+
+    func finish(metadata: FingerprintRecordingMetadata, route: FingerprintRoute?) throws -> StoredRecording {
+        let finished = try finish(metadata: metadata)
+        guard let route else { return finished }
+        try route.jsonData().write(to: finished.route)
+        recording = StoredRecording(csv: finished.csv, isComplete: true, hasRoute: true)
         return recording
     }
 

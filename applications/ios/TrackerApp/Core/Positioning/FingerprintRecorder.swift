@@ -41,6 +41,51 @@ final class FingerprintRecorder {
     let systemVersion: String
 
     var isRecording: Bool { activeRecording != nil }
+
+    /// The planned route for walking recordings; empty for a recording standing at one point.
+    private(set) var route: [RouteWaypoint] = []
+    /// When the recording in progress passed each waypoint, in order.
+    private(set) var marks: [RouteMark] = []
+    /// The waypoint to pass next: the first one of the route not marked yet.
+    var nextWaypoint: RouteWaypoint? { marks.count < route.count ? route[marks.count] : nil }
+
+    /// The route can be planned and extended before and during a recording.
+    func addWaypoint(_ waypoint: RouteWaypoint) {
+        route.append(waypoint)
+    }
+
+    func removeWaypoints(at offsets: IndexSet) {
+        for index in offsets.sorted(by: >) where route.indices.contains(index) { route.remove(at: index) }
+    }
+
+    /// `List.onMove`'s convention: `destination` is the index before which the moved waypoints land, counted
+    /// before they are taken out.
+    func moveWaypoints(from source: IndexSet, to destination: Int) {
+        let moving = source.sorted().filter(route.indices.contains).map { route[$0] }
+        let insertAt = destination - source.filter { $0 < destination }.count
+        removeWaypoints(at: source)
+        route.insert(contentsOf: moving, at: min(max(insertAt, 0), route.count))
+    }
+
+    /// Records that the phone is at the next waypoint now: leaving the origin for the first one, arriving
+    /// at each of the others.
+    func markNextWaypoint() {
+        guard activeRecording != nil, let waypoint = nextWaypoint else { return }
+        marks.append(RouteMark(point: waypoint.point, x: waypoint.x, y: waypoint.y, tMs: MonotonicClock.nowMs(), timestampMs: Self.unixMs(Date())))
+    }
+
+    /// For a mark tapped at the wrong moment: that waypoint becomes the next one again.
+    func undoLastMark() {
+        guard activeRecording != nil, !marks.isEmpty else { return }
+        marks.removeLast()
+    }
+
+    /// Ends the recording in progress now and keeps it, as if its time were up: a walk ends when the last
+    /// waypoint is passed, not when the timer runs out. (`cancelRecording()` is the one that discards.)
+    func finishNow() {
+        guard activeRecording != nil else { return }
+        finishRecording()
+    }
     var recordCount: Int { recordsPerBeacon.values.reduce(0, +) }
 
     @ObservationIgnored private let scanner: any BeaconScanning
@@ -121,6 +166,7 @@ final class FingerprintRecorder {
     /// Records every advertisement for `duration` seconds, then stops on its own.
     func startRecording(label: FingerprintLabel, duration: TimeInterval) {
         cancelRecording()
+        marks = []
         errorMessage = nil
         let startedAt = Date()
         do {
@@ -156,6 +202,7 @@ final class FingerprintRecorder {
         writer = nil
         activeRecording = nil
         recordsPerBeacon = [:]
+        marks = []
     }
 
     /// Deletes a recording's files, and stops sending it.
@@ -174,9 +221,12 @@ final class FingerprintRecorder {
         stopTimers()
         self.writer = nil
         let endedAt = Date()
+        let endedMonotonicMs = MonotonicClock.nowMs()
+        let walk = route.isEmpty ? nil : FingerprintRoute(
+            csvFile: writer.recording.csv.lastPathComponent, session: activeRecording.label.session, planned: route, marks: marks)
         var finished = writer.recording
         do {
-            finished = try writer.finish(metadata: metadata(for: activeRecording, csv: writer.recording.csv, endedAt: endedAt, endedMonotonicMs: MonotonicClock.nowMs()))
+            finished = try writer.finish(metadata: metadata(for: activeRecording, csv: writer.recording.csv, endedAt: endedAt, endedMonotonicMs: endedMonotonicMs), route: walk)
         } catch {
             // The CSV is kept: its rows are fine, it just lacks the window and context.
             Self.logger.error("could not finish the recording: \(error.localizedDescription, privacy: .public)")
@@ -191,7 +241,10 @@ final class FingerprintRecorder {
         )
         self.activeRecording = nil
         recordsPerBeacon = [:]
-        if finished.isComplete { uploads?.schedule(finished) }
+        marks = []
+        // A walk's rows carry the starting point, not where the phone was at each moment: they stay on the
+        // phone, out of the API's training data.
+        if finished.isComplete, walk == nil { uploads?.schedule(finished) }
     }
 
     private func metadata(for recording: ActiveRecording, csv: URL, endedAt: Date, endedMonotonicMs: Int64) -> FingerprintRecordingMetadata {

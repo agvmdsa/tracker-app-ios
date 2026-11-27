@@ -17,6 +17,14 @@ struct FingerprintCollectorView: View {
     @State private var xText = ""
     @State private var yText = ""
     @State private var minutes = 1
+    @State private var waypointPoint = ""
+    @State private var waypointXText = ""
+    @State private var waypointYText = ""
+
+    private var newWaypoint: RouteWaypoint? {
+        guard let x = DecimalInput.parse(waypointXText), let y = DecimalInput.parse(waypointYText) else { return nil }
+        return RouteWaypoint(point: waypointPoint, x: x, y: y)
+    }
 
     private var label: FingerprintLabel? {
         guard let x = DecimalInput.parse(xText), let y = DecimalInput.parse(yText) else { return nil }
@@ -45,10 +53,20 @@ struct FingerprintCollectorView: View {
             .disabled(isRecording)
 
             if let recorder {
+                RouteSection(
+                    recorder: recorder,
+                    point: $waypointPoint, xText: $waypointXText, yText: $waypointYText,
+                    newWaypoint: newWaypoint,
+                    onAdd: addWaypoint
+                )
+
                 Section {
                     if let recording = recorder.activeRecording {
                         ProgressView(timerInterval: recording.startedAt...recording.endsAt, countsDown: false) {
                             Text("Gravando \(recording.label.session) / \(recording.label.point) — \(recorder.recordCount) registros")
+                        }
+                        if !recorder.route.isEmpty {
+                            RouteMarkingControls(recorder: recorder)
                         }
                         Button("Cancelar e descartar", role: .destructive) { recorder.cancelRecording() }
                     } else {
@@ -138,6 +156,11 @@ struct FingerprintCollectorView: View {
                                             .font(.caption)
                                             .foregroundStyle(.red)
                                     }
+                                    if recording.hasRoute {
+                                        Text("Com rota — fica no celular, não vai para a API")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let status = uploads.statuses[recording.name] {
                                         UploadStatusText(status: status)
                                     }
@@ -163,7 +186,7 @@ struct FingerprintCollectorView: View {
                 } header: {
                     Text("Gravações")
                 } footer: {
-                    Text("Cada gravação é um .csv com as leituras e um .json com a janela, o contexto e a calibração; compartilhe os dois. Ao terminar, ela é enviada à API em segundo plano, com o app aberto: sem rede, espera e tenta de novo, e continua de onde parou ao reabrir o app.")
+                    Text("Cada gravação é um .csv com as leituras e um .json com a janela, o contexto e a calibração (e, numa caminhada, um .route.json com os pontos marcados); compartilhe todos. As gravações sem rota, ao terminar, ela é enviada à API em segundo plano, com o app aberto: sem rede, espera e tenta de novo, e continua de onde parou ao reabrir o app.")
                 }
             }
         }
@@ -203,6 +226,21 @@ struct FingerprintCollectorView: View {
             recorder = nil
             UIApplication.shared.isIdleTimerDisabled = false
         }
+    }
+
+    /// Adds the waypoint typed in and clears the fields for the next one. The first waypoint also fills in
+    /// "Onde você está" when it is still empty: a walk's rows are labelled with where it starts.
+    private func addWaypoint() {
+        guard let recorder, let waypoint = newWaypoint else { return }
+        if recorder.route.isEmpty && point.isEmpty && xText.isEmpty && yText.isEmpty {
+            point = waypoint.point
+            xText = DecimalInput.text(for: waypoint.x)
+            yText = DecimalInput.text(for: waypoint.y)
+        }
+        recorder.addWaypoint(waypoint)
+        waypointPoint = ""
+        waypointXText = ""
+        waypointYText = ""
     }
 
     /// Every beacon that is heard or has a position: positioned ones first, then the rest.
@@ -359,5 +397,97 @@ private struct UploadStatusText: View {
                 .font(.caption)
                 .foregroundStyle(.red)
         }
+    }
+}
+
+/// The planned route of a walk: typed in one waypoint at a time, before or during the recording. Empty for
+/// a recording standing at one point, which works as before.
+private struct RouteSection: View {
+    let recorder: FingerprintRecorder
+    @Binding var point: String
+    @Binding var xText: String
+    @Binding var yText: String
+    let newWaypoint: RouteWaypoint?
+    let onAdd: () -> Void
+
+    var body: some View {
+        Section {
+            ForEach(Array(recorder.route.enumerated()), id: \.offset) { index, waypoint in
+                HStack {
+                    Text("\(index + 1).")
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                    Text(waypoint.point).bold()
+                    Text("(\(DecimalInput.text(for: waypoint.x)), \(DecimalInput.text(for: waypoint.y)))")
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    if index < recorder.marks.count {
+                        Label(index == 0 ? "saí" : "cheguei", systemImage: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                            .labelStyle(.titleAndIcon)
+                            .font(.footnote)
+                    } else if recorder.isRecording && index == recorder.marks.count {
+                        Text("próximo")
+                            .font(.footnote)
+                            .foregroundStyle(.orange)
+                    }
+                }
+            }
+            .onDelete { recorder.removeWaypoints(at: $0) }
+            .onMove { recorder.moveWaypoints(from: $0, to: $1) }
+            .deleteDisabled(recorder.isRecording)
+            .moveDisabled(recorder.isRecording)
+
+            TextField("Ponto (ex: L41)", text: $point)
+            TextField("x (m)", text: $xText)
+                .keyboardType(.numbersAndPunctuation)
+            TextField("y (m)", text: $yText)
+                .keyboardType(.numbersAndPunctuation)
+            Button("Adicionar à rota", action: onAdd)
+                .disabled(newWaypoint == nil)
+        } header: {
+            HStack {
+                Text("Rota (opcional)")
+                Spacer()
+                if !recorder.route.isEmpty && !recorder.isRecording { EditButton().font(.footnote) }
+            }
+        } footer: {
+            Text("Para uma caminhada: os pontos na ordem, o primeiro sendo a origem de onde você sai. Durante a gravação, toque em \"Saindo de…\" no momento em que começar a andar e em \"Cheguei em…\" ao chegar em cada ponto seguinte; dá para acrescentar pontos no meio. As linhas levam o ponto de \"Onde você está\" (o de partida), e a posição em cada instante é calculada depois a partir das marcações. Com rota, a gravação fica no celular e não vai para a API.")
+        }
+        .textInputAutocapitalization(.characters)
+        .autocorrectionDisabled()
+    }
+}
+
+/// During a walk: one big button per waypoint — "Saindo de" the origin when starting to walk, then
+/// "Cheguei em" each point on arriving — undo for a tap at the wrong moment, and finishing as soon as the
+/// walk is over instead of waiting for the timer.
+private struct RouteMarkingControls: View {
+    let recorder: FingerprintRecorder
+
+    var body: some View {
+        if let next = recorder.nextWaypoint {
+            Button {
+                recorder.markNextWaypoint()
+            } label: {
+                VStack(spacing: 2) {
+                    Text(recorder.marks.isEmpty ? "Saindo de \(next.point)" : "Cheguei em \(next.point)")
+                        .font(.title2.bold())
+                    Text("(\(DecimalInput.text(for: next.x)), \(DecimalInput.text(for: next.y))) · \(recorder.marks.count + 1) de \(recorder.route.count)")
+                        .font(.footnote)
+                }
+                .frame(maxWidth: .infinity, minHeight: 64)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.orange)
+        } else {
+            Label("Todos os \(recorder.route.count) pontos marcados", systemImage: "checkmark.circle.fill")
+                .foregroundStyle(.green)
+        }
+        if let last = recorder.marks.last {
+            Button(recorder.marks.count == 1 ? "Desfazer \"saindo de \(last.point)\"" : "Desfazer \"cheguei em \(last.point)\"") { recorder.undoLastMark() }
+        }
+        Button("Terminar e salvar agora") { recorder.finishNow() }
+            .bold()
     }
 }

@@ -319,3 +319,68 @@ struct BeaconLayoutCheck: Equatable {
         notHeard = positioned.subtracting(heard).sorted { $0.value < $1.value }
     }
 }
+
+/// A point of a walking route: where the phone is meant to pass. Same rules as a recording's point and
+/// position, so a waypoint can always be written as one.
+struct RouteWaypoint: Codable, Equatable {
+    let point: String
+    /// Metres, in the same frame as the recordings' x, y and the beacons.
+    let x: Double
+    let y: Double
+
+    init?(point: String, x: Double, y: Double) {
+        guard FingerprintLabel.isToken(point), x.isFinite, y.isFinite else { return nil }
+        self.point = point
+        self.x = x
+        self.y = y
+    }
+}
+
+/// The moment the phone passed a waypoint, on both of the rows' clocks.
+struct RouteMark: Codable, Equatable {
+    let point: String
+    let x: Double
+    let y: Double
+    /// Same clock as the rows' `t_ms`.
+    let tMs: Int64
+    /// Same clock as the rows' `timestamp_ms`.
+    let timestampMs: Int64
+
+    enum CodingKeys: String, CodingKey {
+        case point, x, y
+        case tMs = "t_ms"
+        case timestampMs = "timestamp_ms"
+    }
+}
+
+/// A walking recording's route, written as `<same name>.route.json` next to its CSV and JSON. The rows keep
+/// the recording's own label (the starting point); where the phone was at each row is worked out offline
+/// from these marks, between the two it passed before and after. Tools that read a recording by name
+/// (`<name>.json`) don't see this file.
+struct FingerprintRoute: Codable, Equatable {
+    static let currentSchemaVersion = 1
+
+    var schemaVersion = FingerprintRoute.currentSchemaVersion
+    let csvFile: String
+    let session: String
+    /// The waypoints in the order planned, including any not reached.
+    let planned: [RouteWaypoint]
+    /// The waypoints passed, in order.
+    let marks: [RouteMark]
+
+    enum CodingKeys: String, CodingKey {
+        case schemaVersion = "schema_version"
+        case csvFile = "csv_file"
+        case session, planned, marks
+    }
+
+    func jsonData() throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return try encoder.encode(self)
+    }
+
+    static func decode(_ data: Data) throws -> FingerprintRoute {
+        try JSONDecoder().decode(FingerprintRoute.self, from: data)
+    }
+}

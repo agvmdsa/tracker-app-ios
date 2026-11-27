@@ -592,6 +592,170 @@ final class FingerprintRecorderTests: XCTestCase {
         XCTAssertEqual(try recordedFiles(), [])
     }
 
+    // MARK: - Route: walking past planned points
+
+    private func waypoint(_ point: String, _ x: Double, _ y: Double) -> RouteWaypoint {
+        RouteWaypoint(point: point, x: x, y: y)!
+    }
+
+    private func routeJSON(of recording: StoredRecording) throws -> [String: Any] {
+        try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: recording.route)) as? [String: Any])
+    }
+
+    func test_waypoint_acceptsTheSameTokensAsAPoint_andFiniteCoordinates() {
+        XCTAssertNotNil(RouteWaypoint(point: "L41", x: -2, y: 3.5))
+        XCTAssertNil(RouteWaypoint(point: "L 41", x: 0, y: 0))
+        XCTAssertNil(RouteWaypoint(point: "", x: 0, y: 0))
+        XCTAssertNil(RouteWaypoint(point: "L41", x: .nan, y: 0))
+    }
+
+    func test_route_isPlannedInOrder_andCanBeEdited() {
+        sut.addWaypoint(waypoint("L01", -2, -4.5))
+        sut.addWaypoint(waypoint("L41", -2, 4.5))
+        sut.addWaypoint(waypoint("L50", 2, 4.5))
+
+        sut.moveWaypoints(from: IndexSet(integer: 2), to: 1)
+        sut.removeWaypoints(at: IndexSet(integer: 0))
+
+        XCTAssertEqual(sut.route.map(\.point), ["L50", "L41"])
+    }
+
+    func test_marking_recordsTheNextWaypoint_onTheRowsClock() throws {
+        sut.addWaypoint(waypoint("L01", -2, -4.5))
+        sut.addWaypoint(waypoint("L41", -2, 4.5))
+        sut.start()
+        sut.startRecording(label: label, duration: 120)
+        let before = MonotonicClock.nowMs()
+
+        XCTAssertEqual(sut.nextWaypoint?.point, "L01")
+        sut.markNextWaypoint()
+        XCTAssertEqual(sut.nextWaypoint?.point, "L41")
+        sut.markNextWaypoint()
+
+        XCTAssertNil(sut.nextWaypoint)
+        XCTAssertEqual(sut.marks.map(\.point), ["L01", "L41"])
+        XCTAssertEqual(sut.marks.map(\.x), [-2, -2])
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(sut.marks.first).tMs, before)
+        XCTAssertLessThanOrEqual(sut.marks[0].tMs, sut.marks[1].tMs)
+    }
+
+    func test_marking_doesNothing_whenNotRecording_orPastTheLastWaypoint() {
+        sut.addWaypoint(waypoint("L01", -2, -4.5))
+        sut.markNextWaypoint()
+        XCTAssertTrue(sut.marks.isEmpty)
+
+        sut.start()
+        sut.startRecording(label: label, duration: 120)
+        sut.markNextWaypoint()
+        sut.markNextWaypoint()
+        XCTAssertEqual(sut.marks.count, 1)
+    }
+
+    func test_undo_forgetsTheLastMark_andThatWaypointIsNextAgain() {
+        sut.addWaypoint(waypoint("L01", -2, -4.5))
+        sut.addWaypoint(waypoint("L41", -2, 4.5))
+        sut.start()
+        sut.startRecording(label: label, duration: 120)
+        sut.markNextWaypoint()
+        sut.markNextWaypoint()
+
+        sut.undoLastMark()
+
+        XCTAssertEqual(sut.marks.map(\.point), ["L01"])
+        XCTAssertEqual(sut.nextWaypoint?.point, "L41")
+    }
+
+    func test_waypointsAddedDuringTheRecording_joinTheRoute() {
+        sut.addWaypoint(waypoint("L01", -2, -4.5))
+        sut.start()
+        sut.startRecording(label: label, duration: 120)
+        sut.markNextWaypoint()
+
+        sut.addWaypoint(waypoint("L41", -2, 4.5))
+
+        XCTAssertEqual(sut.nextWaypoint?.point, "L41")
+    }
+
+    func test_finishNow_endsEarly_andKeepsTheRecording() throws {
+        sut.addWaypoint(waypoint("L01", -2, -4.5))
+        sut.start()
+        sut.startRecording(label: label, duration: 120)
+        scanner.deliver(beaconA, rssi: -61)
+        sut.markNextWaypoint()
+
+        sut.finishNow()
+
+        XCTAssertFalse(sut.isRecording)
+        let recording = try XCTUnwrap(sut.recordings.first)
+        XCTAssertTrue(recording.isComplete)
+        XCTAssertEqual(try lines(of: recording.csv).count, 2)
+        XCTAssertNotNil(sut.lastRecording)
+    }
+
+    func test_aRecordingWithARoute_writesTheRouteNextToIt() throws {
+        sut.addWaypoint(waypoint("L01", -2, -4.5))
+        sut.addWaypoint(waypoint("L41", -2, 4.5))
+        sut.addWaypoint(waypoint("L50", 2, 4.5))
+        sut.start()
+        sut.startRecording(label: label, duration: 120)
+        sut.markNextWaypoint()
+        sut.markNextWaypoint()
+        sut.finishNow()
+
+        let recording = try XCTUnwrap(sut.recordings.first)
+        XCTAssertTrue(recording.hasRoute)
+        XCTAssertEqual(recording.route.lastPathComponent, recording.csv.deletingPathExtension().lastPathComponent + ".route.json")
+        XCTAssertEqual(recording.files, [recording.csv, recording.metadata, recording.route])
+
+        let json = try routeJSON(of: recording)
+        XCTAssertEqual(json["schema_version"] as? Int, 1)
+        XCTAssertEqual(json["csv_file"] as? String, recording.csv.lastPathComponent)
+        XCTAssertEqual(json["session"] as? String, "S1")
+        let planned = try XCTUnwrap(json["planned"] as? [[String: Any]])
+        XCTAssertEqual(planned.map { $0["point"] as? String }, ["L01", "L41", "L50"])
+        let marks = try XCTUnwrap(json["marks"] as? [[String: Any]])
+        XCTAssertEqual(marks.map { $0["point"] as? String }, ["L01", "L41"])
+        XCTAssertEqual(marks.first?["y"] as? Double, -4.5)
+        XCTAssertNotNil(marks.first?["t_ms"] as? Int64)
+        XCTAssertNotNil(marks.first?["timestamp_ms"] as? Int64)
+    }
+
+    /// Its rows carry the starting point's x, y, not where the phone was at each moment: sending them to the
+    /// API would put wrong labels into the training data there.
+    func test_aRecordingWithARoute_isNotSent() throws {
+        sut.addWaypoint(waypoint("L01", -2, -4.5))
+        sut.start()
+        sut.startRecording(label: label, duration: 120)
+        sut.markNextWaypoint()
+        sut.finishNow()
+
+        XCTAssertTrue(uploads.scheduled.isEmpty)
+    }
+
+    func test_aRecordingWithoutARoute_hasNoRouteFile() async throws {
+        sut.start()
+        sut.startRecording(label: label, duration: shortDuration)
+        try await waitForTheRecordingToEnd()
+
+        let recording = try XCTUnwrap(sut.recordings.first)
+        XCTAssertFalse(recording.hasRoute)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: recording.route.path()))
+        XCTAssertEqual(recording.files, [recording.csv, recording.metadata])
+    }
+
+    func test_aNewRecording_startsWithNoMarks() {
+        sut.addWaypoint(waypoint("L01", -2, -4.5))
+        sut.start()
+        sut.startRecording(label: label, duration: 120)
+        sut.markNextWaypoint()
+        sut.cancelRecording()
+
+        sut.startRecording(label: label, duration: 120)
+
+        XCTAssertTrue(sut.marks.isEmpty)
+        XCTAssertEqual(sut.nextWaypoint?.point, "L01")
+    }
+
     // MARK: - Listing the recordings
 
     /// A first launch has no folder yet: that is an empty list, not a problem.

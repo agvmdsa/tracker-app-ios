@@ -108,6 +108,30 @@ final class FingerprintRecordingStoreTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: newerDone.files[1].path()))
     }
 
+    /// A walk recorded along a route: the route goes in its own file, next to the CSV and the JSON, which
+    /// other tools read by name and so don't see it.
+    func test_finishingWithARoute_writesItNextToTheRecording_andDeletingRemovesIt() throws {
+        let writer = try store.create(label: label, startedAt: Date())
+        writer.append(row(-60))
+        let route = FingerprintRoute(
+            csvFile: writer.recording.csv.lastPathComponent,
+            session: "S1",
+            planned: [RouteWaypoint(point: "L01", x: -2, y: -4.5)!],
+            marks: [RouteMark(point: "L01", x: -2, y: -4.5, tMs: 1_000, timestampMs: 1_767_323_045_000)]
+        )
+
+        let finished = try writer.finish(metadata: metadata(for: writer.recording), route: route)
+
+        XCTAssertTrue(finished.hasRoute)
+        XCTAssertEqual(finished.files.map(\.lastPathComponent).map { $0.components(separatedBy: ".").dropFirst().joined(separator: ".") }, ["csv", "json", "route.json"])
+        XCTAssertEqual(try store.list(), [finished])
+        XCTAssertEqual(try FingerprintRoute.decode(Data(contentsOf: finished.route)), route)
+
+        try store.delete(finished)
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: finished.route.path()))
+    }
+
     /// Nothing recorded yet is no folder at all, which is not an error.
     func test_aFolderThatDoesntExistYet_hasNoRecordings() throws {
         XCTAssertEqual(try store.list(), [])
