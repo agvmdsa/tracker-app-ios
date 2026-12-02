@@ -72,8 +72,7 @@ app/src/main/java/br/org/cesar/blueguide/
   MainActivity.kt  the NavHost with the four tabs
 ```
 
-`core` never imports `feature`, and no feature imports another. The refactoring that led here,
-and what is still to do, is in the repository root's `list.md`.
+`core` never imports `feature`, and no feature imports another.
 
 ## Replaying recordings
 
@@ -125,5 +124,4 @@ column and a summary per engine: how a new engine is compared with the app's
   JSON rather than converted — see `AndroidOrientationReader`/`MotionActivityReading`'s doc
   comments for exactly what differs and why.
 
-The iOS app is the reference for behaviour. See the repository root's `list.md` for the fuller,
-living TODO list this summarizes.
+The iOS app is the reference for behaviour.

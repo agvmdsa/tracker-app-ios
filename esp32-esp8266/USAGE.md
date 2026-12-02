@@ -196,13 +196,13 @@ modelo de fingerprinting. Isso evita o passo manual de copiar o log serial e con
 #define ENABLE_WIFI 1
 #define WIFI_SSID "sua-rede"
 #define WIFI_PASSWORD "sua-senha"
-#define API_HOST "tracker-app-ios.onrender.com"
-#define API_KEY "a-mesma-chave-configurada-no-render"
+#define API_HOST "tracker-app-ios-production.up.railway.app"
+#define API_KEY "a-mesma-chave-configurada-no-railway"
 ```
 
-Deixe `API_HOST` vazio (`""`) pra desligar o envio (o padrão do `config.example.h`) — por exemplo,
-enquanto estiver testando só com a serial, sem querer gastar a cota do Render. `API_KEY` precisa
-ser **exatamente** o mesmo valor da variável `API_KEY` do serviço da API no Render.
+O `config.example.h` já vem com o `API_HOST` da API no Railway. Deixe `API_HOST` vazio (`""`) pra
+desligar o envio — por exemplo, enquanto estiver testando só com a serial. `API_KEY` precisa ser
+**exatamente** o mesmo valor da variável `API_KEY` do serviço da API no Railway.
 
 **Como funciona:**
 
@@ -281,13 +281,13 @@ tentativa de conexão nova tenta IPv6 primeiro; se não conectar em 5 segundos, 
 `MQTT_HOST` (IPv4) sozinho, sem reiniciar a placa. Deixar `MQTT_HOST_V6` vazio (padrão) pula essa
 etapa e vai direto para IPv4, igual antes dessa opção existir. A troca de família gera eventos na
 serial (`mqtt_dual_stack`, `mqtt_connected`, `mqtt_ipv6_fallback`) — é esse log que demonstra a
-detecção de falha, já que o broker atual (Mosquitto local e o Render) não oferece IPv6 real para
-testar a conexão de ponta a ponta; a lógica de timing do fallback tem teste automatizado
+detecção de falha, já que as redes Wi-Fi usadas nos testes até agora não tinham IPv6 para testar a conexão de
+ponta a ponta; a lógica de timing do fallback tem teste automatizado
 (`test/test_dual_stack_strategy`), mas o caminho IPv6 em si não foi validado em hardware real por
 falta de rede IPv6 disponível.
 
 **Como validar o caminho IPv6 de verdade** (precisa de uma rede com IPv6 real — Wi-Fi de casa ou
-da faculdade, não dá pra fazer isso contra o Render, que não tem IPv6):
+da faculdade; o broker MQTT é o Mosquitto local, não fica no Railway):
 
 1. Confirme que a rede Wi-Fi tem IPv6, num computador conectado nela:
    ```
@@ -304,7 +304,7 @@ da faculdade, não dá pra fazer isso contra o Render, que não tem IPv6):
    em `MQTT_HOST`/`MQTT_HOST_V6` no `config.h`, grave no ESP32, e ligue-o na mesma rede Wi-Fi.
 4. Acompanhe a serial do ESP32: `mqtt_connected` dizendo "connected over IPv6" confirma que a
    conexão real aconteceu por IPv6; só cai pra `mqtt_ipv6_fallback` se o IPv6 falhar de verdade.
-5. Esse teste grava no Postgres **local** do `docker compose`, não no banco do Render — é só pra
+5. Esse teste grava no Postgres **local** do `docker compose`, não no banco do Railway — é só pra
    provar que o fallback funciona, não atualiza o mapa/dashboard publicados.
 
 **Tópico**: `<TOPIC_PREFIX>/<node_id>/sightings` — por exemplo, `tracker/A1B2C3/sightings`. A API

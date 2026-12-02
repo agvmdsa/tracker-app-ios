@@ -27,7 +27,7 @@ This directory is backend only — the live floor-plan map is a separate Next.js
   (`grafana/provisioning/dashboards/json/positioning-overview.json`, provider config in
   `grafana/provisioning/dashboards/dashboards.yml`) with 4 panels built from `grafana/queries.sql`:
   peak hours, heatmap density, occupancy, and dwell time per grid cell. No manual setup needed —
-  `docker compose up` (or the Render deploy) shows it immediately.
+  `docker compose up` (or the Railway deploy) shows it immediately.
 
 ## Running it
 
@@ -175,74 +175,31 @@ not.
 
 Plain liveness check, `{"status": "ok"}`.
 
-## Deploying to Render
+## Deploying to Railway
 
-Switched from Railway to Render after Railway started showing "Limited Access — Deploys have
-been paused due to an upstream issue" across *all* services in the project at once (including
-ones that had been running fine, and the Postgres instance, which isn't even GitHub-connected) —
-that pattern means it wasn't anything misconfigured on our end, so rather than wait on an
-unexplained outage, we moved. The Railway steps are kept below for reference/rollback, but Render
-is the one actually in use.
+The API runs on Railway at `https://tracker-app-ios-production.up.railway.app` (`/health` →
+`{"status": "ok"}`). It ran on Render for a while, after Railway paused deploys across the whole
+project during an outage on their side; it has since moved back to Railway, and the iOS and
+Android clients and the ESP32 config template point at the Railway URL.
 
-Three separate Render services, same shape as before: a managed Postgres, and two Docker-based
-Web Services built from this one repo (API from the root `Dockerfile`, Grafana from
-`grafana/Dockerfile`).
-
-1. **Postgres** — New → PostgreSQL. Render provisions it and shows connection details (host,
-   port, user, password, database name, and a ready-made `Internal Database URL`) on its page
-   once created.
-2. **API** — New → Web Service → connect this repo. Render auto-detects the root `Dockerfile`.
-   Set `DATABASE_URL` to the Postgres service's **Internal Database URL**, with `+psycopg` added
-   to the scheme (same adjustment as Railway — Render's is `postgresql://...`, this code needs
-   `postgresql+psycopg://...`). Also set `API_KEY` to the same value `PositioningAPIClient.swift`
-   sends in its `X-API-Key` header — the two have to match exactly, there's no shared secret
-   generation, it's just a string you pick and paste in both places. Render gives the service a
-   public `onrender.com` URL automatically — that's what `PositioningAPIClient.swift` (iOS) should
-   point at.
-3. **Grafana** — New → Web Service → connect this repo *again*. Render builds from a Dockerfile
-   it finds via **Root Directory**/**Dockerfile Path** in the service's settings — point it at
-   `grafana` (exact field layout may differ from what's described here; Render separates "build
-   context directory" from "Dockerfile path" rather than having one combined "Root Directory"
-   like Railway, so this may need adjusting once the actual form is visible). Environment
-   variables, reading the same values off the Postgres service's page as step 2:
-   - `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`
-   - `POSTGRES_SSLMODE=require`
-   - `GF_SECURITY_ADMIN_USER`/`GF_SECURITY_ADMIN_PASSWORD` — not `admin`/`admin`, this is
-     reachable from the public internet once Render assigns it a domain.
-
-> ✅ **The `$VARIABLE` expansion in `datasource.yml` was confirmed working** — verified on a real
-> deployment (Railway, before the outage): `GET /api/datasources` showed the Postgres datasource
-> provisioned with the env var values correctly substituted, and `GET
-> /api/datasources/uid/.../health` returned `"Database Connection OK"`. This part of the setup is
-> known-good; it doesn't depend on which host runs the containers.
-
-> ⚠️ **Render's free tier has real limits worth knowing before relying on this**: free web
-> services spin down after a period of inactivity and take ~30-60s to wake up on the next
-> request (the API and Grafana will feel "slow" on the first hit after a while); free Postgres
-> instances are deleted after a time limit (historically 30-90 days, but check Render's current
-> terms — this changes). Fine for a class project's testing/demo use, not for anything meant to
-> keep data indefinitely without upgrading.
-
-## Deploying to Railway (previous — kept for reference)
-
-Three separate Railway services in one project — Railway doesn't run `docker-compose.yml`
-directly, each piece is added individually.
+Railway doesn't run `docker-compose.yml` directly: each piece is its own service in one project.
 
 1. **Postgres** — in the Railway project, "+ New" → "Database" → "Add PostgreSQL". Railway
-   provisions and manages it (including the persistent volume) — no docker-compose equivalent
-   needed here.
-2. **API** — "+ New" → "GitHub Repo" → this repo. Railway detects the root `Dockerfile`
-   automatically. Set the `DATABASE_URL` environment variable to Railway's Postgres connection
-   string, but **add `+psycopg` to the scheme** — Railway's variable is `postgresql://...`, this
-   code needs `postgresql+psycopg://...` (reference the Postgres service's variable, then edit the
-   scheme, rather than retyping the whole URL). Under Settings → Networking, generate a public
-   domain — that's the URL `PositioningAPIClient.swift` (iOS) should point at instead of the LAN
-   IP placeholder.
-3. **Grafana** — "+ New" → "GitHub Repo" → this repo again, but set the service's **Root
-   Directory** to `grafana` so it builds `grafana/Dockerfile` (which bakes the provisioning files
-   from `grafana/provisioning` into the image — Railway can't bind-mount a volume from the repo
-   the way local `docker compose` does) instead of the API's Dockerfile. Set these environment
-   variables, pointing at the same Postgres service as the API:
+   provisions and manages it (including the persistent volume).
+2. **API** — "+ New" → "GitHub Repo" → this repo, with **Root Directory** `applications/api`, so
+   Railway builds that folder's `Dockerfile`. Set the `DATABASE_URL` environment variable to
+   Railway's Postgres connection string, but **add `+psycopg` to the scheme** — Railway's
+   variable is `postgresql://...`, this code needs `postgresql+psycopg://...` (reference the
+   Postgres service's variable, then edit the scheme, rather than retyping the whole URL). Set
+   `API_KEY` to the same value the apps send in their `X-API-Key` header (`Secrets.swift` on iOS,
+   `Secrets.kt` on Android, `API_KEY` in the ESP32's `config.h`): the values have to match
+   exactly. Under Settings → Networking, generate a public domain: that's the URL the clients
+   point at.
+3. **Grafana** — "+ New" → "GitHub Repo" → this repo again, with **Root Directory**
+   `applications/api/grafana`, so it builds `grafana/Dockerfile` (which bakes the provisioning
+   files from `grafana/provisioning` into the image — Railway can't bind-mount a volume from the
+   repo the way local `docker compose` does). Set these environment variables, pointing at the
+   same Postgres service as the API:
    - `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` —
      reference them from the Postgres service's own variables.
    - `POSTGRES_SSLMODE=require` (Railway's Postgres expects TLS; the local default is `disable`).
@@ -250,8 +207,16 @@ directly, each piece is added individually.
      `admin`/`admin` here.** Unlike local `docker compose`, this Grafana is reachable from the
      public internet once you generate a domain for it — leaving the default credentials would let
      anyone who finds the URL into it.
-   - Also generate a public domain for this service (Settings → Networking) if you want to open
-     dashboards without `docker compose up` running locally.
+   - Generate a public domain for this service (Settings → Networking) to open the dashboards.
+4. **Live map** (`../web`) — "+ New" → "GitHub Repo" → this repo again, with **Root Directory**
+   `applications/web`; Railway builds its `Dockerfile`. It needs no variables: it reads the API
+   above by default (`NEXT_PUBLIC_API_BASE_URL`, baked in at build time, overrides it). Generate a
+   public domain (port 3000).
+
+> ✅ **The `$VARIABLE` expansion in `datasource.yml` was confirmed working** on a real Railway
+> deployment: `GET /api/datasources` showed the Postgres datasource provisioned with the env var
+> values correctly substituted, and `GET /api/datasources/uid/.../health` returned `"Database
+> Connection OK"`.
 
 ## Known gaps / next steps
 
@@ -264,10 +229,7 @@ directly, each piece is added individually.
   from before a column was added keeps missing it until the volume is reset (`docker compose down
   -v`) — this bit the Grafana dashboard panels below during their own validation. Switch to
   Alembic once the schema stabilizes.
-- **The floor-plan map (`../web`) is a skeleton** — the live dots/tracks and the occupancy heatmap
-  layer both work, but the room layout (`src/lib/floor.ts`) still has placeholder coordinates, not
-  a real deployment's measurements.
 - **`GET /fixes/stream`'s pub/sub is in-process memory** (`app/broadcast.py`) — correct for the
-  single Render instance this runs as today, but if this API is ever scaled to more than one
+  single Railway instance this runs as today, but if this API is ever scaled to more than one
   worker/instance, a client connected to one process won't see fixes published on another. That'd
   need a real broker (Redis pub/sub, or Postgres `LISTEN`/`NOTIFY`) instead.
