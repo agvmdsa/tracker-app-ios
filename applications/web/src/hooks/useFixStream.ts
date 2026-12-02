@@ -16,10 +16,16 @@ export interface FixStreamState {
 /** How many fixes to keep in memory for the trail — bounds growth on a long-running tab. */
 const MAX_FIXES = 500;
 
+/** Wait before opening a new stream after the browser gave up on one: 1 s, doubling up to 30 s. */
+const RETRY_BASE_MS = 1_000;
+const RETRY_MAX_MS = 30_000;
+
 /**
  * Event-driven position feed: subscribes to `GET /fixes/stream` (Server-Sent Events) instead of
- * polling `GET /fixes/recent` on an interval. The browser's EventSource handles reconnection on
- * its own (with backoff) when the connection drops — nothing here needs to retry manually.
+ * polling `GET /fixes/recent` on an interval. When the connection drops, the browser's
+ * EventSource reconnects on its own. It gives up for good, though, on an HTTP error or a CORS
+ * failure (e.g. while the API redeploys, or before its CORS_ORIGINS lists this site): then this
+ * opens a new one, waiting longer each time, until the stream answers again.
  */
 export function useFixStream(): FixStreamState {
   const [data, setData] = useState<Fix[] | null>(null);
@@ -41,33 +47,54 @@ export function useFixStream(): FixStreamState {
       return () => clearInterval(id);
     }
 
-    const source = new EventSource(`${config.apiBaseUrl}/fixes/stream`);
+    let source: EventSource | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let attempts = 0;
+    let unmounted = false;
 
-    source.addEventListener("snapshot", (event) => {
-      fixesRef.current = JSON.parse((event as MessageEvent<string>).data) as Fix[];
-      setData(fixesRef.current);
-      setConnected(true);
-      setError(null);
-      setLastUpdated(new Date());
-    });
+    const connect = () => {
+      const current = new EventSource(`${config.apiBaseUrl}/fixes/stream`);
+      source = current;
 
-    source.addEventListener("fix", (event) => {
-      const fix = JSON.parse((event as MessageEvent<string>).data) as Fix;
-      fixesRef.current = [...fixesRef.current, fix].slice(-MAX_FIXES);
-      setData(fixesRef.current);
-      setConnected(true);
-      setError(null);
-      setLastUpdated(new Date());
-    });
+      current.addEventListener("snapshot", (event) => {
+        fixesRef.current = JSON.parse((event as MessageEvent<string>).data) as Fix[];
+        attempts = 0;
+        setData(fixesRef.current);
+        setConnected(true);
+        setError(null);
+        setLastUpdated(new Date());
+      });
 
-    // EventSource retries on its own; this only reflects the current state, it doesn't need to
-    // (and shouldn't) call source.close() and reconnect manually.
-    source.onerror = () => {
-      setConnected(false);
-      setError(new Error("Lost connection to the position stream — reconnecting…"));
+      current.addEventListener("fix", (event) => {
+        const fix = JSON.parse((event as MessageEvent<string>).data) as Fix;
+        fixesRef.current = [...fixesRef.current, fix].slice(-MAX_FIXES);
+        attempts = 0;
+        setData(fixesRef.current);
+        setConnected(true);
+        setError(null);
+        setLastUpdated(new Date());
+      });
+
+      current.onerror = () => {
+        setConnected(false);
+        setError(new Error("Lost connection to the position stream — reconnecting…"));
+        // While the browser is retrying by itself (CONNECTING), leave it be. CLOSED means it gave
+        // up: only a new EventSource brings the stream back.
+        if (current.readyState !== EventSource.CLOSED || unmounted) return;
+        current.close();
+        const delay = Math.min(RETRY_BASE_MS * 2 ** attempts, RETRY_MAX_MS);
+        attempts += 1;
+        retryTimer = setTimeout(connect, delay);
+      };
     };
 
-    return () => source.close();
+    connect();
+
+    return () => {
+      unmounted = true;
+      clearTimeout(retryTimer);
+      source?.close();
+    };
   }, []);
 
   return { data, connected, error, lastUpdated };
