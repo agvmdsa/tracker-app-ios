@@ -1,10 +1,19 @@
-# TrackerApp
+# BluePoint
 
-iOS AirTag clone with two features: 1:1 tracking between two nearby iPhones (UWB), and indoor
-positioning across multiple phones — anchors + an observer — designed to interoperate with a
-companion Android app (`applications/android`, package `br.org.cesar.blueguide`, app name
-"BlueGuide"). It's also the data source for an indoor-positioning (fingerprinting)
-machine-learning project, built on the same BLE anchors/observer infrastructure.
+Indoor positioning with Bluetooth Low Energy: ESP32 beacons are fixed around a room, and a phone
+(iOS or Android) estimates its own position from their signal strength and reports it to an API.
+Two nearby phones can also find each other by Ultra-Wideband (UWB). The same BLE infrastructure is
+the data source for a machine-learning (fingerprinting) project. Project of Grupo 4 for the
+Sistemas Embarcados course (CESAR School).
+
+- **Report:** [`docs/Projeto_Embarcados_Grupo4.pdf`](docs/Projeto_Embarcados_Grupo4.pdf)
+- **Live map:** https://passionate-patience-production-152d24b5.up.railway.app
+- **API:** https://tracker-app-ios-production.up.railway.app (`/health`, `/fixes/recent`,
+  `/fixes/stream`)
+- **Architecture:** [`schematics/arquitetura/arquitetura.jpg`](schematics/arquitetura/arquitetura.jpg)
+
+The iOS app's code still carries its earlier name, TrackerApp, and the Android app's package its
+earlier name, BlueGuide (`br.org.cesar.blueguide`).
 
 ## Repository layout
 
