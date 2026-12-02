@@ -1,0 +1,14 @@
+# Only the versioned API and the ML extension enter this build context.
+**
+!applications/
+!applications/api/
+!applications/api/app/
+!applications/api/app/**
+!applications/ml/
+!applications/ml/**
+applications/ml/.local/
+applications/ml/.venv/
+applications/ml/**/__pycache__/
+applications/ml/**/.env
+applications/ml/**/.env.*
+applications/ml/**/*.log

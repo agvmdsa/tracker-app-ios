@@ -1,0 +1,18 @@
+# Opt-in only: no raw sources are copied into the image or to the project.
+services:
+  api:
+    environment:
+      ENABLE_TRAINING_PREP: "1"
+      TRAINING_INPUT_ROOT: /acquisition-readonly
+      TRAINING_OUTPUT_ROOT: /training-output
+    volumes:
+      - type: bind
+        source: ${TRACKERAPP_ACQUISITION_DIR:-./.local/bootstrap/acquisition}
+        target: /acquisition-readonly
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./.local/training-data
+        target: /training-output
+        read_only: false

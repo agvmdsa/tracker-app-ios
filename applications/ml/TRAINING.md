@@ -1,0 +1,99 @@
+# Preparação D1 portátil (execução manual)
+
+Este candidato usa o próprio `ml_demo/d1_reader.py`; não monta Downloads nem importa
+o avaliador de uma pasta irmã. A DAG `trackerapp_training_data` continua com duas
+tasks: preparar partições imutáveis pela API e comprovar seu consumo pelo treino.
+O bootstrap é explícito e privado. Nenhum arquivo de aquisição, inventário com
+identidades, fixture de previsões ou modelo faz parte da seleção Git.
+
+O insumo aceito é uma cópia **byte a byte** do ZIP aprovado, SHA-256
+`114242c4af986bfbbf4af3e24737c32bee05c12892a0e23c3ea43628b557eda3`.
+O caminho pode ser qualquer um; o digest é verificado antes de abrir o ZIP. Os nomes
+de todos os membros são validados antes das leituras. Apenas os 67 pares CSV/JSON
+das quatro sessões estáticas D1 são selecionados, em ordem de gravação. Scripts,
+HTML, caminhadas (inclusive descartadas), S1 e Android não entram no pacote.
+O diretório de aquisição contém 134 arquivos com nomes por hash e um manifesto
+privado, cujo hash também fica fixado no contrato público.
+
+Execute os comandos a partir de `applications/ml`, usando Python 3.12 e as
+dependências fixadas em `requirements-windows.lock.txt` ou `requirements-linux.lock.txt`.
+No PowerShell, selecione o ambiente do projeto e um diretório **fora de pastas
+sincronizadas** para o bootstrap. Substitua o caminho do ZIP pelo arquivo autorizado:
+
+```powershell
+$python = (Resolve-Path '.venv/Scripts/python.exe').Path
+$privateRoot = Join-Path $env:LOCALAPPDATA ('Temp/ta-' + [guid]::NewGuid().ToString('N').Substring(0,8))
+$env:TRACKERAPP_ACQUISITION_DIR = Join-Path $privateRoot 'acquisition'
+& $python tools/bootstrap_training.py --archive '<caminho-do-ZIP-aprovado>' --out $env:TRACKERAPP_ACQUISITION_DIR
+if ($LASTEXITCODE -ne 0) { throw 'Falha no bootstrap D1' }
+& $python tools/verify_training_local.py --input $env:TRACKERAPP_ACQUISITION_DIR --output (Join-Path $privateRoot 'derived')
+if ($LASTEXITCODE -ne 0) { throw 'Falha na prova local D1' }
+```
+
+Essa prova prepara, relê, treina a RF com os parâmetros já selecionados no CV
+histórico e verifica as 551 previsões. Repete preparação e consumo, exigindo o
+mesmo manifesto e recibo. Ela não exige Docker, servidor MLflow ou modelo de
+serving e não grava nem promove um modelo novo. O bootstrap repetido só reutiliza
+um pacote que ainda passa por todas as verificações de manifesto, bytes e features.
+No Windows, use uma raiz temporária curta como acima: diretórios de sandbox com
+nomes longos podem atingir o limite de caminho do sistema nas partições por gravação.
+
+Para a prova pela API/Airflow, prepare também o serving conforme o README. O
+modo de treino reutiliza a imagem principal `trackerapp-candidate-ml:local` e o
+mesmo `up --build` do modo normal. O overlay adiciona somente a habilitação do
+preparo e os mounts locais; não exige outra imagem nem uma sequência de builds.
+
+```powershell
+./demo.ps1 -TrainingData -Project trackerapp-candidate-review
+```
+
+`compose.training.yaml` monta somente `TRACKERAPP_ACQUISITION_DIR` em
+`/acquisition-readonly`, com leitura apenas e sem criação automática de fonte
+ausente. Seu padrão é `./.local/bootstrap/acquisition`, uma pasta específica do
+repositório; use a variável acima para manter aquisição fora da área sincronizada.
+A saída derivada é `./.local/training-data`, ignorada pelo Git. A aplicação falha
+com instrução de bootstrap se o manifesto estiver ausente ou divergente. Não
+aponte a variável para Downloads inteiro. Os processos de demonstração são locais
+e o script encerra apenas seu projeto Compose ao terminar, inclusive em falha.
+As evidências da execução ficam em `.local/evidence`.
+
+## Contrato científico e proveniência
+
+- Treino: 25/11/2026, 41 gravações e 872 janelas; holdout retrospectivo:
+  26/11/2026, 26 gravações e 551 janelas, mesmo iPhone e mesma sala.
+- Janela não sobreposta de 3 s desde `started_t_ms`, incluindo a última janela
+  parcial. Deduplicação exata antes de agregar; mediana de RSSI em dBm, quatro
+  beacons como strings (inclusive `00000000`), ausência = -105, mínimo dois.
+- Alvos x/y em metros. Correção documentada D1-miolo P19: (-1,-1) → (-1,+1).
+  As demais posições são preservadas; nenhuma inversão de eixo é inferida.
+- Cinco folds por gravação só no treino, embaralhamento determinístico com seed
+  20261201. Reutilização de partição valida o mapa de folds e a cobertura; nenhum
+  fold é atribuído ao holdout.
+- RF fixada pelo CV histórico: 48 árvores, profundidade máxima 10, folha mínima 5,
+  `max_features=2`, bootstrap e seed 20261201. O holdout não seleciona parâmetros.
+- O contrato público `assets/training_reference.json` fixa os hashes da seleção
+  privada, das features e das 551 coordenadas. A prova compara bytes numéricos
+  float64 little-endian; hash idêntico significa diferença de coordenadas 0 m.
+  Não se infere ganho comparando populações diferentes.
+
+A avaliação histórica completa inclui outros cenários. Este bootstrap reproduz
+**somente o recorte estático D1**, que permaneceu idêntico no lote confirmado.
+As seis caminhadas autorizadas/54 marcas pertencem a uma avaliação separada;
+não entram no treino nem constituem validação de navegação. O aplicativo continua
+usando o modelo de serving congelado, sem troca automática.
+
+O manifesto de saída registra os hashes individuais, datas, gravações, remoção de
+duplicatas, correção, partições, versões e limites do cenário. Esses detalhes
+ficam apenas no diretório privado. Publicação das partições e do recibo usa
+staging/renomeação; uma interrupção não ocupa o ID final. Ao reutilizar um ID ou
+perder uma corrida de publicação, o dataset vencedor é validado novamente.
+
+Testes focais (sem Docker):
+
+```powershell
+& $python -m unittest test_training_data tests.test_portable_training -v
+```
+
+Ao concluir a revisão, remova somente o diretório temporário criado em
+`$privateRoot` depois de conferir seu caminho. Preserve o ZIP original. Não envie
+o pacote privado, dados derivados com identidades ou modelos ao GitHub.

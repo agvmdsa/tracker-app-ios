@@ -28,3 +28,20 @@ applications/ios/TrackerApp/Core/Positioning/Secrets.swift
 
 # macOS
 .DS_Store
+
+# Local ML bootstrap, models, acquisition, generated data and review evidence
+.local/
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+*.log
+.env
+.env.*
+!.env.example
+applications/ml/runtime/
+applications/ml/evidence/
+applications/ml/training-data/
+applications/ml/assets/model/
+applications/ml/assets/parity_fixture.*

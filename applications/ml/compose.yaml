@@ -1,0 +1,131 @@
+name: trackerapp-candidate-ml
+x-app: &app
+  image: trackerapp-candidate-ml:local
+  build:
+    context: ../..
+    dockerfile: applications/ml/Dockerfile
+  environment: &env
+    STACK_IN_DOCKER: "1"
+    DATABASE_URL: postgresql+psycopg://lab:lab-only@postgres:5432/positioning
+    API_KEY: local-lab-key
+    MQTT_HOST: ""
+    BROKER_HOST: mosquitto
+    BROKER_PORT: "1883"
+    LOCAL_MLFLOW_URI: http://mlflow:5000
+    MODEL_URI_FILE: /state/model_reference.json
+    CONSUMER_READY_FILE: /state/consumer-ready
+    MLFLOW_DISABLE_TELEMETRY: "true"
+    DO_NOT_TRACK: "1"
+  volumes:
+    - model_state:/state
+    - type: bind
+      source: ./.local/bootstrap/serving
+      target: /workspace/applications/ml/.local/bootstrap/serving
+      read_only: true
+      bind: {create_host_path: false}
+    - type: bind
+      source: ./.local/runtime
+      target: /workspace/applications/ml/.local/runtime
+      bind: {create_host_path: true}
+services:
+  postgres:
+    image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab-only
+      POSTGRES_DB: positioning
+    ports: ["127.0.0.1:${POSTGRES_PORT:-25432}:5432"]
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/01-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d positioning"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+  mosquitto:
+    image: eclipse-mosquitto:2.0@sha256:6a332cc7a8dbe011cbc076180cbb76b37c6f0f55809682ea08e7980ef0112ad9
+    ports: ["127.0.0.1:${MQTT_PORT:-21883}:1883"]
+    volumes: ["./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"]
+  mlflow:
+    <<: *app
+    environment:
+      <<: *env
+      MODEL_URI_FILE: ""
+    command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "postgresql+psycopg://lab:lab-only@postgres:5432/mlflow", "--artifacts-destination", "/mlflow/artifacts", "--serve-artifacts", "--allowed-hosts", "mlflow:5000,localhost:5000,127.0.0.1:${MLFLOW_PORT:-25000},localhost:${MLFLOW_PORT:-25000}"]
+    ports: ["127.0.0.1:${MLFLOW_PORT:-25000}:5000"]
+    volumes:
+      - mlflow_data:/mlflow
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health',timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+  model-init:
+    <<: *app
+    command: ["python", "-m", "ml_demo.model_init"]
+    depends_on:
+      mlflow: {condition: service_healthy}
+  api:
+    <<: *app
+    ports: ["127.0.0.1:${API_PORT:-28000}:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      model-init: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ml/health',timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+  consumer:
+    <<: *app
+    command: ["python", "-m", "ml_demo.consumer"]
+    restart: on-failure:3
+    depends_on:
+      api: {condition: service_healthy}
+      mosquitto: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "python", "-c", "from pathlib import Path; assert Path('/state/consumer-ready').exists()"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+  producer:
+    <<: *app
+    command: ["python", "-m", "ml_demo.producer", "--recording", "compose-synthetic"]
+    depends_on:
+      consumer: {condition: service_healthy}
+  airflow:
+    image: apache/airflow:3.1.0-python3.12@sha256:e81cb98fe4e5f60fadde8cc6a1c926a363720339062cd53db04b6442950ab9ee
+    command: ["bash", "-ec", "airflow db migrate && airflow standalone"]
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://lab:lab-only@postgres:5432/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      AIRFLOW__API_AUTH__JWT_SECRET: laboratory-only-0123456789abcdef0123456789abcdef
+      AIRFLOW__CORE__FERNET_KEY: ""
+      DEMO_API_URL: http://api:8000
+      PYTHONPATH: /opt/airflow/dags
+      API_KEY: local-lab-key
+      DO_NOT_TRACK: "1"
+    ports: ["127.0.0.1:${AIRFLOW_PORT:-28080}:8080"]
+    volumes:
+      - airflow_data:/opt/airflow
+      - ./dags:/opt/airflow/dags:ro
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "airflow", "jobs", "check", "--job-type", "SchedulerJob", "--local"]
+      interval: 15s
+      timeout: 10s
+      retries: 15
+      start_period: 90s
+volumes:
+  pg_data:
+  mlflow_data:
+  model_state:
+  airflow_data:

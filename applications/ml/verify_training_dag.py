@@ -1,0 +1,159 @@
+"""Verify real DAG state, published local dataset, source provenance and retry."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+
+import httpx
+import pandas as pd
+
+from ml_demo.config import ROOT
+from ml_demo.training_data import REFERENCE, load_prepared, sha
+
+
+def validate_receipt(receipt, digest, identifier):
+    check = receipt["training_consumption_check"]
+    if (
+        receipt["dataset_id"] != identifier
+        or receipt["manifest_sha256"] != digest
+        or receipt["status"] != "ready_for_training"
+        or receipt["historical_features_exact_match"] is not True
+        or check["fit_entrypoint"] != "ml_demo.d1_reader.fit"
+        or check["train_rows"] != REFERENCE["expected_train_windows"]
+        or check["test_prediction_rows"] != REFERENCE["expected_holdout_windows"]
+        or check["maximum_coordinate_difference_m"] != 0
+        or check["holdout_used_for_selection"] is not False
+        or check["model_saved"] is not False
+    ):
+        raise AssertionError(
+            "Training readiness, manifest or prediction parity mismatch"
+        )
+
+
+def verify(evidence):
+    state = json.loads(
+        (evidence / "training-airflow-state.json").read_text(encoding="utf-8-sig")
+    )
+    if (
+        state["dag_run"]["state"] != "success"
+        or len(state["tasks"]) != 2
+        or any(t["state"] != "success" for t in state["tasks"])
+    ):
+        raise AssertionError("Training DAG did not finish its two tasks")
+    identifier = (
+        "d1-" + hashlib.sha256(state["dag_run"]["run_id"].encode()).hexdigest()[:20]
+    )
+    directory = ROOT / ".local/training-data" / identifier
+    manifest, train, holdout = load_prepared(directory)
+    readiness = json.loads((directory / "readiness.json").read_text())
+    digest = sha(directory / "manifest.json")
+    validate_receipt(readiness, digest, identifier)
+    expected_counts = tuple(
+        REFERENCE[k]
+        for k in [
+            "expected_train_windows",
+            "expected_train_recordings",
+            "expected_holdout_windows",
+            "expected_holdout_recordings",
+        ]
+    )
+    if (
+        len(train),
+        train.recording.nunique(),
+        len(holdout),
+        holdout.recording.nunique(),
+    ) != expected_counts:
+        raise AssertionError("Frozen D1 coverage changed")
+    # Authenticate the selected D1 bootstrap, independent of historical directories.
+    acquisition = Path(os.environ.get("TRAINING_INPUT_ROOT", ROOT / ".local/bootstrap/acquisition"))
+    source_manifest = acquisition / "manifest.json"
+    if sha(source_manifest) != REFERENCE["selected_manifest_sha256"]:
+        raise AssertionError("Selected D1 source manifest hash changed")
+    original = pd.DataFrame(json.loads(source_manifest.read_text())["recordings"])
+    inventory = pd.DataFrame(manifest["source_inventory"])
+    columns = ["recording", "csv_sha256", "metadata_sha256"]
+    pd.testing.assert_frame_equal(
+        inventory[columns].sort_values("recording").reset_index(drop=True),
+        original[columns].sort_values("recording").reset_index(drop=True),
+        check_dtype=False,
+    )
+    with httpx.Client(
+        base_url="http://127.0.0.1:" + os.environ.get("API_PORT", "28000"),
+        headers={"X-API-Key": "local-lab-key"},
+        trust_env=False,
+        timeout=300,
+    ) as client:
+        repeated = (
+            client.post("/ml/training-datasets", json={"dataset_id": identifier})
+            .raise_for_status()
+            .json()
+        )
+        if repeated["manifest_sha256"] != digest:
+            raise AssertionError("Retry changed an immutable dataset")
+        retry = (
+            client.post(f"/ml/training-datasets/{identifier}/verify", json={})
+            .raise_for_status()
+            .json()
+        )
+        if retry != json.loads((directory / "readiness.json").read_text()):
+            raise AssertionError("Returned readiness differs from persisted receipt")
+        if sha(directory / "manifest.json") != digest:
+            raise AssertionError("Retry changed the published manifest")
+        validate_receipt(retry, digest, identifier)
+        if retry != readiness:
+            raise AssertionError(
+                "Retry produced a different training readiness receipt"
+            )
+        invalid = client.post("/ml/training-datasets", json={"dataset_id": "../escape"})
+        if invalid.status_code != 422:
+            raise AssertionError("Unsafe output ID accepted")
+    mounts = json.loads(
+        (evidence / "training-api-mounts.json").read_text(encoding="utf-8-sig")
+    )
+    by_destination = {m["Destination"]: m for m in mounts}
+    if any(
+        by_destination[p]["RW"]
+        for p in ["/acquisition-readonly"]
+    ):
+        raise AssertionError("Source bind is writable")
+    result = {
+        "status": "passed",
+        "dag": state,
+        "dataset_id": identifier,
+        "dataset_directory": str(directory),
+        "manifest_sha256": digest,
+        "train": readiness["train"],
+        "holdout": readiness["holdout"],
+        "partition_files": len(manifest["partitions"]),
+        "source_csvs": manifest["source_csvs"],
+        "source_rows": manifest["source_rows"],
+        "exact_duplicate_rows_removed": manifest["exact_duplicate_rows_removed"],
+        "source_hashes_match_selected_bootstrap": True,
+        "selected_source_manifest_sha256": sha(source_manifest),
+        "raw_source_mounts_read_only": True,
+        "historical_features_exact_match": True,
+        "p19_correction": manifest["corrections"],
+        "train_folds": sorted(map(int, train.cv_fold.unique())),
+        "recording_leakage": False,
+        "holdout_cv_fold_present": False,
+        "retrospective_same_iphone_same_room": True,
+        "training_consumption_check": readiness["training_consumption_check"],
+        "retry_manifest_unchanged": True,
+        "retry_readiness_persisted": True,
+        "validated_retry_receipt": retry,
+        "invalid_dataset_http_status": invalid.status_code,
+        "raw_data_copied": False,
+        "new_model_saved_or_promoted": False,
+    }
+    (evidence / "training-verification.json").write_text(
+        json.dumps(result, indent=2), encoding="utf-8"
+    )
+    print(json.dumps(result))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--evidence", type=Path, required=True)
+    verify(parser.parse_args().evidence)

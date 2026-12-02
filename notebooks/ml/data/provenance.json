@@ -1,0 +1,59 @@
+{
+  "source_archive_sha256": "114242c4af986bfbbf4af3e24737c32bee05c12892a0e23c3ea43628b557eda3",
+  "source_contract_version": "anderson-confirmado-20261201-v1",
+  "source_artifacts_sha256": {
+    "metrics.csv": "8d50abf39700be1d689406758237d162f944f5e6c454c99f0b981fde46817d96",
+    "predictions.csv": "944b09dd8bfee6b8f1bfdad70dfb328f78239faca3ee00eac086e83fa6ff4f6a",
+    "replay_metrics_common.csv": "a77619dce5228572793141d059ddaa75ed77f1a146ca0f8272f9efe29b12be22",
+    "reconciliation.json": "aa9f42a9f26793eb31ce88dcccc212acee580f7944c76653241160710a4950da",
+    "run.json": "034aa48edf9cd426f6d9da8756b127a36123e3ed5f41e35a4926d588312f40b2"
+  },
+  "status": "passed",
+  "historical_models_reused_without_refit": true,
+  "reconciliation": {
+    "csv_pairs": 96,
+    "same_csv_and_metadata": 95,
+    "old_only_recordings_count": 5,
+    "new_only_recordings_count": 1,
+    "same_events_changed_raw_labels": 0
+  },
+  "protocol": {
+    "features": [
+      "00000000",
+      "9F3C1A01",
+      "9F3C1A02",
+      "9F3C1A03"
+    ],
+    "window_ms": 3000,
+    "min_beacons": 2,
+    "missing_rssi": -105,
+    "fixed": "Reuse historical fits on 25 November, score unchanged 551 windows of 26 November",
+    "walk": "Reuse historical fits on fixed D1 both days (1423 windows); score 54 checkpoints of six authorized walks, and 42 interior checkpoints separately",
+    "walk_features": "Causal [mark-3000ms,mark] including the mark; no continuous truth interpolation",
+    "tuning_performed": false,
+    "static_final_partial_bins_included": true,
+    "p19_annotation": "New ZIP LEIA-ME specifically confirms target(-1,+1); same documented correction as historical evaluation"
+  },
+  "selection": {
+    "method": "5 deterministic recording-group folds; training day only",
+    "metric": "mean of recording-level mean Euclidean errors, metres",
+    "fixed_train_windows": 872,
+    "fixed_test_windows": 551,
+    "fixed_train_recordings": 41,
+    "fixed_test_recordings": 26,
+    "static_model_family": "random_forest",
+    "static_model_params": {
+      "depth": 10,
+      "leaf": 5,
+      "trees": 48
+    },
+    "refit_or_new_selection": false
+  },
+  "privacy": "Derived errors and coordinates only. Stable labels replace recording/route identities; original labels, timestamps, device IDs, RSSI observations, model binaries and raw collection files are excluded. Coordinates and aggregate protocol dates remain intentionally available for scientific verification.",
+  "data_sha256": {
+    "metrics.csv": "8d50abf39700be1d689406758237d162f944f5e6c454c99f0b981fde46817d96",
+    "replay_metrics_common.csv": "a77619dce5228572793141d059ddaa75ed77f1a146ca0f8272f9efe29b12be22",
+    "predictions.csv": "0706afb7326de9e28db5ad35585f4a80bc20469207fcc9b24653b4d4ba36f1f5",
+    "lineage_counts.csv": "32b951b36469aac0a407470b2bf41547be47e119fa0a71a4ed90ef8fed9a3bba"
+  }
+}

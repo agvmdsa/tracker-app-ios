@@ -1,0 +1,48 @@
+{
+  "seed": 20261201,
+  "window_ms": 3000,
+  "min_beacons": 2,
+  "missing_rssi": -105,
+  "features": [
+    "00000000",
+    "9F3C1A01",
+    "9F3C1A02",
+    "9F3C1A03"
+  ],
+  "fixed_split": {
+    "train_date": "20261125",
+    "test_date": "20261126",
+    "sessions": [
+      "D1-horario",
+      "D1-teste",
+      "D1-anti",
+      "D1-miolo"
+    ]
+  },
+  "archive_sha256": "114242c4af986bfbbf4af3e24737c32bee05c12892a0e23c3ea43628b557eda3",
+  "expected_train_windows": 872,
+  "expected_train_recordings": 41,
+  "expected_holdout_windows": 551,
+  "expected_holdout_recordings": 26,
+  "scope": "static_same_iphone_same_room_retrospective",
+  "random_forest_params": {
+    "depth": 10,
+    "leaf": 5,
+    "trees": 48
+  },
+  "identity_sha256": "2f9085b86cc1cba3a6ace497f314463808be475e7cd6b05f6a57058c539ed452",
+  "numeric_columns": [
+    "bin",
+    "t_end_ms",
+    "n_beacons",
+    "x",
+    "y",
+    "00000000",
+    "9F3C1A01",
+    "9F3C1A02",
+    "9F3C1A03"
+  ],
+  "features_numeric_sha256": "7b48b6ad4c02dab51519cded2bca1f9e3de406cba80ac39798eadd22c927c388",
+  "predictions_numeric_sha256": "bdf07c1d852d72de90451907c379da6886898a4c821ad057ae26d2c16d9f464a",
+  "selected_manifest_sha256": "2f1729345b2656c15a5f5636def61df8165eca7bf8ae7a8061a3899928f4c8e8"
+}
