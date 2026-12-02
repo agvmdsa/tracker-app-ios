@@ -23,7 +23,7 @@ import kotlinx.serialization.json.Json
 /**
  * Talks to the same positioning API the iOS app and the ESP32 firmware use
  * (counterpart of `PositioningAPIClient.swift`): `POST /sightings`, `POST /fixes`,
- * `POST /fingerprints`, all behind the shared `X-API-Key` secret. Deployed on Render; see
+ * `POST /fingerprints`, all behind the shared `X-API-Key` secret. Deployed on Railway; see
  * `applications/api/README.md`'s "Authentication" section.
  *
  * The default key pulls from [Secrets], which is gitignored and never committed — see
@@ -31,7 +31,7 @@ import kotlinx.serialization.json.Json
  * `Secrets.API_KEY` is set to locally.
  */
 class PositioningApiClient(
-    private val baseUrl: String = "https://tracker-app-ios.onrender.com",
+    private val baseUrl: String = "https://tracker-app-ios-production.up.railway.app",
     private val apiKey: String = Secrets.API_KEY,
     private val client: HttpClient = defaultClient()
 ) : PositioningReporting, FingerprintUploading {

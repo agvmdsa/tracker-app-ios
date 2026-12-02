@@ -5,7 +5,7 @@ final class PositioningAPIClient: PositioningReporting, Sendable {
     private let apiKey: String
     private let session: URLSession
 
-    /// Deployed on Render (see `applications/api/README.md`) — reachable from any network, so
+    /// Deployed on Railway (see `applications/api/README.md`) — reachable from any network, so
     /// this no longer depends on the phone and the Mac running `docker compose` being on the
     /// same Wi-Fi. Fall back to a LAN IP (`http://<mac-ip>:8000`) only if testing against a
     /// local `docker compose up` instead.
@@ -18,7 +18,7 @@ final class PositioningAPIClient: PositioningReporting, Sendable {
     /// `Secrets.swift.example` for setup. This file itself stays safe to commit no matter what
     /// `Secrets.apiKey` is set to locally.
     init(
-        baseURL: URL = URL(string: "https://tracker-app-ios.onrender.com")!,
+        baseURL: URL = URL(string: "https://tracker-app-ios-production.up.railway.app")!,
         apiKey: String = Secrets.apiKey,
         session: URLSession = .shared
     ) {
