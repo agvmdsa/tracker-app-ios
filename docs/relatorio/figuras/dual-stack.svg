@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="Times New Roman, Times, serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+  </defs>
+  <rect width="760" height="250" fill="#fff"/>
+
+  <rect x="20" y="70" width="130" height="52" rx="7" fill="#f2f2f2" stroke="#222"/>
+  <text x="85" y="92" font-size="15" text-anchor="middle">Wi-Fi</text>
+  <text x="85" y="110" font-size="15" text-anchor="middle">conectado</text>
+
+  <rect x="290" y="70" width="130" height="52" rx="7" fill="#e8ebfb" stroke="#222"/>
+  <text x="355" y="92" font-size="15" text-anchor="middle">Tentando</text>
+  <text x="355" y="110" font-size="15" text-anchor="middle">IPv6</text>
+
+  <rect x="290" y="180" width="130" height="52" rx="7" fill="#fdeedd" stroke="#222"/>
+  <text x="355" y="202" font-size="15" text-anchor="middle">Tentando</text>
+  <text x="355" y="220" font-size="15" text-anchor="middle">IPv4</text>
+
+  <rect x="580" y="70" width="150" height="52" rx="7" fill="#e5f6e5" stroke="#222"/>
+  <text x="655" y="92" font-size="15" text-anchor="middle">Conectado</text>
+  <text x="655" y="110" font-size="15" text-anchor="middle">(MQTT)</text>
+
+  <!-- Wi-Fi -> IPv6 -->
+  <line x1="150" y1="96" x2="288" y2="96" stroke="#222" stroke-width="1.4" marker-end="url(#ar)"/>
+  <text x="219" y="80" font-size="12" text-anchor="middle" font-family="Courier New, monospace">reset()</text>
+  <text x="219" y="92" font-size="12" text-anchor="middle">com IPv6</text>
+  <!-- Wi-Fi -> IPv4 -->
+  <polyline points="85,122 85,206 288,206" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#ar)"/>
+  <text x="190" y="224" font-size="12" text-anchor="middle">sem IPv6 configurado</text>
+  <!-- IPv6 -> IPv4 -->
+  <line x1="355" y1="122" x2="355" y2="178" stroke="#222" stroke-width="1.4" marker-end="url(#ar)"/>
+  <text x="363" y="144" font-size="12">5 s sem conectar</text>
+  <text x="363" y="160" font-size="12" font-family="Courier New, monospace">mqtt_ipv6_fallback</text>
+  <!-- IPv6 -> Conectado -->
+  <line x1="420" y1="96" x2="578" y2="96" stroke="#222" stroke-width="1.4" marker-end="url(#ar)"/>
+  <text x="499" y="88" font-size="12" text-anchor="middle">conectou</text>
+  <!-- IPv4 -> Conectado -->
+  <polyline points="420,206 655,206 655,124" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#ar)"/>
+  <text x="540" y="200" font-size="12" text-anchor="middle">conectou</text>
+  <!-- Conectado -> IPv6 (perdeu) -->
+  <path d="M655,70 C600,10 420,10 365,68" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#ar)"/>
+  <text x="510" y="24" font-size="12" text-anchor="middle">conexão perdida: <tspan font-family="Courier New, monospace">reset()</tspan></text>
+</svg>

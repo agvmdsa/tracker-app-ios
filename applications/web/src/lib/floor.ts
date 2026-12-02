@@ -20,24 +20,26 @@ export interface Station {
   y: number;
 }
 
-/** Room extent in meters. Origin (0,0) is the middle of the floor. */
+/**
+ * Room extent in meters. Origin (0,0) is the Yellow beacon's corner; the beacons span
+ * 10 m in x and 5 m in y, with 0.5 m of margin so their markers aren't cut at the edge.
+ */
 export const FLOOR: FloorBounds = {
-  minX: -6,
-  maxX: 6,
-  minY: -4.5,
-  maxY: 4.5,
+  minX: -0.5,
+  maxX: 10.5,
+  minY: -0.5,
+  maxY: 5.5,
 };
 
 /**
- * Fixed ESP32 scanning stations — the anchors whose RSSI readings the backend
- * turns into the positions plotted on the map. Placeholder coordinates.
+ * Fixed ESP32 beacons — the anchors whose RSSI readings the backend turns into the
+ * positions plotted on the map. Named by the color of each board.
  */
 export const STATIONS: Station[] = [
-  { id: "ESP-NW", x: -5.5, y: 4 },
-  { id: "ESP-NE", x: 5.5, y: 4 },
-  { id: "ESP-SE", x: 5.5, y: -4 },
-  { id: "ESP-SW", x: -5.5, y: -4 },
-  { id: "ESP-MID", x: 0, y: 0 },
+  { id: "Yellow", x: 0, y: 0 },
+  { id: "Blue", x: 10, y: 0 },
+  { id: "Pink", x: 10, y: 5 },
+  { id: "Green", x: 0, y: 5 },
 ];
 
 export const floorWidth = (b: FloorBounds = FLOOR) => b.maxX - b.minX;

@@ -17,8 +17,8 @@ applications/
   api/        FastAPI ingestion/positioning API + Postgres + Grafana (applications/api/README.md)
   web/        Next.js live floor-plan map, reads the API (applications/web/README.md)
 esp32-esp8266/  ESP32 beacon/collector firmware, PlatformIO (esp32-esp8266/USAGE.md)
-docs/           Technical report (CSBC/ABNT2 template) — not written yet
-schematics/     Circuit diagrams — not made yet
+docs/           Technical report (CSBC template), docs/Projeto_Embarcados_Grupo4.pdf
+schematics/     System diagram (ESP32 nodes, MQTT, API, dashboards)
 scripts/        Dev utilities (e.g. advertising a Mac as a BLE anchor for testing)
 ```
 
@@ -36,7 +36,7 @@ Every Makefile lists its targets when run with no target (`make`, `make -C appli
 
 The API key stays out of Git: the apps read it from `Secrets.swift` (iOS) and `Secrets.kt`
 (Android), which the Makefiles create from their `.example` the first time. The apps build and run
-with the example's placeholder; to upload to the API, put the real key (the `API_KEY` of the Render
+with the example's placeholder; to upload to the API, put the real key (the `API_KEY` of the Railway
 service) in those files.
 
 ### From the repository root
@@ -305,8 +305,8 @@ saved and walked back to ("Locais salvos").
 **Positioning API** (`PositioningReporting` / `PositioningAPIClient`) — every second the observer
 posts its readings to `POST /sightings` (observer, anchor, RSSI, distance, sample count, RSSI
 spread, device model) and its fix to `POST /fixes` (with the anchor count), for cross-device
-aggregation (peak hours, a floor-plan heatmap). The API runs on Render
-(`https://api-tracker-app.onrender.com`) behind an `X-API-Key` header. The key in the code is a
+aggregation (peak hours, a floor-plan heatmap). The API runs on Railway
+(`https://tracker-app-ios-production.up.railway.app`) behind an `X-API-Key` header. The key in the code is a
 placeholder: put the real one in locally, without committing it. The Android app and the ESP32
 collector post to the same API.
 
@@ -476,7 +476,7 @@ TrackerApp/
       PathLossPositioningEngine.swift                        The app's engine
       PositioningSession.swift / PositioningReplay.swift     The engine live, and over a recording
       CalibrationStore.swift                                 "RSSI no centro", "RSSI encostado", speed limit
-      PositioningReporting.swift / PositioningAPIClient.swift  Positioning API client (Render)
+      PositioningReporting.swift / PositioningAPIClient.swift  Positioning API client (Railway)
       FingerprintUploading.swift                              Uploads fingerprint rows for ML training
       ARPositionTracker.swift / ARPositionTracking.swift       ARKit-based anchor position capture
       DeviceMotionReader.swift / DeviceMotionReading.swift     CoreMotion orientation (roll/pitch/yaw)

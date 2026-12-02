@@ -32,7 +32,7 @@ export default function DashboardPage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>TrackerApp — Live Position Map</h1>
+          <h1 className={styles.title}>BluePoint — Live Position Map</h1>
           <p className={styles.subtitle}>
             Tracking observer positions from <span className={styles.mono}>/fixes/stream</span>{" "}
             (Server-Sent Events) at{" "}

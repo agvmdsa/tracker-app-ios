@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" width="1000" height="400" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="270.0" y="28" font-size="17" text-anchor="middle">Pontos fixos: 527 janelas comuns</text>
+<line x1="60" y1="330.0" x2="480" y2="330.0" stroke="#e5e5e5"/>
+<text x="52" y="335.0" font-size="13" text-anchor="end">0</text>
+<line x1="60" y1="274.0" x2="480" y2="274.0" stroke="#e5e5e5"/>
+<text x="52" y="279.0" font-size="13" text-anchor="end">1</text>
+<line x1="60" y1="218.0" x2="480" y2="218.0" stroke="#e5e5e5"/>
+<text x="52" y="223.0" font-size="13" text-anchor="end">2</text>
+<line x1="60" y1="162.0" x2="480" y2="162.0" stroke="#e5e5e5"/>
+<text x="52" y="167.0" font-size="13" text-anchor="end">3</text>
+<line x1="60" y1="106.0" x2="480" y2="106.0" stroke="#e5e5e5"/>
+<text x="52" y="111.0" font-size="13" text-anchor="end">4</text>
+<line x1="60" y1="50.0" x2="480" y2="50.0" stroke="#e5e5e5"/>
+<text x="52" y="55.0" font-size="13" text-anchor="end">5</text>
+<line x1="60" y1="50" x2="60" y2="330" stroke="#222"/><line x1="60" y1="330" x2="480" y2="330" stroke="#222"/>
+<text x="22" y="190.0" font-size="14" text-anchor="middle" transform="rotate(-90 22 190.0)">Erro médio (m)</text>
+<rect x="72.6" y="223.3" width="79.8" height="106.7" fill="#9ca3af"/>
+<text x="112.5" y="217.3" font-size="13" text-anchor="middle">1,91</text>
+<text x="112.5" y="350" font-size="12.5" text-anchor="middle">Centro</text>
+<rect x="177.6" y="241.9" width="79.8" height="88.1" fill="#0b7f8a"/>
+<text x="217.5" y="235.9" font-size="13" text-anchor="middle">1,57</text>
+<text x="217.5" y="350" font-size="12.5" text-anchor="middle">Random Forest</text>
+<rect x="282.6" y="238.9" width="79.8" height="91.1" fill="#4a6db3"/>
+<text x="322.5" y="232.9" font-size="13" text-anchor="middle">1,63</text>
+<text x="322.5" y="350" font-size="12.5" text-anchor="middle">k-NN (k=11)</text>
+<rect x="387.6" y="62.1" width="79.8" height="267.9" fill="#b0503a"/>
+<text x="427.5" y="56.1" font-size="13" text-anchor="middle">4,78</text>
+<text x="427.5" y="350" font-size="12.5" text-anchor="middle">Multilateração (app)</text>
+<text x="770.0" y="28" font-size="17" text-anchor="middle">Caminhada: 48 marcas comuns</text>
+<line x1="560" y1="330.0" x2="980" y2="330.0" stroke="#e5e5e5"/>
+<text x="552" y="335.0" font-size="13" text-anchor="end">0</text>
+<line x1="560" y1="274.0" x2="980" y2="274.0" stroke="#e5e5e5"/>
+<text x="552" y="279.0" font-size="13" text-anchor="end">1</text>
+<line x1="560" y1="218.0" x2="980" y2="218.0" stroke="#e5e5e5"/>
+<text x="552" y="223.0" font-size="13" text-anchor="end">2</text>
+<line x1="560" y1="162.0" x2="980" y2="162.0" stroke="#e5e5e5"/>
+<text x="552" y="167.0" font-size="13" text-anchor="end">3</text>
+<line x1="560" y1="106.0" x2="980" y2="106.0" stroke="#e5e5e5"/>
+<text x="552" y="111.0" font-size="13" text-anchor="end">4</text>
+<line x1="560" y1="50.0" x2="980" y2="50.0" stroke="#e5e5e5"/>
+<text x="552" y="55.0" font-size="13" text-anchor="end">5</text>
+<line x1="560" y1="50" x2="560" y2="330" stroke="#222"/><line x1="560" y1="330" x2="980" y2="330" stroke="#222"/>
+<text x="522" y="190.0" font-size="14" text-anchor="middle" transform="rotate(-90 522 190.0)">Erro médio (m)</text>
+<rect x="572.6" y="194.8" width="79.8" height="135.2" fill="#9ca3af"/>
+<text x="612.5" y="188.8" font-size="13" text-anchor="middle">2,41</text>
+<text x="612.5" y="350" font-size="12.5" text-anchor="middle">Centro</text>
+<rect x="677.6" y="200.0" width="79.8" height="130.0" fill="#0b7f8a"/>
+<text x="717.5" y="194.0" font-size="13" text-anchor="middle">2,32</text>
+<text x="717.5" y="350" font-size="12.5" text-anchor="middle">Random Forest</text>
+<rect x="782.6" y="206.1" width="79.8" height="123.9" fill="#4a6db3"/>
+<text x="822.5" y="200.1" font-size="13" text-anchor="middle">2,21</text>
+<text x="822.5" y="350" font-size="12.5" text-anchor="middle">k-NN (k=11)</text>
+<rect x="887.6" y="78.5" width="79.8" height="251.5" fill="#b0503a"/>
+<text x="927.5" y="72.5" font-size="13" text-anchor="middle">4,49</text>
+<text x="927.5" y="350" font-size="12.5" text-anchor="middle">Multilateração (app)</text>
+</svg>

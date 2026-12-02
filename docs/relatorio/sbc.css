@@ -1,0 +1,46 @@
+/* Aproximação do template SBC (A4, Times 12 pt, margens 3,5/2,5/3/3 cm) para impressão pelo Chrome. */
+@page {
+  size: A4;
+  margin: 3.5cm 3cm 2.5cm 3cm;
+  @bottom-center { content: counter(page); font-family: "Times New Roman", Times, serif; font-size: 11pt; }
+}
+html { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.18; color: #000; }
+body { margin: 0; }
+p { margin: 0 0 6pt 0; text-align: justify; text-indent: 1.27cm; hyphens: auto; }
+h2 + p, h3 + p, p.cont, .resumo p, figure + p, table + p { text-indent: 0; }
+h1.titulo { font-size: 16pt; font-weight: bold; text-align: center; margin: 0 0 12pt 0; line-height: 1.2; }
+p.autores { text-align: center; text-indent: 0; font-weight: bold; margin-bottom: 4pt; }
+p.afiliacao { text-align: center; text-indent: 0; margin-bottom: 4pt; }
+p.emails { text-align: center; text-indent: 0; font-family: "Courier New", monospace; font-size: 10pt; margin-bottom: 14pt; }
+.resumo { margin: 0 0.8cm 12pt 0.8cm; }
+.resumo p { font-style: italic; margin-bottom: 10pt; }
+.resumo b { font-style: italic; }
+h2 { font-size: 13pt; font-weight: bold; margin: 14pt 0 6pt 0; break-after: avoid; }
+h3 { font-size: 12pt; font-weight: bold; margin: 10pt 0 6pt 0; break-after: avoid; }
+ol, ul { margin: 0 0 6pt 0; padding-left: 1.4cm; }
+li { text-align: justify; margin-bottom: 3pt; }
+code, pre { font-family: "Courier New", Courier, monospace; }
+code { font-size: 10.5pt; }
+pre.inline { font-size: 10pt; margin: 4pt 0 8pt 1.27cm; }
+.eq { display: flex; justify-content: space-between; align-items: center; margin: 6pt 0 8pt 0; }
+.eq span:first-child { flex: 1; text-align: center; }
+.eqn { width: 2em; text-align: right; }
+figure { margin: 10pt 0; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; }
+figcaption, .tcap, .fcap { font-family: Helvetica, Arial, sans-serif; font-size: 10pt; font-weight: bold; text-align: center; text-indent: 0; margin: 6pt 0.6cm 8pt 0.6cm; }
+.tcap { margin-top: 10pt; break-after: avoid; }
+table.tab { border-collapse: collapse; margin: 0 auto 10pt auto; font-size: 11pt; break-inside: avoid; }
+table.tab th { border-top: 1.5px solid #000; border-bottom: 1px solid #000; padding: 3pt 8pt; text-align: left; }
+table.tab td { padding: 2pt 8pt; vertical-align: top; }
+table.tab tr:last-child td { border-bottom: 1.5px solid #000; }
+table.tab .num { text-align: right; }
+.pend { color: #d00000; font-weight: bold; }
+.pendbox { border: 1px solid #000; padding: 1.2cm 0.8cm; text-align: center; margin: 10pt 1.5cm 0 1.5cm; }
+.refs p { text-indent: -0.6cm; padding-left: 0.6cm; text-align: left; margin-bottom: 5pt; }
+.apx-start { break-before: page; }
+.lst { break-inside: auto; margin: 0 0 10pt 0; }
+.lst .lcap { font-family: Helvetica, Arial, sans-serif; font-size: 10pt; font-weight: bold; text-align: center; margin: 8pt 0 4pt 0; break-after: avoid; }
+.lst pre { font-size: 7.6pt; line-height: 1.25; border: 0.6px solid #999; padding: 4pt 6pt; margin: 0; white-space: pre-wrap; word-break: break-word; counter-reset: ln; }
+.lst pre .l { display: block; padding-left: 2.6em; text-indent: -2.6em; }
+.lst pre .l::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 2.1em; margin-right: 0.5em; text-align: right; color: #888; text-indent: 0; }
+.nw { white-space: nowrap; }

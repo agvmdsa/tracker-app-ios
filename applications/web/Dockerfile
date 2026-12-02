@@ -20,7 +20,7 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-ARG NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+ARG NEXT_PUBLIC_API_BASE_URL=https://tracker-app-ios-production.up.railway.app
 ARG NEXT_PUBLIC_POLL_INTERVAL_MS=1000
 ARG NEXT_PUBLIC_USE_MOCK=false
 ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL \

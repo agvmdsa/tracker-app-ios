@@ -1,4 +1,14 @@
-Relatório técnico do projeto (modelo CSBC/ABNT2), em PDF — exigido pela disciplina de Sistemas
-Embarcados (Projeto-Embarcados_CesarSchool-CSBC.pdf, seção 5/6).
+Relatório técnico do projeto (modelo CSBC/SBC), exigido pela disciplina de Sistemas Embarcados.
 
-Ainda não escrito.
+- **[Projeto_Embarcados_Grupo4.pdf](Projeto_Embarcados_Grupo4.pdf)** — o relatório entregue.
+- `relatorio/relatorio.html` — fonte do texto; `relatorio/sbc.css` — formatação no padrão SBC
+  (A4, Times 12 pt); `relatorio/figuras/` — figuras.
+
+Para gerar o PDF de novo (precisa do Google Chrome ou Chromium instalado), na raiz do repositório:
+
+```sh
+python3 docs/relatorio/build.py
+```
+
+O script copia para os apêndices o conteúdo atual dos arquivos de código citados
+(`<!--CODE:caminho-->` no HTML), então as listagens acompanham o repositório.

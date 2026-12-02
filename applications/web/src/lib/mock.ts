@@ -10,7 +10,7 @@
  * Delete (or stop importing) once `/fixes/recent` exists on the backend.
  */
 
-import { FLOOR } from "./floor";
+import { FLOOR, STATIONS } from "./floor";
 import type { Fix, IngestionStats, Sighting } from "./types";
 
 interface Mover {
@@ -25,9 +25,9 @@ interface Mover {
 }
 
 const MOVERS: Mover[] = [
-  { observerID: "B7E2F910", cx: -2, cy: 1, ax: 3, ay: 2.5, wx: 0.25, wy: 0.33, phase: 0 },
-  { observerID: "A1C4D230", cx: 2.5, cy: -1, ax: 2.5, ay: 2, wx: 0.3, wy: 0.21, phase: 1.7 },
-  { observerID: "9F0E1122", cx: 0, cy: 0, ax: 4, ay: 3, wx: 0.17, wy: 0.27, phase: 3.1 },
+  { observerID: "B7E2F910", cx: 3, cy: 2.5, ax: 2.5, ay: 1.8, wx: 0.25, wy: 0.33, phase: 0 },
+  { observerID: "A1C4D230", cx: 7, cy: 2.5, ax: 2.5, ay: 1.8, wx: 0.3, wy: 0.21, phase: 1.7 },
+  { observerID: "9F0E1122", cx: 5, cy: 2.5, ax: 4.5, ay: 2.2, wx: 0.17, wy: 0.27, phase: 3.1 },
 ];
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -68,7 +68,7 @@ export function mockFixes(trailLength = 12, stepMs = 1000): Fix[] {
   return out.sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
 }
 
-const ANCHORS = ["ESP-NW", "ESP-NE", "ESP-SE", "ESP-SW", "ESP-MID"];
+const ANCHORS = STATIONS.map((s) => s.id);
 
 /** A few raw sightings — the RSSI readings the fixes are derived from. */
 export function mockSightings(count = 20): Sighting[] {
