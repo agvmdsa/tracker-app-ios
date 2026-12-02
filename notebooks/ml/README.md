@@ -1,0 +1,32 @@
+# Resultados reproduzíveis do TrackerApp/BlueGuide
+
+Abra `avaliacao-trackerapp-coletas-validadas.ipynb`. A cópia salva inclui seis gráficos e tabelas. É uma seleção de resultados verificados, base para a entrega, e não uma EDA consolidada ou um novo treinamento.
+
+O notebook lê somente `data/` ao seu lado. Funciona com o diretório de trabalho em `notebooks/ml` ou na raiz deste repositório. Não precisa de Downloads, pastas históricas, MLflow, rede ou arquivos de modelo.
+
+Para reexecutar, use Python 3.12 e um ambiente local com as versões abaixo. Na raiz do repositório:
+
+```powershell
+python -m venv .venv-notebook
+.\.venv-notebook\Scripts\python.exe -m pip install -r notebooks/ml/requirements.txt
+.\.venv-notebook\Scripts\python.exe notebooks/ml/reproduce.py
+.\.venv-notebook\Scripts\python.exe notebooks/ml/reproduce.py --check-only
+```
+
+Pode substituir o Python acima por um ambiente existente com essas dependências. O executor usa esse mesmo interpretador em um kernel temporário e salva `kernelspec=python3`; não deixa um kernel temporário como dependência da entrega. No Jupyter, selecione o ambiente instalado antes de executar todas as células. `reproduce.py` valida hashes, contagens, erros contra coordenadas, métricas recalculáveis e as seis imagens; só substitui o notebook depois da execução bem-sucedida. `--check-only` valida os dados e as saídas já salvas, sem executar as células.
+
+Dados selecionados (cerca de 106 kB no total):
+
+| Arquivo | Conteúdo e finalidade |
+| --- | --- |
+| `metrics.csv` | 18 linhas: seis métodos em três cenários; contagens, erro médio/mediano/p90 em metros, fração até 1 m e média por gravação. Alimenta as tabelas e comparações. |
+| `predictions.csv` | 875 linhas: 551 previsões RF estáticas e 54 marcas × seis métodos de caminhada. Somente cenário, modelo, rótulo estável de gravação, sentido, referência x/y, previsão x/y e erro. Permite conferir métricas, curvas e diferenças por rota. |
+| `replay_metrics_common.csv` | 14 linhas agregadas no subconjunto comum ao replay real, com 527 endpoints estáticos e 48 marcas de caminhada. |
+| `lineage_counts.csv` | Sete categorias de contagens anteriores/novas para o gráfico de curadoria; não contém identidade de arquivos. |
+| `provenance.json` | Hash do lote autorizado, hashes das fontes e dos CSVs selecionados, protocolo e contagens. A identidade original das gravações não é exportada. |
+
+Os rótulos `recording_01`…`recording_26` e `route_01`…`route_06` seguem a ordenação estável das gravações na fonte verificada. O sentido horário/anti-horário é preservado. Foram removidos RSSI observado, timestamps por evento, nomes originais de gravação/rota, IDs de aparelhos, inventários brutos, logs e modelos. As coordenadas e os resultados derivados permanecem intencionalmente para a auditoria científica; esses rótulos não constituem garantia geral de anonimização.
+
+As 67 gravações D1 (872 janelas de treino em 25/11 e 551 de teste em 26/11) permanecem inalteradas. As caminhadas incluem seis rotas válidas/54 marcas, com sensibilidade em 42 marcas interiores; duas rotas descartadas ficaram fora e uma válida antes ausente entrou. RF estática mantém erro médio 1,566 m. Trata-se de teste retrospectivo no mesmo iPhone/sala e pontos físicos, sem validação Android, espacial ou de navegação contínua. A seleção por CV e os modelos existentes foram preservados; a mudança do conjunto de caminhada não é ganho de treinamento. O replay usa a calibração registrada, sem reajuste pelo teste. O limiar de 1 m é ilustrativo.
+
+Esta pasta não contém os brutos ou os pesos necessários para repetir aquisição/treinamento/replay. Ela reproduz tabelas e gráficos dos resultados já calculados. O bootstrap privado e a execução do preparo/treino têm instruções próprias em `applications/ml`; os dados reais ficam fora da seleção Git. A seleção de resultados não altera o artigo SBC ou o modelo servido.

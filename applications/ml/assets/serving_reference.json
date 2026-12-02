@@ -1,0 +1,19 @@
+{
+  "scope": "frozen static iOS same room; not validated navigation; model and fixtures excluded from Git",
+  "files_sha256": {
+    "protocol.json": "c0d5ef0d00bfd699e92954fdba7f88f28a0f67fb37c3715db4485ad4a904dab6",
+    "input_contract.json": "c665c28ba3298d5956ecb26b1bcb786c94053a3496ad9b1d66693daa6ab4e612",
+    "provenance.json": "3a7f99b286cdf40a95c462a9c0ab4a62d27e23de3f74d5405f02a2f7921365e6",
+    "parity_fixture.csv": "36eb8948d08d8e57ae6c9eb94fe90d7e9b747c93b5534d5bbdd035d5b75017ae",
+    "parity_fixture.json": "6fa28acdc1166b69335a5fdbb2964af4ad7c84b919a924cd2a94a19b50ca23c0",
+    "model/code/inference.py": "afa28f02661ece25a6770b1fab3f62a320fd26ca673db1fc7dadb4215791be15",
+    "model/code/tracking.py": "5971e1385d7415a25ed08532094d85f6632fbfae367ff8f68aa62fe0ea0354c4",
+    "model/conda.yaml": "dc867f063687433bf554f2f53b34489d8234075540a3e8359cfd36ea3477507a",
+    "model/input_example.json": "6fcf42debe5440a7e199c45458ba9035cfc4a99061a59820cfb67a3e3fc024a0",
+    "model/MLmodel": "c70e6b163f3706fa16b54ff75c2b4f3e4c7dee4b0e6c1086f74e803f6af88a55",
+    "model/python_env.yaml": "66ea9e98f32e31307ca73ca4f863f0800a3f2e1570ffe77a07a6076628c44a00",
+    "model/python_model.pkl": "70aedfde043f404393635e762e4f801079c34195439701e0ac0c5e5819b202d3",
+    "model/requirements.txt": "e9343248342beeb83f2bc4c6e2cb34fc24b257572cb8cd87e241fde38f1aa0bd",
+    "model/serving_input_example.json": "4722085aa5038471522baad027c2a2512c625b91095928367792ffa2b848a7d7"
+  }
+}
