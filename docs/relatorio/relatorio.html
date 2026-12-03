@@ -1,274 +1,429 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<title>Projeto Embarcados: BluePoint</title>
-<link rel="stylesheet" href="sbc.css">
-</head>
-<body>
+    <head>
+        <meta charset="utf-8" />
+        <title>Projeto Embarcados: BluePoint</title>
+        <link rel="stylesheet" href="sbc.css" />
+    </head>
+    <body>
+        <h1 class="titulo">BluePoint: Posicionamento <i>Indoor</i> por BLE com Nós ESP32, Telemetria MQTT em Pilha Dupla IPv6/IPv4, Painéis em Tempo Real e Aprendizado de Máquina</h1>
 
-<h1 class="titulo">BluePoint: Posicionamento <i>Indoor</i> por BLE com Nós ESP32, Telemetria MQTT em Pilha Dupla IPv6/IPv4, Painéis em Tempo Real e Aprendizado de Máquina</h1>
+        <p class="autores">
+            <span class="nw">Anderson Gabriel<sup>1</sup></span>, <span class="nw">Camila Cirne<sup>1</sup></span>, <span class="nw">Debora Souza<sup>1</sup></span>,<br /><span class="nw">Luís Filipe Macedo dos Santos<sup>1</sup></span>, <span class="nw">Pedro Gusmão<sup>1</sup></span>, <span class="nw">Rafael Peixoto<sup>1</sup></span>,<br /><span class="nw">Raphael Vilela<sup>1</sup></span>, <span class="nw">Yuri Cavalcanti<sup>1</sup></span>
+        </p>
+        <p class="afiliacao"><sup>1</sup>CESAR School – Recife, PE – Brasil</p>
+        <p class="emails">{agvms,ccpo,dcas,lfms,padg,rmp2,rvv,ycs}@cesar.school</p>
 
-<p class="autores"><span class="nw">Anderson Gabriel<sup>1</sup></span>, <span class="nw">Camila Cirne<sup>1</sup></span>, <span class="nw">Debora Souza<sup>1</sup></span>,<br><span class="nw">Luís Filipe Macedo dos Santos<sup>1</sup></span>, <span class="nw">Pedro Gusmão<sup>1</sup></span>, <span class="nw">Rafael Peixoto<sup>1</sup></span>,<br><span class="nw">Raphael Vilela<sup>1</sup></span>, <span class="nw">Yuri Cavalcanti<sup>1</sup></span></p>
-<p class="afiliacao"><sup>1</sup>CESAR School – Recife, PE – Brasil</p>
-<p class="emails">{agvms,ccpo,dcas,lfms,padg,rmp2,rvv,ycs}@cesar.school</p>
+        <div class="resumo">
+            <p><b>Abstract.</b> This report describes BluePoint, an indoor positioning system built for the Embedded Systems course. Fixed ESP32 boards act as Bluetooth Low Energy (BLE) beacons, and a collector ESP32 or a smartphone measures their received signal strength (RSSI). A calibrated log-distance model turns RSSI into distance, and weighted least-squares multilateration over N&nbsp;≥&nbsp;3 anchors yields a 2D position. The collector publishes continuous telemetry over MQTT to an Eclipse Mosquitto broker, trying IPv6 first and falling back to IPv4 automatically. A FastAPI service stores the data in PostgreSQL, Grafana shows historical panels and a Next.js map shows live positions. Labelled recordings feed a machine-learning pipeline (Airflow, MLflow): on 551 static test windows a Random Forest reaches a mean error of 1.566&nbsp;m, against 1.906&nbsp;m for a centre baseline and 4.785&nbsp;m for the app's multilateration replayed on the same data.</p>
+            <p><b>Resumo.</b> Este relatório descreve o BluePoint, um sistema de posicionamento <i>indoor</i> desenvolvido na disciplina de Sistemas Embarcados. Placas ESP32 fixas atuam como <i>beacons</i> Bluetooth Low Energy (BLE), e um ESP32 coletor ou um <i>smartphone</i> mede a intensidade do sinal recebido (RSSI). Um modelo log-distância calibrado converte RSSI em distância, e a multilateração por mínimos quadrados ponderados sobre N&nbsp;≥&nbsp;3 âncoras fornece uma posição 2D. O coletor publica telemetria contínua via MQTT num <i>broker</i> Eclipse Mosquitto, tentando IPv6 primeiro e recaindo automaticamente para IPv4. Um serviço FastAPI grava os dados em PostgreSQL, o Grafana exibe painéis históricos e um mapa em Next.js mostra as posições ao vivo. Gravações rotuladas alimentam um <i>pipeline</i> de aprendizado de máquina (Airflow, MLflow): em 551 janelas estáticas de teste, uma <i>Random Forest</i> obtém erro médio de 1,566&nbsp;m, contra 1,906&nbsp;m de uma referência pelo centro e 4,785&nbsp;m da multilateração do aplicativo reexecutada sobre os mesmos dados.</p>
+        </div>
 
-<div class="resumo">
-<p><b>Abstract.</b> This report describes BluePoint, an indoor positioning system built for the Embedded Systems course. Fixed ESP32 boards act as Bluetooth Low Energy (BLE) beacons, and a collector ESP32 or a smartphone measures their received signal strength (RSSI). A calibrated log-distance model turns RSSI into distance, and weighted least-squares multilateration over N&nbsp;≥&nbsp;3 anchors yields a 2D position. The collector publishes continuous telemetry over MQTT to an Eclipse Mosquitto broker, trying IPv6 first and falling back to IPv4 automatically. A FastAPI service stores the data in PostgreSQL, Grafana shows historical panels and a Next.js map shows live positions. Labelled recordings feed a machine-learning pipeline (Airflow, MLflow): on 551 static test windows a Random Forest reaches a mean error of 1.566&nbsp;m, against 1.906&nbsp;m for a centre baseline and 4.785&nbsp;m for the app's multilateration replayed on the same data.</p>
-<p><b>Resumo.</b> Este relatório descreve o BluePoint, um sistema de posicionamento <i>indoor</i> desenvolvido na disciplina de Sistemas Embarcados. Placas ESP32 fixas atuam como <i>beacons</i> Bluetooth Low Energy (BLE), e um ESP32 coletor ou um <i>smartphone</i> mede a intensidade do sinal recebido (RSSI). Um modelo log-distância calibrado converte RSSI em distância, e a multilateração por mínimos quadrados ponderados sobre N&nbsp;≥&nbsp;3 âncoras fornece uma posição 2D. O coletor publica telemetria contínua via MQTT num <i>broker</i> Eclipse Mosquitto, tentando IPv6 primeiro e recaindo automaticamente para IPv4. Um serviço FastAPI grava os dados em PostgreSQL, o Grafana exibe painéis históricos e um mapa em Next.js mostra as posições ao vivo. Gravações rotuladas alimentam um <i>pipeline</i> de aprendizado de máquina (Airflow, MLflow): em 551 janelas estáticas de teste, uma <i>Random Forest</i> obtém erro médio de 1,566&nbsp;m, contra 1,906&nbsp;m de uma referência pelo centro e 4,785&nbsp;m da multilateração do aplicativo reexecutada sobre os mesmos dados.</p>
-</div>
+        <h2>1. Introdução</h2>
+        <p>Sistemas de navegação por satélite (GNSS) não funcionam bem dentro de edificações: o sinal chega atenuado e refletido, e o erro passa facilmente de dezenas de metros. Saber onde pessoas e objetos estão em ambientes internos, como salas de aula, laboratórios, corredores e hospitais, exige outra infraestrutura: os sistemas de localização em tempo real (RTLS), que em hospitais já são usados para rastrear equipamentos, pacientes e equipes, com ganhos de fluxo de trabalho e redução de gastos com equipamentos [Kamel Boulos e Berry 2012]. Entre as alternativas (Wi-Fi, UWB, visão computacional, BLE), o UWB alcança precisão de decímetros, mas exige <i>hardware</i> dedicado e sofre com o sombreamento pelo corpo do usuário [De Cock et al. 2023]; já o Bluetooth Low Energy se destaca pelo baixo custo dos nós e pela presença em praticamente todo <i>smartphone</i> [Zafari et al. 2019].</p>
+        <p>A orientação em ambientes internos é um problema concreto. Em hospitais, a sinalização e a navegação costumam ser pensadas só depois que o edifício está pronto [Devlin 2014]; numa pesquisa com 301 funcionários de hospitais dos Estados Unidos, cada um gastava cerca de 30 minutos por semana ajudando outras pessoas a se orientar, e quase 44% já tinham sofrido incivilidade de visitantes frustrados por se perder [Jamshidi et al. 2025]. Além disso, a ansiedade espacial piora o desempenho de navegação em ambientes mais complexos, o que sugere que apoiar a orientação reduz também esse custo individual [Nori et al. 2023].</p>
+        <p>Duas aplicações de posicionamento mostram como a tecnologia responde a isso. Na revisão de escopo de Wichmann [2022] sobre sistemas de posicionamento <i>indoor</i> (IPS) em hospitais, o BLE foi a tecnologia mais frequente (17 de 38 estudos), e sistemas BLE com a mesma tecnologia tiveram desempenhos muito diferentes: 1,48&nbsp;m de erro médio com <i>fingerprinting</i> contra 3 a 5&nbsp;m com o critério do sinal mais forte, o que indica que o algoritmo pesa mais que a escolha do rádio. Já Murata et al. [2019] mostram que a localização por <i>smartphone</i> com <i>beacons</i> BLE e sensores inerciais permite navegação assistida para pessoas com deficiência visual em um <i>shopping</i> de 21.000&nbsp;m², reduzindo o erro médio de 3,0 para 1,5&nbsp;m. Ambos motivam as escolhas deste trabalho: nós BLE baratos, medição pelo próprio celular e comparação direta entre um método geométrico e métodos aprendidos a partir de dados.</p>
+        <p>O <b>BluePoint</b> explora essa alternativa com uma infraestrutura de baixo custo: placas ESP32 fixas anunciam um identificador BLE, e um observador (outro ESP32 ou um celular) mede o RSSI de cada uma, estima a distância e calcula a própria posição. Os dados seguem por MQTT e HTTP para um <i>backend</i> que alimenta painéis em tempo real e históricos, e também formam um <i>dataset</i> rotulado (<i>fingerprinting</i>), que associa o vetor de RSSI medido num ponto à posição conhecida desse ponto [Bahl e Padmanabhan 2000, Faragher e Harle 2015], usado para treinar e avaliar modelos de aprendizado de máquina.</p>
+        <p><b>Tema do projeto.</b> O projeto se enquadra no tema <b>Computação</b>, mais especificamente, trata de: computação ubíqua, Internet das Coisas e inteligência artificial aplicadas à localização em ambientes internos e à análise de ocupação de espaços, com aplicações em tecnologias assistivas e saúde como motivação.</p>
+        <p><b>Objetivos.</b> O objetivo geral é construir um sistema embarcado de ponta a ponta para posicionamento <i>indoor</i>. Os objetivos específicos, alinhados aos requisitos da disciplina, são:</p>
+        <ol>
+            <li>desenvolver o <i>firmware</i> do ESP32 nos papéis de <i>beacon</i> e de coletor de RSSI, com um protocolo de anúncio compartilhado com os aplicativos iOS e Android;</li>
+            <li>transmitir a telemetria do coletor por <b>MQTT</b> a um <i>broker</i>;</li>
+            <li>usar <b>IPv6</b> na comunicação, com detecção de falha da infraestrutura e retorno automático para IPv4;</li>
+            <li>coletar e armazenar os dados (PostgreSQL) por meio de uma API;</li>
+            <li>exibir os dados em <b>painéis em tempo real</b> (mapa da planta e Grafana);</li>
+            <li>coletar um <i>dataset</i> rotulado e comparar modelos de aprendizado de máquina com a multilateração.</li>
+        </ol>
+        <p>O restante do relatório está organizado assim: a Seção 2 apresenta os conceitos usados; a Seção 3, a arquitetura, as decisões de implementação e o protocolo de coleta e avaliação; a Seção 4, os resultados; a Seção 5, as limitações; e a Seção 6, as conclusões. Os principais códigos estão nos apêndices.</p>
 
-<h2>1. Introdução</h2>
-<p>Sistemas de navegação por satélite (GNSS) não funcionam bem dentro de edificações: o sinal chega atenuado e refletido, e o erro passa facilmente de dezenas de metros. Saber onde pessoas e objetos estão em ambientes internos, como salas de aula, laboratórios, corredores e hospitais, exige outra infraestrutura: os sistemas de localização em tempo real (RTLS), que em hospitais já são usados para rastrear equipamentos, pacientes e equipes, com ganhos de fluxo de trabalho e redução de gastos com equipamentos [Kamel Boulos e Berry 2012]. Entre as alternativas (Wi-Fi, UWB, visão computacional, BLE), o UWB alcança precisão de decímetros, mas exige <i>hardware</i> dedicado e sofre com o sombreamento pelo corpo do usuário [De Cock et al. 2023]; já o Bluetooth Low Energy se destaca pelo baixo custo dos nós e pela presença em praticamente todo <i>smartphone</i> [Zafari et al. 2019].</p>
-<p>A orientação em ambientes internos é um problema concreto. Em hospitais, a sinalização e a navigação costumam ser pensadas só depois que o edifício está pronto [Devlin 2014]; numa pesquisa com 301 funcionários de hospitais dos Estados Unidos, cada um gastava cerca de 30 minutos por semana ajudando outras pessoas a se orientar, e quase 44% já tinham sofrido incivilidade de visitantes frustrados por se perder [Jamshidi et al. 2025]. Além disso, a ansiedade espacial piora o desempenho de navegação em ambientes mais complexos, o que sugere que apoiar a orientação reduz também esse custo individual [Nori et al. 2023].</p>
-<p>Duas aplicações de posicionamento mostram como a tecnologia responde a isso. Na revisão de escopo de Wichmann [2022] sobre sistemas de posicionamento <i>indoor</i> (IPS) em hospitais, o BLE foi a tecnologia mais frequente (17 de 38 estudos), e sistemas BLE com a mesma tecnologia tiveram desempenhos muito diferentes: 1,48&nbsp;m de erro médio com <i>fingerprinting</i> contra 3 a 5&nbsp;m com o critério do sinal mais forte, o que indica que o algoritmo pesa mais que a escolha do rádio. Já Murata et al. [2019] mostram que a localização por <i>smartphone</i> com <i>beacons</i> BLE e sensores inerciais permite navegação assistida para pessoas com deficiência visual em um <i>shopping</i> de 21.000&nbsp;m², reduzindo o erro médio de 3,0 para 1,5&nbsp;m. Ambos motivam as escolhas deste trabalho: nós BLE baratos, medição pelo próprio celular e comparação direta entre um método geométrico e métodos aprendidos a partir de dados.</p>
-<p>O <b>BluePoint</b> explora essa alternativa com uma infraestrutura de baixo custo: placas ESP32 fixas anunciam um identificador BLE, e um observador (outro ESP32 ou um celular) mede o RSSI de cada uma, estima a distância e calcula a própria posição. Os dados seguem por MQTT e HTTP para um <i>backend</i> que alimenta painéis em tempo real e históricos, e também formam um <i>dataset</i> rotulado (<i>fingerprinting</i>), que associa o vetor de RSSI medido num ponto à posição conhecida desse ponto [Bahl e Padmanabhan 2000, Faragher e Harle 2015], usado para treinar e avaliar modelos de aprendizado de máquina.</p>
-<p><b>Tema do projeto.</b> O projeto se enquadra no tema <b>Computação</b>, um dos cinco definidos pela disciplina: trata de computação ubíqua, Internet das Coisas e inteligência artificial aplicadas à localização em ambientes internos e à análise de ocupação de espaços, com aplicações em tecnologias assistivas e saúde como motivação.</p>
-<p><b>Objetivos.</b> O objetivo geral é construir um sistema embarcado de ponta a ponta para posicionamento <i>indoor</i>. Os objetivos específicos, alinhados aos requisitos da disciplina, são:</p>
-<ol>
-<li>desenvolver o <i>firmware</i> do ESP32 nos papéis de <i>beacon</i> e de coletor de RSSI, com um protocolo de anúncio compartilhado com os aplicativos iOS e Android;</li>
-<li>transmitir a telemetria do coletor por <b>MQTT</b> a um <i>broker</i>;</li>
-<li>usar <b>IPv6</b> na comunicação, com detecção de falha da infraestrutura e retorno automático para IPv4;</li>
-<li>coletar e armazenar os dados (PostgreSQL) por meio de uma API;</li>
-<li>exibir os dados em <b>painéis em tempo real</b> (mapa da planta e Grafana);</li>
-<li>coletar um <i>dataset</i> rotulado e comparar modelos de aprendizado de máquina com a multilateração.</li>
-</ol>
-<p>O restante do relatório está organizado assim: a Seção 2 apresenta os conceitos usados; a Seção 3, a arquitetura, as decisões de implementação e o protocolo de coleta e avaliação; a Seção 4, os resultados; a Seção 5, as limitações; e a Seção 6, as conclusões. Os principais códigos estão nos apêndices.</p>
+        <h2>2. Fundamentação Teórica</h2>
+        <h3>2.1. Bluetooth Low Energy e RSSI</h3>
+        <p>No BLE, um dispositivo pode apenas anunciar pacotes periódicos (<i>advertising</i>) sem estabelecer conexão. No anúncio legado, a carga útil é limitada a 31 bytes [Bluetooth SIG 2023]. Todo receptor que escuta um anúncio obtém o <i>Received Signal Strength Indicator</i> (RSSI), em dBm, que diminui com a distância, mas também varia com obstáculos, reflexões, orientação da antena e o corpo de quem segura o aparelho. O sombreamento pelo corpo humano é uma causa conhecida de erro mesmo em UWB [De Cock et al. 2023].</p>
 
-<h2>2. Fundamentação Teórica</h2>
-<h3>2.1. Bluetooth Low Energy e RSSI</h3>
-<p>No BLE, um dispositivo pode apenas anunciar pacotes periódicos (<i>advertising</i>) sem estabelecer conexão. No anúncio legado, a carga útil é limitada a 31 bytes [Bluetooth SIG 2023]. Todo receptor que escuta um anúncio obtém o <i>Received Signal Strength Indicator</i> (RSSI), em dBm, que diminui com a distância, mas também varia com obstáculos, reflexões, orientação da antena e o corpo de quem segura o aparelho. O sombreamento pelo corpo humano é uma causa conhecida de erro mesmo em UWB [De Cock et al. 2023].</p>
+        <h3>2.2. Modelo log-distância de perda de percurso</h3>
+        <p>A relação entre RSSI e distância é aproximada pelo modelo log-distância [Rappaport 2002]:</p>
+        <div class="eq">
+            <span>RSSI(<i>d</i>) = RSSI<sub>0</sub> − 10&thinsp;<i>n</i>&thinsp;log<sub>10</sub>(<i>d</i>/<i>d</i><sub>0</sub>) &nbsp;&nbsp;⟹&nbsp;&nbsp; <i>d</i> = <i>d</i><sub>0</sub> · 10<sup>(RSSI<sub>0</sub> − RSSI)/(10<i>n</i>)</sup></span><span class="eqn">(1)</span>
+        </div>
+        <p class="cont">em que RSSI<sub>0</sub> é o RSSI à distância de referência <i>d</i><sub>0</sub>&nbsp;=&nbsp;1&nbsp;m e <i>n</i> é o expoente de perda (2 no espaço livre; tipicamente entre 2 e 4 em ambientes internos). A API usa valores nominais (RSSI<sub>0</sub>&nbsp;=&nbsp;−59&nbsp;dBm, <i>n</i>&nbsp;=&nbsp;2,0). Os aplicativos usam, para cada <i>beacon</i>, a mediana das leituras recentes de RSSI e calibram os dois parâmetros com duas leituras: o RSSI no centro das âncoras, tomado como a distância média das âncoras cadastradas até o centroide delas (1,77&nbsp;m na bancada de 2,5&nbsp;m usada como padrão), e o RSSI com o celular encostado numa âncora, tomado como 0,1&nbsp;m. Com os valores padrão (−70&nbsp;dBm no centro e −30&nbsp;dBm encostado), RSSI<sub>0</sub> fica em cerca de −62&nbsp;dBm. Se o expoente resultante sair de [1,&nbsp;6], a leitura encostada é descartada e só o centro calibra RSSI<sub>0</sub>, com <i>n</i>&nbsp;=&nbsp;2.</p>
 
-<h3>2.2. Modelo log-distância de perda de percurso</h3>
-<p>A relação entre RSSI e distância é aproximada pelo modelo log-distância [Rappaport 2002]:</p>
-<div class="eq"><span>RSSI(<i>d</i>) = RSSI<sub>0</sub> − 10&thinsp;<i>n</i>&thinsp;log<sub>10</sub>(<i>d</i>/<i>d</i><sub>0</sub>) &nbsp;&nbsp;⟹&nbsp;&nbsp; <i>d</i> = <i>d</i><sub>0</sub> · 10<sup>(RSSI<sub>0</sub> − RSSI)/(10<i>n</i>)</sup></span><span class="eqn">(1)</span></div>
-<p class="cont">em que RSSI<sub>0</sub> é o RSSI à distância de referência <i>d</i><sub>0</sub>&nbsp;=&nbsp;1&nbsp;m e <i>n</i> é o expoente de perda (2 no espaço livre; tipicamente entre 2 e 4 em ambientes internos). A API usa valores nominais (RSSI<sub>0</sub>&nbsp;=&nbsp;−59&nbsp;dBm, <i>n</i>&nbsp;=&nbsp;2,0). Os aplicativos usam, para cada <i>beacon</i>, a mediana das leituras recentes de RSSI e calibram os dois parâmetros com duas leituras: o RSSI no centro das âncoras, tomado como a distância média das âncoras cadastradas até o centroide delas (1,77&nbsp;m na bancada de 2,5&nbsp;m usada como padrão), e o RSSI com o celular encostado numa âncora, tomado como 0,1&nbsp;m. Com os valores padrão (−70&nbsp;dBm no centro e −30&nbsp;dBm encostado), RSSI<sub>0</sub> fica em cerca de −62&nbsp;dBm. Se o expoente resultante sair de [1,&nbsp;6], a leitura encostada é descartada e só o centro calibra RSSI<sub>0</sub>, com <i>n</i>&nbsp;=&nbsp;2.</p>
+        <h3>2.3. Multilateração por mínimos quadrados ponderados</h3>
+        <p>
+            Dadas <i>N</i> âncoras em posições conhecidas (<i>x<sub>i</sub></i>, <i>y<sub>i</sub></i>) e distâncias estimadas <i>d<sub>i</sub></i>, a posição (<i>x</i>, <i>y</i>) satisfaz (<i>x</i>−<i>x<sub>i</sub></i>)² + (<i>y</i>−<i>y<sub>i</sub></i>)² = <i>d<sub>i</sub></i>². Subtraindo a equação da primeira âncora das demais, obtém-se um sistema linear <b>A</b><i>p</i>&nbsp;=&nbsp;<b>b</b>, com, para <i>i</i>&nbsp;=&nbsp;2,…,<i>N</i>:
+        </p>
+        <div class="eq">
+            <span><b>A</b><sub><i>i</i></sub> = [2(<i>x<sub>i</sub></i>−<i>x</i><sub>1</sub>), 2(<i>y<sub>i</sub></i>−<i>y</i><sub>1</sub>)], &nbsp;&nbsp; <b>b</b><sub><i>i</i></sub> = <i>d</i><sub>1</sub>² − <i>d<sub>i</sub></i>² + <i>x<sub>i</sub></i>² − <i>x</i><sub>1</sub>² + <i>y<sub>i</sub></i>² − <i>y</i><sub>1</sub>²</span><span class="eqn">(2)</span>
+        </div>
+        <p class="cont">
+            Com <i>N</i>&nbsp;≥&nbsp;3 âncoras não colineares, a solução de mínimos quadrados <i>p</i>&nbsp;=&nbsp;(<b>A</b><sup>T</sup><b>A</b>)<sup>−1</sup><b>A</b><sup>T</sup><b>b</b> serve apenas como ponto de partida, pois confia na distância da primeira âncora em todas as equações. Ela é refinada por Gauss-Newton minimizando Σ<i>w<sub>i</sub></i>(‖<i>p</i>−<i>a<sub>i</sub></i>‖−<i>d<sub>i</sub></i>)², com peso <i>w<sub>i</sub></i>&nbsp;=&nbsp;1/σ<sub><i>i</i></sub>² e σ<sub><i>i</i></sub>&nbsp;=&nbsp;max(0,1&nbsp;m;&nbsp;0,35·<i>d<sub>i</sub></i>): um ruído fixo de 3&nbsp;dB no RSSI vira um erro proporcional à distância, de modo que uma âncora a 2&nbsp;m pesa 16 vezes mais que uma a 8&nbsp;m. Um passo que aumente o erro ponderado é reduzido à metade até deixar de aumentá-lo. Por fim, se uma âncora indica menos de 0,5&nbsp;m e a segunda mais próxima está a mais do dobro dessa distância, a posição é mantida a no máximo essa distância, descontados os 0,1&nbsp;m do toque, da âncora, para que o celular encostado num canto não seja puxado para o meio. A incerteza reportada é a raiz do erro quadrático médio entre as distâncias medidas e as distâncias da posição calculada a cada âncora.
+        </p>
 
-<h3>2.3. Multilateração por mínimos quadrados ponderados</h3>
-<p>Dadas <i>N</i> âncoras em posições conhecidas (<i>x<sub>i</sub></i>, <i>y<sub>i</sub></i>) e distâncias estimadas <i>d<sub>i</sub></i>, a posição (<i>x</i>, <i>y</i>) satisfaz (<i>x</i>−<i>x<sub>i</sub></i>)² + (<i>y</i>−<i>y<sub>i</sub></i>)² = <i>d<sub>i</sub></i>². Subtraindo a equação da primeira âncora das demais, obtém-se um sistema linear <b>A</b><i>p</i>&nbsp;=&nbsp;<b>b</b>, com, para <i>i</i>&nbsp;=&nbsp;2,…,<i>N</i>:</p>
-<div class="eq"><span><b>A</b><sub><i>i</i></sub> = [2(<i>x<sub>i</sub></i>−<i>x</i><sub>1</sub>), 2(<i>y<sub>i</sub></i>−<i>y</i><sub>1</sub>)], &nbsp;&nbsp; <b>b</b><sub><i>i</i></sub> = <i>d</i><sub>1</sub>² − <i>d<sub>i</sub></i>² + <i>x<sub>i</sub></i>² − <i>x</i><sub>1</sub>² + <i>y<sub>i</sub></i>² − <i>y</i><sub>1</sub>²</span><span class="eqn">(2)</span></div>
-<p class="cont">Com <i>N</i>&nbsp;≥&nbsp;3 âncoras não colineares, a solução de mínimos quadrados <i>p</i>&nbsp;=&nbsp;(<b>A</b><sup>T</sup><b>A</b>)<sup>−1</sup><b>A</b><sup>T</sup><b>b</b> serve apenas como ponto de partida, pois confia na distância da primeira âncora em todas as equações. Ela é refinada por Gauss-Newton minimizando Σ<i>w<sub>i</sub></i>(‖<i>p</i>−<i>a<sub>i</sub></i>‖−<i>d<sub>i</sub></i>)², com peso <i>w<sub>i</sub></i>&nbsp;=&nbsp;1/σ<sub><i>i</i></sub>² e σ<sub><i>i</i></sub>&nbsp;=&nbsp;max(0,1&nbsp;m;&nbsp;0,35·<i>d<sub>i</sub></i>): um ruído fixo de 3&nbsp;dB no RSSI vira um erro proporcional à distância, de modo que uma âncora a 2&nbsp;m pesa 16 vezes mais que uma a 8&nbsp;m. Um passo que aumente o erro ponderado é reduzido à metade até deixar de aumentá-lo. Por fim, se uma âncora indica menos de 0,5&nbsp;m e a segunda mais próxima está a mais do dobro dessa distância, a posição é mantida a no máximo essa distância, descontados os 0,1&nbsp;m do toque, da âncora, para que o celular encostado num canto não seja puxado para o meio. A incerteza reportada é a raiz do erro quadrático médio entre as distâncias medidas e as distâncias da posição calculada a cada âncora.</p>
+        <h3>2.4. <i>Fingerprinting</i> e aprendizado de máquina</h3>
+        <p>No <i>fingerprinting</i>, em vez de inverter um modelo de propagação, aprende-se diretamente o mapeamento entre o vetor de RSSI e a posição, a partir de medições feitas em pontos conhecidos [Bahl e Padmanabhan 2000]. O problema é uma regressão de (<i>x</i>, <i>y</i>). Este trabalho compara quatro regressores tabulares: k-vizinhos mais próximos (k-NN), árvore de decisão CART, <i>Random Forest</i> (um conjunto de árvores com aleatorização de amostras e atributos [Breiman 2001]) e regressão Ridge, além de duas referências triviais: prever sempre o centro do treino e prever a posição do <i>beacon</i> com sinal mais forte.</p>
 
-<h3>2.4. <i>Fingerprinting</i> e aprendizado de máquina</h3>
-<p>No <i>fingerprinting</i>, em vez de inverter um modelo de propagação, aprende-se diretamente o mapeamento entre o vetor de RSSI e a posição, a partir de medições feitas em pontos conhecidos [Bahl e Padmanabhan 2000]. O problema é uma regressão de (<i>x</i>, <i>y</i>). Este trabalho compara quatro regressores tabulares: k-vizinhos mais próximos (k-NN), árvore de decisão CART, <i>Random Forest</i> (um conjunto de árvores com aleatorização de amostras e atributos [Breiman 2001]) e regressão Ridge, além de duas referências triviais: prever sempre o centro do treino e prever a posição do <i>beacon</i> com sinal mais forte.</p>
+        <h3>2.5. MQTT</h3>
+        <p>O MQTT é um protocolo de mensagens <i>publish/subscribe</i> sobre TCP, padronizado pela OASIS [OASIS 2014]. Clientes publicam mensagens em tópicos hierárquicos (por exemplo, <code>tracker/A1B2C3/sightings</code>), e um <i>broker</i> as entrega a quem assinou o tópico, inclusive com curingas (<code>tracker/+/sightings</code>). O cabeçalho mínimo de 2 bytes e a conexão persistente tornam o protocolo adequado a dispositivos com poucos recursos, como o ESP32. O projeto usa o <i>broker</i> Eclipse Mosquitto [Light 2017].</p>
 
-<h3>2.5. MQTT</h3>
-<p>O MQTT é um protocolo de mensagens <i>publish/subscribe</i> sobre TCP, padronizado pela OASIS [OASIS 2014]. Clientes publicam mensagens em tópicos hierárquicos (por exemplo, <code>tracker/A1B2C3/sightings</code>), e um <i>broker</i> as entrega a quem assinou o tópico, inclusive com curingas (<code>tracker/+/sightings</code>). O cabeçalho mínimo de 2 bytes e a conexão persistente tornam o protocolo adequado a dispositivos com poucos recursos, como o ESP32. O projeto usa o <i>broker</i> Eclipse Mosquitto [Light 2017].</p>
+        <h3>2.6. IPv6 e pilha dupla</h3>
+        <p>O IPv6 [Deering e Hinden 2017] amplia o espaço de endereçamento para 128 bits e elimina a necessidade de NAT para dispositivos IoT. Na transição, redes e servidores costumam operar em pilha dupla (IPv4 e IPv6). O mecanismo <i>Happy Eyeballs</i> [Schinazi e Pauly 2017] recomenda preferir IPv6 e recorrer ao IPv4 quando o IPv6 não responde em pouco tempo, para que uma falha do caminho IPv6 não se torne uma falha do serviço. O <i>firmware</i> aplica uma versão sequencial dessa ideia (Seção 3.5).</p>
 
-<h3>2.6. IPv6 e pilha dupla</h3>
-<p>O IPv6 [Deering e Hinden 2017] amplia o espaço de endereçamento para 128 bits e elimina a necessidade de NAT para dispositivos IoT. Na transição, redes e servidores costumam operar em pilha dupla (IPv4 e IPv6). O mecanismo <i>Happy Eyeballs</i> [Schinazi e Pauly 2017] recomenda preferir IPv6 e recorrer ao IPv4 quando o IPv6 não responde em pouco tempo, para que uma falha do caminho IPv6 não se torne uma falha do serviço. O <i>firmware</i> aplica uma versão sequencial dessa ideia (Seção 3.5).</p>
+        <h2>3. Metodologia</h2>
+        <h3>3.1. Arquitetura geral</h3>
+        <p>A Figura 1 mostra os componentes do sistema. O código fica num único repositório (<i>monorepo</i>) organizado conforme a estrutura demandada pela disciplina: <code>esp32-esp8266/</code> (<i>firmware</i>), <code>applications/</code> (iOS, Android, API, <i>web</i> e ML), <code>notebooks/</code> (avaliação), <code>docs/</code> (este relatório) e <code>schematics/</code> (diagramas).</p>
+        <figure>
+            <img src="figuras/arquitetura.jpg" style="width: 100%" />
+            <figcaption>Figura 1. Arquitetura do BluePoint. Linhas tracejadas: anúncios BLE; linhas cheias: rede IP. O <i>broker</i> Mosquitto roda localmente, em contêiner (<i>docker compose</i>); API, PostgreSQL, Grafana e o mapa ao vivo rodam no Railway. Também em <code>schematics/arquitetura/</code>.</figcaption>
+        </figure>
+        <p>O fluxo de dados tem três caminhos, cada um com um propósito:</p>
+        <ul>
+            <li><b>Telemetria contínua (MQTT):</b> o ESP32 coletor publica uma mensagem por anúncio BLE recebido; a API assina os tópicos e grava cada leitura na tabela <code>sightings</code>.</li>
+            <li><b>Posição calculada (HTTP):</b> o celular observador calcula a própria posição a cada segundo e a envia em <code>POST /fixes</code>; a API a repassa ao mapa por SSE.</li>
+            <li>
+                <b><i>Dataset</i> rotulado (HTTP):</b> gravações feitas num ponto de posição conhecida sobem em lote para <code>POST /fingerprints</code>, base de treino dos modelos de ML.
+            </li>
+        </ul>
 
-<h2>3. Metodologia</h2>
-<h3>3.1. Arquitetura geral</h3>
-<p>A Figura 1 mostra os componentes do sistema. O código fica num único repositório (<i>monorepo</i>) organizado conforme a estrutura pedida pela disciplina: <code>esp32-esp8266/</code> (<i>firmware</i>), <code>applications/</code> (iOS, Android, API, <i>web</i> e ML), <code>notebooks/</code> (avaliação), <code>docs/</code> (este relatório) e <code>schematics/</code> (diagramas).</p>
-<figure>
-<img src="figuras/arquitetura.jpg" style="width:100%">
-<figcaption>Figura 1. Arquitetura do BluePoint. Linhas tracejadas: anúncios BLE; linhas cheias: rede IP. O <i>broker</i> Mosquitto roda localmente, em contêiner (<i>docker compose</i>); API, PostgreSQL, Grafana e o mapa ao vivo rodam no Railway. Também em <code>schematics/arquitetura/</code>.</figcaption>
-</figure>
-<p>O fluxo de dados tem três caminhos, cada um com um propósito:</p>
-<ul>
-<li><b>Telemetria contínua (MQTT):</b> o ESP32 coletor publica uma mensagem por anúncio BLE recebido; a API assina os tópicos e grava cada leitura na tabela <code>sightings</code>.</li>
-<li><b>Posição calculada (HTTP):</b> o celular observador calcula a própria posição a cada segundo e a envia em <code>POST /fixes</code>; a API a repassa ao mapa por SSE.</li>
-<li><b><i>Dataset</i> rotulado (HTTP):</b> gravações feitas num ponto de posição conhecida sobem em lote para <code>POST /fingerprints</code>, base de treino dos modelos de ML.</li>
-</ul>
+        <h3>3.2. <i>Hardware</i></h3>
+        <p>Cada nó é uma placa <b>ESP32 DevKit</b> (módulo ESP32-WROOM-32, núcleo duplo Xtensa LX6 de 240&nbsp;MHz, 520&nbsp;KB de SRAM, Wi-Fi 802.11 b/g/n e Bluetooth 4.2/BLE) [Espressif 2023], usando a antena de PCB do próprio módulo. Os nós são alimentados pela porta USB (carregador ou <i>power bank</i>), que também serve para gravação e para o console serial (115.200&nbsp;bps). O mesmo binário roda em todas as placas; o papel (<i>beacon</i> ou coletor) e o identificador ficam na memória não volátil (NVS) e são definidos pelo console serial. A coleta usou quatro <i>beacons</i> ESP32 em posições fixas. A ligação dos nós ao restante do sistema está na Figura 1, também em <code>schematics/</code>.</p>
 
-<h3>3.2. <i>Hardware</i></h3>
-<p>Cada nó é uma placa <b>ESP32 DevKit</b> (módulo ESP32-WROOM-32, núcleo duplo Xtensa LX6 de 240&nbsp;MHz, 520&nbsp;KB de SRAM, Wi-Fi 802.11 b/g/n e Bluetooth 4.2/BLE) [Espressif 2023], usando a antena de PCB do próprio módulo. Os nós são alimentados pela porta USB (carregador ou <i>power bank</i>), que também serve para gravação e para o console serial (115.200&nbsp;bps). O mesmo binário roda em todas as placas; o papel (<i>beacon</i> ou coletor) e o identificador ficam na memória não volátil (NVS) e são definidos pelo console serial. A coleta usou quatro <i>beacons</i> ESP32 em posições fixas. A ligação dos nós ao restante do sistema está na Figura 1, também em <code>schematics/</code>.</p>
+        <h3>3.3. <i>Firmware</i> do ESP32</h3>
+        <p>O <i>firmware</i> foi escrito em C++17 sobre o <i>framework</i> Arduino-ESP32 (plataforma <code>espressif32@8.0.0</code>, sobre FreeRTOS), com PlatformIO, e usa as bibliotecas NimBLE-Arduino 2.5.1 (pilha BLE), espMqttClient 1.7.3 (cliente MQTT) e AsyncTCP 3.5.0. As versões são fixas no <code>platformio.ini</code> para garantir compilações reprodutíveis. O código segue uma separação em camadas:</p>
+        <ul>
+            <li><code>lib/domain/</code>: lógica pura, sem dependência de <i>hardware</i> (identificador do <i>beacon</i>, <i>parser</i> de comandos, rótulos, formato dos registros, filas, cargas JSON e a estratégia de pilha dupla), testada no computador, sem placa;</li>
+            <li><code>src/hal/</code>: adaptadores de <i>hardware</i> (rádio BLE, relógio, NVS, cliente MQTT, <i>upload</i> HTTP), atrás de interfaces;</li>
+            <li><code>src/app/</code>: papéis (<i>beacon</i> e coletor), tarefa de gravação e um supervisor que troca de papel e despacha eventos. Os objetos têm alocação estática; nada é alocado em regime permanente.</li>
+        </ul>
+        <p>
+            <b>Papel <i>beacon</i>.</b> Anuncia pacotes não conectáveis a cada 100&nbsp;ms com 0&nbsp;dBm de potência (ambos configuráveis). O pacote tem exatamente 31 bytes: <i>flags</i> (3), o UUID de serviço de 128 bits do projeto (18) e o nome local com o identificador de 8 caracteres hexadecimais (10). O mesmo protocolo é usado pelos aplicativos iOS e Android, de modo que celulares também podem servir de âncora.
+        </p>
+        <p><b>Papel coletor.</b> Faz varredura contínua (janela de 99&nbsp;ms a cada 100&nbsp;ms) e só aceita anúncios com o UUID do projeto e nome de 8 caracteres hexadecimais; a identidade é o ID, nunca o endereço MAC, que pode mudar. No modo ocioso, imprime uma linha por <i>beacon</i> por segundo (RSSI e taxa de anúncios); no modo de gravação (<code>label</code>, <code>rec start</code>, <code>rec stop</code>), imprime uma linha por anúncio com o rótulo do ponto (sessão, ponto, <i>x</i>, <i>y</i>) e, ao final, um resumo por <i>beacon</i>. Cada leitura também é publicada por MQTT e, se gravando, enfileirada para <code>POST /fingerprints</code> em lotes de até 20 registros ou a cada 5&nbsp;s.</p>
+        <p><b>Configuração.</b> Credenciais e endereços ficam em <code>include/config.h</code>, ignorado pelo Git (há um <code>config.example.h</code> versionado). Comandos seriais (<code>id</code>, <code>role</code>, <code>power</code>, <code>interval</code>, <code>config save|reset</code>) gravam na NVS, que tem precedência sobre os valores de compilação.</p>
 
-<h3>3.3. <i>Firmware</i> do ESP32</h3>
-<p>O <i>firmware</i> foi escrito em C++17 sobre o <i>framework</i> Arduino-ESP32 (plataforma <code>espressif32@8.0.0</code>, sobre FreeRTOS), com PlatformIO, e usa as bibliotecas NimBLE-Arduino 2.5.1 (pilha BLE), espMqttClient 1.7.3 (cliente MQTT) e AsyncTCP 3.5.0. As versões são fixas no <code>platformio.ini</code> para garantir compilações reprodutíveis. O código segue uma separação em camadas:</p>
-<ul>
-<li><code>lib/domain/</code>: lógica pura, sem dependência de <i>hardware</i> (identificador do <i>beacon</i>, <i>parser</i> de comandos, rótulos, formato dos registros, filas, cargas JSON e a estratégia de pilha dupla), testada no computador, sem placa;</li>
-<li><code>src/hal/</code>: adaptadores de <i>hardware</i> (rádio BLE, relógio, NVS, cliente MQTT, <i>upload</i> HTTP), atrás de interfaces;</li>
-<li><code>src/app/</code>: papéis (<i>beacon</i> e coletor), tarefa de gravação e um supervisor que troca de papel e despacha eventos. Os objetos têm alocação estática; nada é alocado em regime permanente.</li>
-</ul>
-<p><b>Papel <i>beacon</i>.</b> Anuncia pacotes não conectáveis a cada 100&nbsp;ms com 0&nbsp;dBm de potência (ambos configuráveis). O pacote tem exatamente 31 bytes: <i>flags</i> (3), o UUID de serviço de 128 bits do projeto (18) e o nome local com o identificador de 8 caracteres hexadecimais (10). O mesmo protocolo é usado pelos aplicativos iOS e Android, de modo que celulares também podem servir de âncora.</p>
-<p><b>Papel coletor.</b> Faz varredura contínua (janela de 99&nbsp;ms a cada 100&nbsp;ms) e só aceita anúncios com o UUID do projeto e nome de 8 caracteres hexadecimais; a identidade é o ID, nunca o endereço MAC, que pode mudar. No modo ocioso, imprime uma linha por <i>beacon</i> por segundo (RSSI e taxa de anúncios); no modo de gravação (<code>label</code>, <code>rec start</code>, <code>rec stop</code>), imprime uma linha por anúncio com o rótulo do ponto (sessão, ponto, <i>x</i>, <i>y</i>) e, ao final, um resumo por <i>beacon</i>. Cada leitura também é publicada por MQTT e, se gravando, enfileirada para <code>POST /fingerprints</code> em lotes de até 20 registros ou a cada 5&nbsp;s.</p>
-<p><b>Configuração.</b> Credenciais e endereços ficam em <code>include/config.h</code>, ignorado pelo Git (há um <code>config.example.h</code> versionado). Comandos seriais (<code>id</code>, <code>role</code>, <code>power</code>, <code>interval</code>, <code>config save|reset</code>) gravam na NVS, que tem precedência sobre os valores de compilação.</p>
+        <h3>3.4. Comunicação MQTT</h3>
+        <p>O coletor publica no tópico <code>&lt;prefixo&gt;/&lt;node_id&gt;/sightings</code>, com QoS 0 e sem retenção, uma mensagem JSON por anúncio:</p>
+        <pre class="inline">{"observerID":"A1B2C3","anchorID":"9F3C1A02","rssi":-67}</pre>
+        <p class="cont">O QoS 0 foi escolhido porque cada leitura é logo substituída pela seguinte: perder uma amostra isolada não prejudica a visualização, e evitar confirmações reduz o tráfego disputado com o BLE (o ESP32 compartilha um único rádio de 2,4&nbsp;GHz entre Wi-Fi e Bluetooth). A placa não envia horário, pois não tem relógio sincronizado; o servidor usa o instante de recepção. No servidor, o Mosquitto 2.0 roda num contêiner, e o módulo <code>mqtt_consumer.py</code> da API assina <code>tracker/+/sightings</code> numa <i>thread</i> própria, converte o RSSI em distância com a Equação 1 e grava a leitura. Mensagens malformadas são registradas e descartadas sem derrubar o assinante (Apêndice C).</p>
 
-<h3>3.4. Comunicação MQTT</h3>
-<p>O coletor publica no tópico <code>&lt;prefixo&gt;/&lt;node_id&gt;/sightings</code>, com QoS 0 e sem retenção, uma mensagem JSON por anúncio:</p>
-<pre class="inline">{"observerID":"A1B2C3","anchorID":"9F3C1A02","rssi":-67}</pre>
-<p class="cont">O QoS 0 foi escolhido porque cada leitura é logo substituída pela seguinte: perder uma amostra isolada não prejudica a visualização, e evitar confirmações reduz o tráfego disputado com o BLE (o ESP32 compartilha um único rádio de 2,4&nbsp;GHz entre Wi-Fi e Bluetooth). A placa não envia horário, pois não tem relógio sincronizado; o servidor usa o instante de recepção. No servidor, o Mosquitto 2.0 roda num contêiner, e o módulo <code>mqtt_consumer.py</code> da API assina <code>tracker/+/sightings</code> numa <i>thread</i> própria, converte o RSSI em distância com a Equação 1 e grava a leitura. Mensagens malformadas são registradas e descartadas sem derrubar o assinante (Apêndice C).</p>
+        <h3>3.5. IPv6 com detecção de falha e retorno para IPv4</h3>
+        <p>Quando o endereço IPv6 do <i>broker</i> é configurado (<code>MQTT_HOST_V6</code>), o <i>firmware</i> ativa o IPv6 na interface Wi-Fi (SLAAC) e, a cada nova tentativa de conexão, tenta IPv6 primeiro. Se a conexão não for estabelecida em 5&nbsp;s, a estratégia troca para o endereço IPv4 sem reiniciar a placa e emite um evento de aviso na serial. Uma nova tentativa (Wi-Fi reconectado ou conexão MQTT perdida) volta a tentar IPv6, já que uma queda isolada não significa que o caminho IPv6 deixou de existir. Sem endereço IPv6 configurado, a etapa é pulada (Figura 2). A decisão fica numa classe pura (<code>dual_stack_strategy.h</code>, Apêndice A), sem cabeçalhos de rede, o que permite testar a temporização no computador; os <i>sockets</i> ficam no adaptador <code>esp_mqtt_publisher.cpp</code>. Os eventos <code>mqtt_dual_stack</code>, <code>mqtt_connected</code> (“<i>connected over IPv6</i>” ou “<i>over IPv4</i>”) e <code>mqtt_ipv6_fallback</code> na serial demonstram a detecção.</p>
+        <figure>
+            <img src="figuras/dual-stack.svg" style="width: 88%" />
+            <figcaption>Figura 2. Estratégia de conexão em pilha dupla do publicador MQTT.</figcaption>
+        </figure>
 
-<h3>3.5. IPv6 com detecção de falha e retorno para IPv4</h3>
-<p>Quando o endereço IPv6 do <i>broker</i> é configurado (<code>MQTT_HOST_V6</code>), o <i>firmware</i> ativa o IPv6 na interface Wi-Fi (SLAAC) e, a cada nova tentativa de conexão, tenta IPv6 primeiro. Se a conexão não for estabelecida em 5&nbsp;s, a estratégia troca para o endereço IPv4 sem reiniciar a placa e emite um evento de aviso na serial. Uma nova tentativa (Wi-Fi reconectado ou conexão MQTT perdida) volta a tentar IPv6, já que uma queda isolada não significa que o caminho IPv6 deixou de existir. Sem endereço IPv6 configurado, a etapa é pulada (Figura 2). A decisão fica numa classe pura (<code>dual_stack_strategy.h</code>, Apêndice A), sem cabeçalhos de rede, o que permite testar a temporização no computador; os <i>sockets</i> ficam no adaptador <code>esp_mqtt_publisher.cpp</code>. Os eventos <code>mqtt_dual_stack</code>, <code>mqtt_connected</code> (“<i>connected over IPv6</i>” ou “<i>over IPv4</i>”) e <code>mqtt_ipv6_fallback</code> na serial demonstram a detecção.</p>
-<figure>
-<img src="figuras/dual-stack.svg" style="width:88%">
-<figcaption>Figura 2. Estratégia de conexão em pilha dupla do publicador MQTT.</figcaption>
-</figure>
+        <h3>3.6. <i>Backend</i> e armazenamento</h3>
+        <p>A API foi escrita em Python com FastAPI [Ramírez 2018] e SQLAlchemy, sobre PostgreSQL 16. Os <i>endpoints</i> de escrita (<code>POST /sightings</code>, <code>/fixes</code> e <code>/fingerprints</code>) exigem o cabeçalho <code>X-API-Key</code>; os de leitura (<code>GET /health</code>, <code>/fixes/recent</code> e <code>/fixes/stream</code>) são abertos. A distância é sempre recalculada no servidor a partir do RSSI, para que exista uma única fórmula, independente do cliente. As tabelas são <code>sightings</code> (observador, âncora, RSSI, distância, instantes de leitura e recepção), <code>fixes</code> (posição calculada, incerteza e número de âncoras) e <code>fingerprint_records</code> (leituras rotuladas com a posição real do ponto e, nos celulares, orientação, altitude relativa e estado de movimento). Localmente, um <code>docker-compose.yml</code> sobe PostgreSQL, Mosquitto, API, Grafana e o mapa (Apêndice F); em produção, API, banco, Grafana e o mapa ao vivo rodam como serviços no Railway.</p>
 
-<h3>3.6. <i>Backend</i> e armazenamento</h3>
-<p>A API foi escrita em Python com FastAPI [Ramírez 2018] e SQLAlchemy, sobre PostgreSQL 16. Os <i>endpoints</i> de escrita (<code>POST /sightings</code>, <code>/fixes</code> e <code>/fingerprints</code>) exigem o cabeçalho <code>X-API-Key</code>; os de leitura (<code>GET /health</code>, <code>/fixes/recent</code> e <code>/fixes/stream</code>) são abertos. A distância é sempre recalculada no servidor a partir do RSSI, para que exista uma única fórmula, independente do cliente. As tabelas são <code>sightings</code> (observador, âncora, RSSI, distância, instantes de leitura e recepção), <code>fixes</code> (posição calculada, incerteza e número de âncoras) e <code>fingerprint_records</code> (leituras rotuladas com a posição real do ponto e, nos celulares, orientação, altitude relativa e estado de movimento). Localmente, um <code>docker-compose.yml</code> sobe PostgreSQL, Mosquitto, API, Grafana e o mapa (Apêndice F); em produção, API, banco, Grafana e o mapa ao vivo rodam como serviços no Railway.</p>
+        <h3>3.7. Painéis (<i>dashboards</i>)</h3>
+        <p><b>Mapa ao vivo.</b> Aplicação Next.js/TypeScript que desenha a planta em SVG, com um ponto por observador, rastro das últimas posições, halo proporcional à incerteza e uma camada de calor (células de 0,5&nbsp;m). As posições chegam por <i>Server-Sent Events</i> (<code>GET /fixes/stream</code>): ao conectar, o cliente recebe um retrato das posições recentes e, depois, um evento por posição nova, sem consultas periódicas; o navegador reconecta sozinho se a conexão cair.</p>
+        <p><b>Grafana.</b> Lê o PostgreSQL diretamente e vem com a fonte de dados e o painel já provisionados. São quatro gráficos, definidos em SQL (Apêndice E): horário de pico (observadores distintos por hora), densidade (posições por célula, ponderadas pela confiança), ocupação (observadores distintos por célula) e tempo de permanência por célula (tempo entre posições consecutivas que se moveram menos de 0,5&nbsp;m). Esse tipo de análise segue a ideia de que trajetórias <i>indoor</i>, sozinhas, bastam para modelar o comportamento de pessoas num espaço, como mostraram Chung e Ku [2023] com passageiros em terminais de aeroporto.</p>
+        <p><b>Painel de ML.</b> A extensão de ML (Seção 3.11) serve em <code>/ml/dashboard</code> uma página com a saúde dos serviços, contagens de eventos, últimas previsões do modelo e a qualidade <i>offline</i> de referência.</p>
 
-<h3>3.7. Painéis (<i>dashboards</i>)</h3>
-<p><b>Mapa ao vivo.</b> Aplicação Next.js/TypeScript que desenha a planta em SVG, com um ponto por observador, rastro das últimas posições, halo proporcional à incerteza e uma camada de calor (células de 0,5&nbsp;m). As posições chegam por <i>Server-Sent Events</i> (<code>GET /fixes/stream</code>): ao conectar, o cliente recebe um retrato das posições recentes e, depois, um evento por posição nova, sem consultas periódicas; o navegador reconecta sozinho se a conexão cair.</p>
-<p><b>Grafana.</b> Lê o PostgreSQL diretamente e vem com a fonte de dados e o painel já provisionados. São quatro gráficos, definidos em SQL (Apêndice E): horário de pico (observadores distintos por hora), densidade (posições por célula, ponderadas pela confiança), ocupação (observadores distintos por célula) e tempo de permanência por célula (tempo entre posições consecutivas que se moveram menos de 0,5&nbsp;m). Esse tipo de análise segue a ideia de que trajetórias <i>indoor</i>, sozinhas, bastam para modelar o comportamento de pessoas num espaço, como mostraram Chung e Ku [2023] com passageiros em terminais de aeroporto.</p>
-<p><b>Painel de ML.</b> A extensão de ML (Seção 3.11) serve em <code>/ml/dashboard</code> uma página com a saúde dos serviços, contagens de eventos, últimas previsões do modelo e a qualidade <i>offline</i> de referência.</p>
+        <h3>3.8. Aplicativos móveis</h3>
+        <p>O aplicativo iOS (Swift/SwiftUI) e o Android (Kotlin/Jetpack Compose) implementam os mesmos papéis de âncora e observador, com multilateração para qualquer <i>N</i>&nbsp;≥&nbsp;3 (Apêndice D), calibração por duas leituras, cadastro manual ou por realidade aumentada (ARKit/ARCore) da posição das âncoras, coletor de <i>fingerprints</i> em formato compatível com o do ESP32 (com orientação, altitude e atividade do aparelho), gravação de rotas de caminhada com marcas de passagem e rastreamento ponto a ponto por UWB entre dois aparelhos.</p>
+        <p><b>Rastreamento por UWB.</b> Além do posicionamento por BLE, os aplicativos medem a distância entre dois celulares por <i>Ultra-Wideband</i> (UWB), no estilo de um localizador pessoal: um aparelho encontra o outro com precisão bem maior que a do RSSI. As duas tecnologias se complementam. Os aparelhos se descobrem e trocam por BLE os <i>tokens</i> de sessão (no iOS, os <i>discovery tokens</i> do <i>framework</i> NearbyInteraction), e o UWB passa a medir a distância (e, quando o aparelho suporta, a direção) a partir daí. No Android, o mesmo fluxo foi implementado com a biblioteca Jetpack UWB, e o papel de quem inicia a sessão é decidido pelo menor identificador. Como os <i>frameworks</i> são diferentes, o UWB funciona entre dois iPhones ou entre dois Android, mas não entre plataformas na implementação atual: a interoperabilidade exigiria usar, no iOS, o protocolo de acessórios do NearbyInteraction, tratando o aparelho Android como um acessório. O UWB não substitui o BLE no posicionamento na sala: o ESP32 não tem rádio UWB, e o UWB exige aparelhos com o chip, que ainda não são a maioria [De Cock et al. 2023].</p>
+        <p>A Figura 3 mostra as duas funções nos aparelhos. No Android (à esquerda), o observador vê os quatro <i>beacons</i> da sala de 10&nbsp;×&nbsp;5&nbsp;m (Yellow, Blue, Pink e Green), o alcance estimado pelo RSSI de cada um (círculos laranja), a posição calculada e, em azul, a incerteza do cálculo. No iOS (à direita), após a troca de <i>tokens</i> por BLE, o UWB informa a distância até o outro iPhone e a direção dele: o azimute, ângulo horizontal, e a elevação, ângulo vertical em relação ao aparelho.</p>
+        <figure>
+            <img src="figuras/app-android.jpg" style="width: 44%; vertical-align: top" />&nbsp;&nbsp;<img src="figuras/app-ios-uwb.jpg" style="width: 44%; vertical-align: top" />
+            <figcaption>Figura 3. Aplicativos: posicionamento por BLE no Android (esquerda) e rastreamento por UWB entre dois iPhones (direita).</figcaption>
+        </figure>
 
-<h3>3.8. Aplicativos móveis</h3>
-<p>O aplicativo iOS (Swift/SwiftUI) e o Android (Kotlin/Jetpack Compose) implementam os mesmos papéis de âncora e observador, com multilateração para qualquer <i>N</i>&nbsp;≥&nbsp;3 (Apêndice D), calibração por duas leituras, cadastro manual ou por realidade aumentada (ARKit/ARCore) da posição das âncoras, coletor de <i>fingerprints</i> em formato compatível com o do ESP32 (com orientação, altitude e atividade do aparelho), gravação de rotas de caminhada com marcas de passagem e rastreamento ponto a ponto por UWB entre dois aparelhos.</p>
-<p><b>Rastreamento por UWB.</b> Além do posicionamento por BLE, os aplicativos medem a distância entre dois celulares por <i>Ultra-Wideband</i> (UWB), no estilo de um localizador pessoal: um aparelho encontra o outro com precisão bem maior que a do RSSI. As duas tecnologias se complementam. Os aparelhos se descobrem e trocam por BLE os <i>tokens</i> de sessão (no iOS, os <i>discovery tokens</i> do <i>framework</i> NearbyInteraction), e o UWB passa a medir a distância (e, quando o aparelho suporta, a direção) a partir daí. No Android, o mesmo fluxo foi implementado com a biblioteca Jetpack UWB, e o papel de quem inicia a sessão é decidido pelo menor identificador. Como os <i>frameworks</i> são diferentes, o UWB funciona entre dois iPhones ou entre dois Android, mas não entre plataformas. O UWB não substitui o BLE no posicionamento na sala: o ESP32 não tem rádio UWB, e o UWB exige aparelhos com o chip, que ainda não são a maioria [De Cock et al. 2023].</p>
-<p>A Figura 3 mostra as duas funções nos aparelhos. No Android (à esquerda), o observador vê os quatro <i>beacons</i> da sala de 10&nbsp;×&nbsp;5&nbsp;m (Yellow, Blue, Pink e Green), o alcance estimado pelo RSSI de cada um (círculos laranja), a posição calculada e, em azul, a incerteza do cálculo. No iOS (à direita), após a troca de <i>tokens</i> por BLE, o UWB informa a distância até o outro iPhone e a direção dele: o azimute, ângulo horizontal, e a elevação, ângulo vertical em relação ao aparelho.</p>
-<figure>
-<img src="figuras/app-android.jpg" style="width:44%; vertical-align:top">&nbsp;&nbsp;<img src="figuras/app-ios-uwb.jpg" style="width:44%; vertical-align:top">
-<figcaption>Figura 3. Aplicativos: posicionamento por BLE no Android (esquerda) e rastreamento por UWB entre dois iPhones (direita).</figcaption>
-</figure>
+        <h3>3.9. Coleta e preparação dos dados</h3>
+        <p>As gravações foram feitas com o aplicativo iOS sobre quatro <i>beacons</i> ESP32. O inventário reconciliado por <i>hashes</i> tem 194.618 linhas brutas (30.823 repetições exatas), com 21 gravações do protocolo exploratório S1, 67 do protocolo D1 e oito percursos de caminhada, dos quais dois descartados. O protocolo D1 é uma grade 5×5 de −2 a +2&nbsp;m, coletada em 25 e 26/11. Usam-se as coordenadas <i>x</i>/<i>y</i> como alvo, e não os nomes dos pontos, que mudaram de significado entre sessões; um erro de anotação conhecido (ponto P19) foi corrigido apenas na análise.</p>
+        <p>As <i>features</i> são quatro medianas de RSSI, uma por <i>beacon</i>, em janelas não sobrepostas de 3&nbsp;s contadas da origem monotônica da gravação. Exigem-se pelo menos dois <i>beacons</i> observados, e atribui-se −105&nbsp;dBm ao ausente; nenhuma data, sessão, aparelho, orientação ou nome de ponto entra nas <i>features</i>. Isso resulta em 872 janelas de treino e 551 de teste. Nas caminhadas, avaliam-se 54 marcas (nove por rota, em seis rotas válidas, três em cada sentido), com as mesmas <i>features</i> em janelas causais de 3&nbsp;s e referências tiradas das marcas registradas, sem interpolação.</p>
 
-<h3>3.9. Coleta e preparação dos dados</h3>
-<p>As gravações foram feitas com o aplicativo iOS sobre quatro <i>beacons</i> ESP32. O inventário reconciliado por <i>hashes</i> tem 194.618 linhas brutas (30.823 repetições exatas), com 21 gravações do protocolo exploratório S1, 67 do protocolo D1 e oito percursos de caminhada, dos quais dois descartados. O protocolo D1 é uma grade 5×5 de −2 a +2&nbsp;m, coletada em 25 e 26/11. Usam-se as coordenadas <i>x</i>/<i>y</i> como alvo, e não os nomes dos pontos, que mudaram de significado entre sessões; um erro de anotação conhecido (ponto P19) foi corrigido apenas na análise.</p>
-<p>As <i>features</i> são quatro medianas de RSSI, uma por <i>beacon</i>, em janelas não sobrepostas de 3&nbsp;s contadas da origem monotônica da gravação. Exigem-se pelo menos dois <i>beacons</i> observados, e atribui-se −105&nbsp;dBm ao ausente; nenhuma data, sessão, aparelho, orientação ou nome de ponto entra nas <i>features</i>. Isso resulta em 872 janelas de treino e 551 de teste. Nas caminhadas, avaliam-se 54 marcas (nove por rota, em seis rotas válidas, três em cada sentido), com as mesmas <i>features</i> em janelas causais de 3&nbsp;s e referências tiradas das marcas registradas, sem interpolação.</p>
+        <h3>3.10. Modelos e estratégia de validação</h3>
+        <p>O teste estático usa 41 gravações de 25/11 para treino e 26 de 26/11 para teste, numa separação retrospectiva entre dias, no mesmo iPhone, sala e pontos físicos. As métricas são o erro euclidiano médio, a mediana, o percentil 90 e a fração de erros até 1&nbsp;m (limiar ilustrativo). A seleção de hiperparâmetros usa validação cruzada com cinco <i>folds</i> determinísticos de gravações completas, somente em 25/11: janelas de uma mesma gravação nunca aparecem nos dois lados de um <i>fold</i>, pois janelas consecutivas são dependentes. A busca considera k&nbsp;∈&nbsp;{3,&nbsp;5,&nbsp;11,&nbsp;21} no k-NN; profundidade/folha ∈ {(4,5), (8,5), (8,20)} na CART; 48 árvores, profundidade 10, duas <i>features</i> por divisão e folha ∈ {5,&nbsp;20} na <i>Random Forest</i>; e α&nbsp;∈&nbsp;{0,1;&nbsp;10;&nbsp;100} na Ridge, com padronização ajustada apenas no treino de cada <i>fold</i>.</p>
+        <p>A menor média de CV foi a da <i>Random Forest</i>, 1,840&nbsp;m (folha mínima 5; de 1,658 a 1,945&nbsp;m entre <i>folds</i>); k-NN selecionou k&nbsp;=&nbsp;11 (1,871&nbsp;m), CART profundidade 4/folha 5 (1,935&nbsp;m) e Ridge α&nbsp;=&nbsp;0,1 (1,989&nbsp;m). Nenhum dado de 26 ou 27/11 participou do ajuste.</p>
 
-<h3>3.10. Modelos e estratégia de validação</h3>
-<p>O teste estático usa 41 gravações de 25/11 para treino e 26 de 26/11 para teste, numa separação retrospectiva entre dias, no mesmo iPhone, sala e pontos físicos. As métricas são o erro euclidiano médio, a mediana, o percentil 90 e a fração de erros até 1&nbsp;m (limiar ilustrativo). A seleção de hiperparâmetros usa validação cruzada com cinco <i>folds</i> determinísticos de gravações completas, somente em 25/11: janelas de uma mesma gravação nunca aparecem nos dois lados de um <i>fold</i>, pois janelas consecutivas são dependentes. A busca considera k&nbsp;∈&nbsp;{3,&nbsp;5,&nbsp;11,&nbsp;21} no k-NN; profundidade/folha ∈ {(4,5), (8,5), (8,20)} na CART; 48 árvores, profundidade 10, duas <i>features</i> por divisão e folha ∈ {5,&nbsp;20} na <i>Random Forest</i>; e α&nbsp;∈&nbsp;{0,1;&nbsp;10;&nbsp;100} na Ridge, com padronização ajustada apenas no treino de cada <i>fold</i>.</p>
-<p>A menor média de CV foi a da <i>Random Forest</i>, 1,840&nbsp;m (folha mínima 5; de 1,658 a 1,945&nbsp;m entre <i>folds</i>); k-NN selecionou k&nbsp;=&nbsp;11 (1,871&nbsp;m), CART profundidade 4/folha 5 (1,935&nbsp;m) e Ridge α&nbsp;=&nbsp;0,1 (1,989&nbsp;m). Nenhum dado de 26 ou 27/11 participou do ajuste.</p>
+        <h3>3.11. <i>Pipeline</i> de ML e integração</h3>
+        <p>A comparação de modelos, a validação cruzada e a busca de hiperparâmetros (Seção 3.10) foram executadas num projeto de análise da equipe, fora deste repositório; o repositório guarda os resultados (<code>notebooks/ml/data/</code>) e o modelo selecionado. Nele, o MLflow registra esse pacote já validado (assinatura, dependências e o contrato de quatro colunas de RSSI), com suas métricas de referência, sem novo treinamento. Uma extensão da API (<code>applications/ml</code>) importa a aplicação FastAPI existente sem alterá-la e acrescenta rotas <code>/ml</code>: ela carrega o pacote do servidor MLflow, confere seus <i>hashes</i> e reproduz as 551 previsões de referência com diferença máxima de 0&nbsp;m. Um consumidor MQTT valida <i>beacon</i> e relógio, persiste eventos e leituras no Postgres e calcula as medianas por janela para inferência; eventos repetidos com o mesmo identificador são idempotentes, e mensagens inválidas vão para uma fila de <i>dead letter</i>. Duas DAGs do Apache Airflow, disparadas manualmente, automatizam o fluxo: <code>trackerapp_training_data</code> (ingestão das gravações D1 e separação treino/<i>holdout</i>) e <code>trackerapp_ml_batch</code> (<code>check_model</code>, <code>process_windows</code> e <code>report_operation</code>, que transformam janelas pendentes em previsões). Todo o conjunto (API, Mosquitto, Postgres, MLflow, Airflow) sobe por Docker Compose.</p>
 
-<h3>3.11. <i>Pipeline</i> de ML e integração</h3>
-<p>A comparação de modelos, a validação cruzada e a busca de hiperparâmetros (Seção 3.10) foram executadas num projeto de análise da equipe, fora deste repositório; o repositório guarda os resultados (<code>notebooks/ml/data/</code>) e o modelo selecionado. Nele, o MLflow registra esse pacote já validado (assinatura, dependências e o contrato de quatro colunas de RSSI), com suas métricas de referência, sem novo treinamento. Uma extensão da API (<code>applications/ml</code>) importa a aplicação FastAPI existente sem alterá-la e acrescenta rotas <code>/ml</code>: ela carrega o pacote do servidor MLflow, confere seus <i>hashes</i> e reproduz as 551 previsões de referência com diferença máxima de 0&nbsp;m. Um consumidor MQTT valida <i>beacon</i> e relógio, persiste eventos e leituras no Postgres e calcula as medianas por janela para inferência; eventos repetidos com o mesmo identificador são idempotentes, e mensagens inválidas vão para uma fila de <i>dead letter</i>. Duas DAGs do Apache Airflow, disparadas manualmente, automatizam o fluxo: <code>trackerapp_training_data</code> (ingestão das gravações D1 e separação treino/<i>holdout</i>) e <code>trackerapp_ml_batch</code> (<code>check_model</code>, <code>process_windows</code> e <code>report_operation</code>, que transformam janelas pendentes em previsões). Todo o conjunto (API, Mosquitto, Postgres, MLflow, Airflow) sobe por Docker Compose.</p>
+        <h3>3.12. Testes e verificação</h3>
+        <p>A lógica pura de cada parte é coberta por testes automatizados que rodam sem <i>hardware</i>: Unity (via <code>pio test -e native</code>) no <i>firmware</i>, XCTest no iOS, JUnit no Android e pytest na extensão de ML. A integração MQTT e os painéis do Grafana foram verificados manualmente contra um <i>broker</i> e um PostgreSQL reais (<code>docker compose up</code>), conferindo as linhas gravadas e a resposta da API do Grafana. A avaliação de ML é reproduzível pelo <i>notebook</i> <code>notebooks/ml/avaliacao-trackerapp-coletas-validadas.ipynb</code>, cujo executor confere <i>hashes</i>, contagens e métricas.</p>
 
-<h3>3.12. Testes e verificação</h3>
-<p>A lógica pura de cada parte é coberta por testes automatizados que rodam sem <i>hardware</i>: Unity (via <code>pio test -e native</code>) no <i>firmware</i>, XCTest no iOS, JUnit no Android e pytest na extensão de ML. A integração MQTT e os painéis do Grafana foram verificados manualmente contra um <i>broker</i> e um PostgreSQL reais (<code>docker compose up</code>), conferindo as linhas gravadas e a resposta da API do Grafana. A avaliação de ML é reproduzível pelo <i>notebook</i> <code>notebooks/ml/avaliacao-trackerapp-coletas-validadas.ipynb</code>, cujo executor confere <i>hashes</i>, contagens e métricas.</p>
+        <h3>3.13. Divisão de tarefas</h3>
+        <p>A Tabela 1 resume as contribuições de cada integrante.</p>
+        <p class="tcap">Tabela 1. Divisão de tarefas no grupo.</p>
+        <table class="tab">
+            <tr>
+                <th style="width: 30%">Integrante</th>
+                <th>Principais contribuições</th>
+            </tr>
+            <tr>
+                <td>Anderson Gabriel</td>
+                <td>Aplicativo iOS inicial e rastreamento UWB; <i>firmware</i> ESP32 (<i>beacon</i> e coletor); script de âncora BLE no macOS; gravação de rotas de caminhada no iOS e no Android; Coleta de dados.</td>
+            </tr>
+            <tr>
+                <td>Camila Cirne</td>
+                <td>Posicionamento BLE; <i>upload</i> de <i>fingerprints</i>; reorganização em <i>monorepo</i>; MQTT, Grafana e IPv6; aplicativo Android no <i>monorepo</i>.</td>
+            </tr>
+            <tr>
+                <td>Luís Filipe Macedo dos Santos</td>
+                <td>Aplicativo Android original; troca de <i>tokens</i> UWB via BLE; correção dos testes de posicionamento; registro de dados no aplicativo (fingerprinting); Coleta de dados.</td>
+            </tr>
+            <tr>
+                <td>Debora Souza</td>
+                <td>Gerência do projeto; slides e documentação.</td>
+            </tr>
+            <tr>
+                <td>Pedro Gusmão</td>
+                <td>Coletas físicas (gravações rotuladas e caminhadas com os <i>beacons</i>).</td>
+            </tr>
+            <tr>
+                <td>Rafael Peixoto</td>
+                <td>API (FastAPI/PostgreSQL) e mapa ao vivo (Next.js).</td>
+            </tr>
+            <tr>
+                <td>Raphael Vilela</td>
+                <td>Coletas físicas (gravações rotuladas e caminhadas com os <i>beacons</i>).</td>
+            </tr>
+            <tr>
+                <td>Yuri Cavalcanti</td>
+                <td>Integração do <i>pipeline</i> de ML à API (extensão FastAPI, MQTT, DAGs do Airflow, <i>notebook</i> de avaliação).</td>
+            </tr>
+        </table>
 
-<h3>3.13. Divisão de tarefas</h3>
-<p>A Tabela 1 resume as contribuições de cada integrante.</p>
-<p class="tcap">Tabela 1. Divisão de tarefas no grupo.</p>
-<table class="tab">
-<tr><th style="width:30%">Integrante</th><th>Principais contribuições</th></tr>
-<tr><td>Anderson Gabriel</td><td>Aplicativo iOS inicial e rastreamento UWB; <i>firmware</i> ESP32 (<i>beacon</i> e coletor); script de âncora BLE no macOS; gravação de rotas de caminhada no iOS e no Android.</td></tr>
-<tr><td>Camila Cirne</td><td>Posicionamento BLE; <i>upload</i> de <i>fingerprints</i>; reorganização em <i>monorepo</i>; MQTT, Grafana e IPv6; aplicativo Android no <i>monorepo</i>.</td></tr>
-<tr><td>Luís Filipe Macedo dos Santos</td><td>Aplicativo Android original; troca de <i>tokens</i> UWB via BLE; correção dos testes de posicionamento; registro de dados no aplicativo.</td></tr>
-<tr><td>Debora Souza</td><td>Gerência do projeto; slides e documentação.</td></tr>
-<tr><td>Pedro Gusmão</td><td>Coletas físicas (gravações rotuladas e caminhadas com os <i>beacons</i>).</td></tr>
-<tr><td>Rafael Peixoto</td><td>API (FastAPI/PostgreSQL) e mapa ao vivo (Next.js).</td></tr>
-<tr><td>Raphael Vilela</td><td>Coletas físicas (gravações rotuladas e caminhadas com os <i>beacons</i>).</td></tr>
-<tr><td>Yuri Cavalcanti</td><td>Integração do <i>pipeline</i> de ML à API (extensão FastAPI, MQTT, DAGs do Airflow, <i>notebook</i> de avaliação).</td></tr>
-</table>
+        <h2>4. Resultados</h2>
+        <h3>4.1. Recursos do <i>firmware</i></h3>
+        <p>
+            A compilação para <code>esp32dev</code>, com a tabela de partições <code>huge_app</code> (necessária porque a pilha TLS do cliente HTTPS não cabe na partição padrão de 1,25&nbsp;MB), ocupa <b>25,8% da RAM</b> e <b>51,3% da memória <i>flash</i></b> disponíveis para a aplicação. O pacote de anúncio do <i>beacon</i> tem 31 bytes, exatamente o limite do anúncio legado, como relatado pela própria placa no evento <code>advertising (packet=31)</code>.
+        </p>
 
-<h2>4. Resultados</h2>
-<h3>4.1. Recursos do <i>firmware</i></h3>
-<p>A compilação para <code>esp32dev</code>, com a tabela de partições <code>huge_app</code> (necessária porque a pilha TLS do cliente HTTPS não cabe na partição padrão de 1,25&nbsp;MB), ocupa <b>25,8% da RAM</b> e <b>51,3% da memória <i>flash</i></b> disponíveis para a aplicação. O pacote de anúncio do <i>beacon</i> tem 31 bytes, exatamente o limite do anúncio legado, como relatado pela própria placa no evento <code>advertising (packet=31)</code>.</p>
+        <h3>4.2. Testes automatizados</h3>
+        <p>A Tabela 2 resume os casos de teste definidos no repositório.</p>
+        <p class="tcap">Tabela 2. Casos de teste automatizados por componente.</p>
+        <table class="tab">
+            <tr>
+                <th>Componente</th>
+                <th>Ferramenta</th>
+                <th class="num">Casos de teste</th>
+            </tr>
+            <tr>
+                <td><i>Firmware</i> ESP32 (18 suítes)</td>
+                <td>Unity / PlatformIO <code>native</code></td>
+                <td class="num">181</td>
+            </tr>
+            <tr>
+                <td>&nbsp;&nbsp;&nbsp;dos quais: estratégia IPv6/IPv4</td>
+                <td>Unity</td>
+                <td class="num">5</td>
+            </tr>
+            <tr>
+                <td>Aplicativo iOS</td>
+                <td>XCTest</td>
+                <td class="num">241</td>
+            </tr>
+            <tr>
+                <td>Aplicativo Android</td>
+                <td>JUnit (JVM)</td>
+                <td class="num">210</td>
+            </tr>
+            <tr>
+                <td>Extensão de ML</td>
+                <td>pytest</td>
+                <td class="num">41</td>
+            </tr>
+            <tr>
+                <td>API e mapa <i>web</i></td>
+                <td>Nenhuma</td>
+                <td class="num">0 (validação manual)</td>
+            </tr>
+        </table>
+        <p>Os cinco testes da estratégia de pilha dupla verificam que a conexão começa em IPv6, permanece nele antes do limite de 5&nbsp;s, recai para IPv4 ao atingir o limite e não volta sozinha, tenta IPv6 de novo após um <code>reset()</code> e pula o IPv6 quando ele não está configurado.</p>
 
-<h3>4.2. Testes automatizados</h3>
-<p>A Tabela 2 resume os casos de teste definidos no repositório.</p>
-<p class="tcap">Tabela 2. Casos de teste automatizados por componente.</p>
-<table class="tab">
-<tr><th>Componente</th><th>Ferramenta</th><th class="num">Casos de teste</th></tr>
-<tr><td><i>Firmware</i> ESP32 (18 suítes)</td><td>Unity / PlatformIO <code>native</code></td><td class="num">181</td></tr>
-<tr><td>&nbsp;&nbsp;&nbsp;dos quais: estratégia IPv6/IPv4</td><td>Unity</td><td class="num">5</td></tr>
-<tr><td>Aplicativo iOS</td><td>XCTest</td><td class="num">241</td></tr>
-<tr><td>Aplicativo Android</td><td>JUnit (JVM)</td><td class="num">210</td></tr>
-<tr><td>Extensão de ML</td><td>pytest</td><td class="num">41</td></tr>
-<tr><td>API e mapa <i>web</i></td><td>Nenhuma</td><td class="num">0 (validação manual)</td></tr>
-</table>
-<p>Os cinco testes da estratégia de pilha dupla verificam que a conexão começa em IPv6, permanece nele antes do limite de 5&nbsp;s, recai para IPv4 ao atingir o limite e não volta sozinha, tenta IPv6 de novo após um <code>reset()</code> e pula o IPv6 quando ele não está configurado.</p>
+        <h3>4.3. Comunicação MQTT de ponta a ponta</h3>
+        <p>O caminho ESP32 → Mosquitto → API → PostgreSQL foi validado com o <i>broker</i> real: as mensagens publicadas em <code>tracker/&lt;node&gt;/sightings</code> viraram linhas na tabela <code>sightings</code>, com a distância calculada pelo servidor. O mesmo teste pode ser repetido sem placa, publicando uma mensagem com <code>paho-mqtt</code> (<code>esp32-esp8266/USAGE.md</code>, cap. 8). No caminho de ML, a execução de referência terminou com 100 eventos únicos recebidos por MQTT, 12 previsões e duas mensagens inválidas registradas em <i>dead letter</i>; a DAG de inferência executou suas três tarefas no Airflow 3.1.0 e transformou três janelas pendentes em previsões.</p>
 
-<h3>4.3. Comunicação MQTT de ponta a ponta</h3>
-<p>O caminho ESP32 → Mosquitto → API → PostgreSQL foi validado com o <i>broker</i> real: as mensagens publicadas em <code>tracker/&lt;node&gt;/sightings</code> viraram linhas na tabela <code>sightings</code>, com a distância calculada pelo servidor. O mesmo teste pode ser repetido sem placa, publicando uma mensagem com <code>paho-mqtt</code> (<code>esp32-esp8266/USAGE.md</code>, cap. 8). No caminho de ML, a execução de referência terminou com 100 eventos únicos recebidos por MQTT, 12 previsões e duas mensagens inválidas registradas em <i>dead letter</i>; a DAG de inferência executou suas três tarefas no Airflow 3.1.0 e transformou três janelas pendentes em previsões.</p>
+        <h3>4.4. IPv6</h3>
+        <p>O requisito de IPv6 foi implementado no <i>firmware</i>: com o endereço IPv6 do <i>broker</i> configurado, a placa ativa o IPv6 na interface Wi-Fi (SLAAC), tenta a conexão MQTT por IPv6 primeiro e, se ela não se estabelece em 5&nbsp;s, detecta a falha e recai sozinha para IPv4, sem reiniciar (Seção 3.5). A lógica de detecção e retorno é coberta pelos cinco testes da Tabela 2, e o <i>firmware</i> com o IPv6 ativado compila para a placa. O <i>broker</i> Mosquitto local está configurado para escutar em todos os endereços (<code>listener 1883</code>, sem endereço fixo), o que inclui IPv6 segundo a documentação do Mosquitto, mas isso ainda não foi testado através do Docker; a conexão de ponta a ponta por IPv6 depende de uma rede Wi-Fi com IPv6, que não esteve disponível nos testes feitos até agora. O roteiro para demonstrá-la numa rede assim (observar <code>mqtt_connected: connected over IPv6</code> na serial e, desligando o IPv6 do <i>broker</i>, <code>mqtt_ipv6_fallback</code>) está em <code>esp32-esp8266/USAGE.md</code>, cap. 8.</p>
 
-<h3>4.4. IPv6</h3>
-<p>O requisito de IPv6 foi implementado no <i>firmware</i>: com o endereço IPv6 do <i>broker</i> configurado, a placa ativa o IPv6 na interface Wi-Fi (SLAAC), tenta a conexão MQTT por IPv6 primeiro e, se ela não se estabelece em 5&nbsp;s, detecta a falha e recai sozinha para IPv4, sem reiniciar (Seção 3.5). A lógica de detecção e retorno é coberta pelos cinco testes da Tabela 2, e o <i>firmware</i> com o IPv6 ativado compila para a placa. O <i>broker</i> Mosquitto local está configurado para escutar em todos os endereços (<code>listener 1883</code>, sem endereço fixo), o que inclui IPv6 segundo a documentação do Mosquitto, mas isso ainda não foi testado através do Docker; a conexão de ponta a ponta por IPv6 depende de uma rede Wi-Fi com IPv6, que não esteve disponível nos testes feitos até agora. O roteiro para demonstrá-la numa rede assim (observar <code>mqtt_connected: connected over IPv6</code> na serial e, desligando o IPv6 do <i>broker</i>, <code>mqtt_ipv6_fallback</code>) está em <code>esp32-esp8266/USAGE.md</code>, cap. 8.</p>
+        <h3>4.5. Painéis</h3>
+        <p>Os quatro painéis do Grafana foram validados contra um PostgreSQL real, via <code>docker compose up</code> e a API do Grafana, e o mapa ao vivo recebe as posições por SSE à medida que chegam em <code>POST /fixes</code>. Em produção, os dois rodam no Railway com os dados enviados pelos aplicativos na sala de testes. A Figura 4 mostra o mapa ao vivo (<code>https://passionate-patience-production-152d24b5.up.railway.app</code>) com um observador, seu rastro recente, o halo de incerteza e o mapa de calor de ocupação sobre a planta com os quatro <i>beacons</i>. A Figura 5 mostra o painel do Grafana com o volume de posições por hora, a densidade e a ocupação por célula da grade e o tempo de permanência.</p>
+        <figure>
+            <img src="figuras/mapa-ao-vivo.jpg" style="width: 82%" />
+            <figcaption>Figura 4. Mapa ao vivo (Next.js) no Railway, com as posições reais recebidas por SSE.</figcaption>
+        </figure>
+        <figure>
+            <img src="figuras/grafana.jpg" style="width: 100%" />
+            <figcaption>Figura 5. Painel do Grafana (Positioning Overview) com os dados das posições gravadas no PostgreSQL.</figcaption>
+        </figure>
+        <h3>4.6. Precisão do posicionamento</h3>
+        <p>A Tabela 3 apresenta o teste estático. A <i>Random Forest</i> reduz a média do centro de 1,906 para 1,566&nbsp;m (17,9%), com mediana 1,499&nbsp;m, p90 2,584&nbsp;m e 29,2% dos erros até 1&nbsp;m; com peso igual por gravação, a média é 1,570&nbsp;m. A Ridge tem o menor p90 e a floresta a menor média: a conclusão depende da métrica de interesse. O erro médio por ponto da floresta varia de 0,49 a 2,55&nbsp;m, o que não sustenta uma precisão uniforme de 1&nbsp;m.</p>
+        <p class="tcap">Tabela 3. Teste estático de 26/11: erros em metros (n = 551 janelas).</p>
+        <table class="tab">
+            <tr>
+                <th>Método</th>
+                <th class="num">Média</th>
+                <th class="num">Mediana</th>
+                <th class="num">P90</th>
+                <th class="num">≤ 1 m</th>
+            </tr>
+            <tr>
+                <td>Centro</td>
+                <td class="num">1,906</td>
+                <td class="num">2,005</td>
+                <td class="num">2,831</td>
+                <td class="num">11,8%</td>
+            </tr>
+            <tr>
+                <td><i>Beacon</i> mais forte</td>
+                <td class="num">2,671</td>
+                <td class="num">2,550</td>
+                <td class="num">4,528</td>
+                <td class="num">16,5%</td>
+            </tr>
+            <tr>
+                <td>k-NN (k = 11)</td>
+                <td class="num">1,616</td>
+                <td class="num">1,505</td>
+                <td class="num">2,789</td>
+                <td class="num">30,1%</td>
+            </tr>
+            <tr>
+                <td>CART</td>
+                <td class="num">1,620</td>
+                <td class="num">1,543</td>
+                <td class="num">2,479</td>
+                <td class="num">22,5%</td>
+            </tr>
+            <tr>
+                <td>
+                    <b><i>Random Forest</i></b>
+                </td>
+                <td class="num"><b>1,566</b></td>
+                <td class="num"><b>1,499</b></td>
+                <td class="num">2,584</td>
+                <td class="num">29,2%</td>
+            </tr>
+            <tr>
+                <td>Ridge</td>
+                <td class="num">1,660</td>
+                <td class="num">1,702</td>
+                <td class="num"><b>2,460</b></td>
+                <td class="num">18,0%</td>
+            </tr>
+        </table>
+        <p>Na caminhada (Tabela 4), os estimadores ajustados nas 1.423 janelas fixas são reutilizados sem novo ajuste. A floresta melhora a média do centro em cerca de 8% (2,260 contra 2,456&nbsp;m), mas piora a cauda (p90 3,770 contra 2,858&nbsp;m), e o k-NN tem a menor média observada (2,168&nbsp;m). Sem largadas e chegadas, nas 42 marcas internas, a média da floresta sobe para 2,423&nbsp;m, contra 2,361&nbsp;m do centro e 2,317&nbsp;m do k-NN: a vantagem média da floresta não se mantém no interior. As médias também diferem por sentido (cerca de 2,674&nbsp;m nas rotas horárias e 1,847&nbsp;m nas anti-horárias), mas com poucas rotas não é possível isolar a causa.</p>
+        <p class="tcap">Tabela 4. Caminhadas válidas: erros em metros (n = 54 marcas).</p>
+        <table class="tab">
+            <tr>
+                <th>Método</th>
+                <th class="num">Média</th>
+                <th class="num">Mediana</th>
+                <th class="num">P90</th>
+                <th class="num">≤ 1 m</th>
+            </tr>
+            <tr>
+                <td>Centro</td>
+                <td class="num">2,456</td>
+                <td class="num">2,788</td>
+                <td class="num">2,858</td>
+                <td class="num">0,0%</td>
+            </tr>
+            <tr>
+                <td><i>Beacon</i> mais forte</td>
+                <td class="num">2,735</td>
+                <td class="num">2,550</td>
+                <td class="num">5,148</td>
+                <td class="num">42,6%</td>
+            </tr>
+            <tr>
+                <td>k-NN (k = 11)</td>
+                <td class="num">2,168</td>
+                <td class="num">1,948</td>
+                <td class="num">3,424</td>
+                <td class="num">7,4%</td>
+            </tr>
+            <tr>
+                <td>CART</td>
+                <td class="num">2,276</td>
+                <td class="num">2,036</td>
+                <td class="num">3,924</td>
+                <td class="num">9,3%</td>
+            </tr>
+            <tr>
+                <td><i>Random Forest</i></td>
+                <td class="num">2,260</td>
+                <td class="num">2,073</td>
+                <td class="num">3,770</td>
+                <td class="num">9,3%</td>
+            </tr>
+            <tr>
+                <td>Ridge</td>
+                <td class="num">2,259</td>
+                <td class="num">2,201</td>
+                <td class="num">3,171</td>
+                <td class="num">1,9%</td>
+            </tr>
+        </table>
+        <p><b>Multilateração contra aprendizado.</b> Para comparar o método geométrico do aplicativo com os modelos, as gravações foram reproduzidas pelo próprio motor de posicionamento do aplicativo Android (módulos Kotlin compilados do repositório, sem reimplementação), com a calibração registrada em cada gravação e sem ajuste pelo teste. No subconjunto comum de 527 janelas estáticas, a média/p90 foi de 1,906/2,831&nbsp;m para o centro, 1,574/2,587&nbsp;m para a floresta e 4,785/6,791&nbsp;m para a multilateração. Nas 48 marcas de caminhada comuns, as médias foram 2,414&nbsp;m (centro), 2,321&nbsp;m (floresta), 2,213&nbsp;m (k-NN) e 4,491&nbsp;m (multilateração), usando apenas a última posição publicada até cada marca (Figura 6). Esse resultado é coerente com Wichmann [2022], em que BLE com <i>fingerprinting</i> superou outros critérios, e com a magnitude obtida por Murata et al. [2019] (1,5&nbsp;m) com recursos bem maiores: filtro probabilístico e sensores inerciais. Um erro da ordem de 1,5 a 2&nbsp;m não basta para tudo, mas Amoozandeh et al. [2023] mostram que, para instruções de rota passo a passo, a origem só precisa ser conhecida com a granularidade exigida pela gramática das instruções, e que infraestruturas caras de alta precisão são desnecessárias para esse fim.</p>
+        <figure>
+            <img src="figuras/ml-replay.svg" style="width: 100%" />
+            <figcaption>Figura 6. Erro médio no subconjunto comum: multilateração do aplicativo, reexecutada sobre as gravações, contra centro, <i>Random Forest</i> e k-NN, em pontos fixos e na caminhada.</figcaption>
+        </figure>
 
-<h3>4.5. Painéis</h3>
-<p>Os quatro painéis do Grafana foram validados contra um PostgreSQL real, via <code>docker compose up</code> e a API do Grafana, e o mapa ao vivo recebe as posições por SSE à medida que chegam em <code>POST /fixes</code>. Em produção, os dois rodam no Railway com os dados enviados pelos aplicativos na sala de testes. A Figura 4 mostra o mapa ao vivo (<code>https://passionate-patience-production-152d24b5.up.railway.app</code>) com um observador, seu rastro recente, o halo de incerteza e o mapa de calor de ocupação sobre a planta com os quatro <i>beacons</i>. A Figura 5 mostra o painel do Grafana com o volume de posições por hora, a densidade e a ocupação por célula da grade e o tempo de permanência.</p>
-<figure>
-<img src="figuras/mapa-ao-vivo.jpg" style="width:82%">
-<figcaption>Figura 4. Mapa ao vivo (Next.js) no Railway, com as posições reais recebidas por SSE.</figcaption>
-</figure>
-<figure>
-<img src="figuras/grafana.jpg" style="width:100%">
-<figcaption>Figura 5. Painel do Grafana (Positioning Overview) com os dados das posições gravadas no PostgreSQL.</figcaption>
-</figure>
-<h3>4.6. Precisão do posicionamento</h3>
-<p>A Tabela 3 apresenta o teste estático. A <i>Random Forest</i> reduz a média do centro de 1,906 para 1,566&nbsp;m (17,9%), com mediana 1,499&nbsp;m, p90 2,584&nbsp;m e 29,2% dos erros até 1&nbsp;m; com peso igual por gravação, a média é 1,570&nbsp;m. A Ridge tem o menor p90 e a floresta a menor média: a conclusão depende da métrica de interesse. O erro médio por ponto da floresta varia de 0,49 a 2,55&nbsp;m, o que não sustenta uma precisão uniforme de 1&nbsp;m.</p>
-<p class="tcap">Tabela 3. Teste estático de 26/11: erros em metros (n = 551 janelas).</p>
-<table class="tab">
-<tr><th>Método</th><th class="num">Média</th><th class="num">Mediana</th><th class="num">P90</th><th class="num">≤ 1 m</th></tr>
-<tr><td>Centro</td><td class="num">1,906</td><td class="num">2,005</td><td class="num">2,831</td><td class="num">11,8%</td></tr>
-<tr><td><i>Beacon</i> mais forte</td><td class="num">2,671</td><td class="num">2,550</td><td class="num">4,528</td><td class="num">16,5%</td></tr>
-<tr><td>k-NN (k = 11)</td><td class="num">1,616</td><td class="num">1,505</td><td class="num">2,789</td><td class="num">30,1%</td></tr>
-<tr><td>CART</td><td class="num">1,620</td><td class="num">1,543</td><td class="num">2,479</td><td class="num">22,5%</td></tr>
-<tr><td><b><i>Random Forest</i></b></td><td class="num"><b>1,566</b></td><td class="num"><b>1,499</b></td><td class="num">2,584</td><td class="num">29,2%</td></tr>
-<tr><td>Ridge</td><td class="num">1,660</td><td class="num">1,702</td><td class="num"><b>2,460</b></td><td class="num">18,0%</td></tr>
-</table>
-<p>Na caminhada (Tabela 4), os estimadores ajustados nas 1.423 janelas fixas são reutilizados sem novo ajuste. A floresta melhora a média do centro em cerca de 8% (2,260 contra 2,456&nbsp;m), mas piora a cauda (p90 3,770 contra 2,858&nbsp;m), e o k-NN tem a menor média observada (2,168&nbsp;m). Sem largadas e chegadas, nas 42 marcas internas, a média da floresta sobe para 2,423&nbsp;m, contra 2,361&nbsp;m do centro e 2,317&nbsp;m do k-NN: a vantagem média da floresta não se mantém no interior. As médias também diferem por sentido (cerca de 2,674&nbsp;m nas rotas horárias e 1,847&nbsp;m nas anti-horárias), mas com poucas rotas não é possível isolar a causa.</p>
-<p class="tcap">Tabela 4. Caminhadas válidas: erros em metros (n = 54 marcas).</p>
-<table class="tab">
-<tr><th>Método</th><th class="num">Média</th><th class="num">Mediana</th><th class="num">P90</th><th class="num">≤ 1 m</th></tr>
-<tr><td>Centro</td><td class="num">2,456</td><td class="num">2,788</td><td class="num">2,858</td><td class="num">0,0%</td></tr>
-<tr><td><i>Beacon</i> mais forte</td><td class="num">2,735</td><td class="num">2,550</td><td class="num">5,148</td><td class="num">42,6%</td></tr>
-<tr><td>k-NN (k = 11)</td><td class="num">2,168</td><td class="num">1,948</td><td class="num">3,424</td><td class="num">7,4%</td></tr>
-<tr><td>CART</td><td class="num">2,276</td><td class="num">2,036</td><td class="num">3,924</td><td class="num">9,3%</td></tr>
-<tr><td><i>Random Forest</i></td><td class="num">2,260</td><td class="num">2,073</td><td class="num">3,770</td><td class="num">9,3%</td></tr>
-<tr><td>Ridge</td><td class="num">2,259</td><td class="num">2,201</td><td class="num">3,171</td><td class="num">1,9%</td></tr>
-</table>
-<p><b>Multilateração contra aprendizado.</b> Para comparar o método geométrico do aplicativo com os modelos, as gravações foram reproduzidas pelo próprio motor de posicionamento do aplicativo Android (módulos Kotlin compilados do repositório, sem reimplementação), com a calibração registrada em cada gravação e sem ajuste pelo teste. No subconjunto comum de 527 janelas estáticas, a média/p90 foi de 1,906/2,831&nbsp;m para o centro, 1,574/2,587&nbsp;m para a floresta e 4,785/6,791&nbsp;m para a multilateração. Nas 48 marcas de caminhada comuns, as médias foram 2,414&nbsp;m (centro), 2,321&nbsp;m (floresta), 2,213&nbsp;m (k-NN) e 4,491&nbsp;m (multilateração), usando apenas a última posição publicada até cada marca (Figura 6). Esse resultado é coerente com Wichmann [2022], em que BLE com <i>fingerprinting</i> superou outros critérios, e com a magnitude obtida por Murata et al. [2019] (1,5&nbsp;m) com recursos bem maiores: filtro probabilístico e sensores inerciais. Um erro da ordem de 1,5 a 2&nbsp;m não basta para tudo, mas Amoozandeh et al. [2023] mostram que, para instruções de rota passo a passo, a origem só precisa ser conhecida com a granularidade exigida pela gramática das instruções, e que infraestruturas caras de alta precisão são desnecessárias para esse fim.</p>
-<figure>
-<img src="figuras/ml-replay.svg" style="width:100%">
-<figcaption>Figura 6. Erro médio no subconjunto comum: multilateração do aplicativo, reexecutada sobre as gravações, contra centro, <i>Random Forest</i> e k-NN, em pontos fixos e na caminhada.</figcaption>
-</figure>
+        <h3>4.7. Rastreamento por UWB</h3>
+        <p>Em testes da equipe com dois iPhones (Figura 3, à direita), o rastreamento por UWB funcionou e a distância medida entre os aparelhos teve erro inferior a 30&nbsp;cm, cerca de cinco vezes menor que o erro médio do melhor modelo por BLE (1,57&nbsp;m). Esse resultado vem de verificações manuais, não de um protocolo de medição com pontos de referência como o da Seção 4.6. No Android, a implementação compila e a lógica de decisão do papel tem testes automatizados, mas ainda não foi verificada em <i>hardware</i>, por falta de dois aparelhos com UWB.</p>
 
-<h3>4.7. Rastreamento por UWB</h3>
-<p>Em testes da equipe com dois iPhones (Figura 3, à direita), o rastreamento por UWB funcionou e a distância medida entre os aparelhos teve erro inferior a 30&nbsp;cm, cerca de cinco vezes menor que o erro médio do melhor modelo por BLE (1,57&nbsp;m). Esse resultado vem de verificações manuais, não de um protocolo de medição com pontos de referência como o da Seção 4.6. No Android, a implementação compila e a lógica de decisão do papel tem testes automatizados, mas ainda não foi verificada em <i>hardware</i>, por falta de dois aparelhos com UWB.</p>
+        <h2>5. Limitações</h2>
+        <p>A avaliação usa o mesmo iPhone, sala e pontos físicos, com uma separação retrospectiva entre dias; o conjunto de teste já havia sido explorado pela equipe e não constitui <i>holdout</i> virgem, nem há validação espacial, entre aparelhos (o ensaio Android foi apenas exploratório) ou entre ambientes. As referências de caminhada são marcas manuais, e os resultados não validam navegação contínua. A multilateração foi avaliada com a calibração registrada, sem reajuste: o resultado não mostra o melhor desempenho possível do método após outra calibração. No sistema embarcado, a conexão por IPv6 de ponta a ponta ainda não foi demonstrada, por falta de uma rede Wi-Fi com IPv6 nos testes; os nós não usam sensores ou atuadores externos do kit; o UWB no Android não foi testado em aparelhos reais; o <i>broker</i> local aceita conexões anônimas e sem TLS; e a API usa uma chave única compartilhada.</p>
 
-<h2>5. Limitações</h2>
-<p>A avaliação usa o mesmo iPhone, sala e pontos físicos, com uma separação retrospectiva entre dias; o conjunto de teste já havia sido explorado pela equipe e não constitui <i>holdout</i> virgem, nem há validação espacial, entre aparelhos (o ensaio Android foi apenas exploratório) ou entre ambientes. As referências de caminhada são marcas manuais, e os resultados não validam navegação contínua. A multilateração foi avaliada com a calibração registrada, sem reajuste: o resultado não mostra o melhor desempenho possível do método após outra calibração. No sistema embarcado, a conexão por IPv6 de ponta a ponta ainda não foi demonstrada, por falta de uma rede Wi-Fi com IPv6 nos testes; os nós não usam sensores ou atuadores externos do kit; o UWB no Android não foi testado em aparelhos reais; o <i>broker</i> local aceita conexões anônimas e sem TLS; e a API usa uma chave única compartilhada.</p>
+        <h2>6. Conclusão</h2>
+        <p>O BluePoint integra, num único repositório, <i>firmware</i> embarcado, aplicativos móveis, <i>backend</i>, painéis e um <i>pipeline</i> de aprendizado de máquina para posicionamento <i>indoor</i> por BLE. Os requisitos de comunicação MQTT, coleta e armazenamento de dados e visualização em tempo real foram atendidos e verificados com serviços reais. O uso de IPv6 foi implementado com detecção de falha e retorno automático para IPv4, com a lógica coberta por testes; falta a validação numa rede IPv6 real.</p>
+        <p>A separação entre lógica pura e adaptadores de <i>hardware</i> foi decisiva: permitiu testar no computador a maior parte do <i>firmware</i> (181 casos) e manter o mesmo protocolo de anúncio entre ESP32, iOS e Android. Nos dados coletados, os modelos aprendidos reduziram o erro médio estático para cerca de 1,6&nbsp;m, menos da metade do erro da multilateração do aplicativo nas mesmas gravações, embora o ganho sobre a referência trivial seja pequeno na caminhada. O sistema também é versátil: combina o BLE, barato e presente em qualquer celular, para posicionar o usuário na sala, com o UWB, que nos testes com iPhones mediu a distância entre aparelhos com erro inferior a 30&nbsp;cm, para encontrar um aparelho próximo onde houver o chip.</p>
+        <p>Como trabalhos futuros, destacam-se: validar o IPv6 numa rede real; levar o modelo ao aplicativo e ao mapa ao vivo; coletar dados com outros aparelhos e ambientes, com <i>holdout</i> espacial; combinar RSSI com sensores inerciais, como em Murata et al. [2019] e De Cock et al. [2023]; incorporar sensores e atuadores do kit (por exemplo, um LED RGB que indique o estado da conexão MQTT); e adicionar autenticação e TLS ao <i>broker</i>, com credenciais por dispositivo.</p>
+        <p>O código-fonte, as instruções de uso e os diagramas estão disponíveis em <code>https://github.com/agvmdsa/tracker-app-ios</code>.</p>
 
-<h2>6. Conclusão</h2>
-<p>O BluePoint integra, num único repositório, <i>firmware</i> embarcado, aplicativos móveis, <i>backend</i>, painéis e um <i>pipeline</i> de aprendizado de máquina para posicionamento <i>indoor</i> por BLE. Os requisitos de comunicação MQTT, coleta e armazenamento de dados e visualização em tempo real foram atendidos e verificados com serviços reais. O uso de IPv6 foi implementado com detecção de falha e retorno automático para IPv4, com a lógica coberta por testes; falta a validação numa rede IPv6 real.</p>
-<p>A separação entre lógica pura e adaptadores de <i>hardware</i> foi decisiva: permitiu testar no computador a maior parte do <i>firmware</i> (181 casos) e manter o mesmo protocolo de anúncio entre ESP32, iOS e Android. Nos dados coletados, os modelos aprendidos reduziram o erro médio estático para cerca de 1,6&nbsp;m, menos da metade do erro da multilateração do aplicativo nas mesmas gravações, embora o ganho sobre a referência trivial seja pequeno na caminhada. O sistema também é versátil: combina o BLE, barato e presente em qualquer celular, para posicionar o usuário na sala, com o UWB, que nos testes com iPhones mediu a distância entre aparelhos com erro inferior a 30&nbsp;cm, para encontrar um aparelho próximo onde houver o chip.</p>
-<p>Como trabalhos futuros, destacam-se: validar o IPv6 numa rede real; levar o modelo ao aplicativo e ao mapa ao vivo; coletar dados com outros aparelhos e ambientes, com <i>holdout</i> espacial; combinar RSSI com sensores inerciais, como em Murata et al. [2019] e De Cock et al. [2023]; incorporar sensores e atuadores do kit (por exemplo, um LED RGB que indique o estado da conexão MQTT); e adicionar autenticação e TLS ao <i>broker</i>, com credenciais por dispositivo.</p>
-<p>O código-fonte, as instruções de uso e os diagramas estão disponíveis em <code>https://github.com/agvmdsa/tracker-app-ios</code>.</p>
+        <h2 class="nonum">Declaração de uso de IA</h2>
+        <p>Declaramos que utilizamos as ferramentas de Inteligência Artificial ChatGPT/Codex (OpenAI) e Claude (Anthropic) neste trabalho para apoio à implementação e aos testes do código, à organização e automação da avaliação de aprendizado de máquina e à consolidação e revisão do texto deste relatório. O uso ocorreu no desenvolvimento do <i>firmware</i>, dos aplicativos, da API e do <i>pipeline</i> de ML, e na redação e revisão deste relatório. Revisamos criticamente o conteúdo gerado e assumimos a responsabilidade integral pela versão final apresentada.</p>
 
-<h2 class="nonum">Declaração de uso de IA</h2>
-<p>Declaramos que utilizamos as ferramentas de Inteligência Artificial ChatGPT/Codex (OpenAI) e Claude (Anthropic) neste trabalho para apoio à implementação e aos testes do código, à organização e automação da avaliação de aprendizado de máquina e à consolidação e revisão do texto deste relatório. O uso ocorreu no desenvolvimento do <i>firmware</i>, dos aplicativos, da API e do <i>pipeline</i> de ML, e na redação e revisão deste relatório. Revisamos criticamente o conteúdo gerado e assumimos a responsabilidade integral pela versão final apresentada.</p>
+        <h2 class="nonum">Referências</h2>
+        <div class="refs">
+            <p>Amoozandeh, K., Winter, S. e Tomko, M. (2023). Granularity of origins and clustering destinations in indoor wayfinding. <i>Computers, Environment and Urban Systems</i>, 99:101891.</p>
+            <p>Bahl, P. e Padmanabhan, V. N. (2000). RADAR: an in-building RF-based user location and tracking system. In <i>Proceedings of IEEE INFOCOM 2000</i>, volume 2, p. 775–784.</p>
+            <p>Bluetooth SIG (2023). <i>Bluetooth Core Specification</i>, versão 5.4. Bluetooth Special Interest Group.</p>
+            <p>Breiman, L. (2001). Random forests. <i>Machine Learning</i>, 45(1):5–32.</p>
+            <p>Chung, Y.-S. e Ku, Y.-H. (2023). Effect of time stress and store visibility on the dynamics of passenger activity choices at airport terminals based on indoor trajectory data. <i>Journal of Retailing and Consumer Services</i>, 73:103365.</p>
+            <p>De Cock, C., Tanghe, E., Joseph, W. e Plets, D. (2023). Robust IMU-based mitigation of human body shadowing in UWB indoor positioning. <i>Sensors</i>, 23(19):8289. DOI: 10.3390/s23198289.</p>
+            <p>Deering, S. e Hinden, R. (2017). Internet Protocol, Version 6 (IPv6) Specification. RFC 8200, IETF.</p>
+            <p>Devlin, A. S. (2014). Wayfinding in healthcare facilities: contributions from environmental psychology. <i>Behavioral Sciences</i>, 4(4):423–436. DOI: 10.3390/bs4040423.</p>
+            <p>Espressif Systems (2023). <i>ESP32 Series Datasheet</i>. Disponível em: https://www.espressif.com/en/support/documents/technical-documents.</p>
+            <p>Faragher, R. e Harle, R. (2015). Location fingerprinting with Bluetooth Low Energy beacons. <i>IEEE Journal on Selected Areas in Communications</i>, 33(11):2418–2428.</p>
+            <p>Jamshidi, S., Hashemi, S. e Tran, D.-M. T. (2025). Costs and effects of ineffective wayfinding in US hospitals: a survey of hospital staff. <i>Health Environments Research &amp; Design Journal</i>, 18(2):259–275. DOI: 10.1177/19375867251317240.</p>
+            <p>Kamel Boulos, M. N. e Berry, G. (2012). Real-time locating systems (RTLS) in healthcare: a condensed primer. <i>International Journal of Health Geographics</i>, 11:25.</p>
+            <p>Light, R. A. (2017). Mosquitto: server and client implementation of the MQTT protocol. <i>Journal of Open Source Software</i>, 2(13):265.</p>
+            <p>Murata, M., Ahmetovic, D., Sato, D., Takagi, H., Kitani, K. M. e Asakawa, C. (2019). Smartphone-based localization for blind navigation in building-scale indoor environments. <i>Pervasive and Mobile Computing</i>, 57:14–32. DOI: 10.1016/j.pmcj.2019.04.003.</p>
+            <p>Nori, R., Zucchelli, M. M., Palmiero, M. e Piccardi, L. (2023). Environmental cognitive load and spatial anxiety: what matters in navigation? <i>Journal of Environmental Psychology</i>, 88:102032.</p>
+            <p>OASIS (2014). <i>MQTT Version 3.1.1</i>. OASIS Standard. Editado por A. Banks e R. Gupta.</p>
+            <p>Ramírez, S. (2018). <i>FastAPI</i>. Disponível em: https://fastapi.tiangolo.com.</p>
+            <p>Rappaport, T. S. (2002). <i>Wireless Communications: Principles and Practice</i>. Prentice Hall, 2ª edição.</p>
+            <p>Schinazi, D. e Pauly, T. (2017). Happy Eyeballs Version 2: Better Connectivity Using Concurrency. RFC 8305, IETF.</p>
+            <p>Wichmann, J. (2022). Indoor positioning systems in hospitals: a scoping review. <i>Digital Health</i>, 8:1–20. DOI: 10.1177/20552076221081696.</p>
+            <p>Zafari, F., Gkelias, A. e Leung, K. K. (2019). A survey of indoor localization systems and technologies. <i>IEEE Communications Surveys &amp; Tutorials</i>, 21(3):2568–2599.</p>
+        </div>
 
-<h2 class="nonum">Referências</h2>
-<div class="refs">
-<p>Amoozandeh, K., Winter, S. e Tomko, M. (2023). Granularity of origins and clustering destinations in indoor wayfinding. <i>Computers, Environment and Urban Systems</i>, 99:101891.</p>
-<p>Bahl, P. e Padmanabhan, V. N. (2000). RADAR: an in-building RF-based user location and tracking system. In <i>Proceedings of IEEE INFOCOM 2000</i>, volume 2, p. 775–784.</p>
-<p>Bluetooth SIG (2023). <i>Bluetooth Core Specification</i>, versão 5.4. Bluetooth Special Interest Group.</p>
-<p>Breiman, L. (2001). Random forests. <i>Machine Learning</i>, 45(1):5–32.</p>
-<p>Chung, Y.-S. e Ku, Y.-H. (2023). Effect of time stress and store visibility on the dynamics of passenger activity choices at airport terminals based on indoor trajectory data. <i>Journal of Retailing and Consumer Services</i>, 73:103365.</p>
-<p>De Cock, C., Tanghe, E., Joseph, W. e Plets, D. (2023). Robust IMU-based mitigation of human body shadowing in UWB indoor positioning. <i>Sensors</i>, 23(19):8289. DOI: 10.3390/s23198289.</p>
-<p>Deering, S. e Hinden, R. (2017). Internet Protocol, Version 6 (IPv6) Specification. RFC 8200, IETF.</p>
-<p>Devlin, A. S. (2014). Wayfinding in healthcare facilities: contributions from environmental psychology. <i>Behavioral Sciences</i>, 4(4):423–436. DOI: 10.3390/bs4040423.</p>
-<p>Espressif Systems (2023). <i>ESP32 Series Datasheet</i>. Disponível em: https://www.espressif.com/en/support/documents/technical-documents.</p>
-<p>Faragher, R. e Harle, R. (2015). Location fingerprinting with Bluetooth Low Energy beacons. <i>IEEE Journal on Selected Areas in Communications</i>, 33(11):2418–2428.</p>
-<p>Jamshidi, S., Hashemi, S. e Tran, D.-M. T. (2025). Costs and effects of ineffective wayfinding in US hospitals: a survey of hospital staff. <i>Health Environments Research &amp; Design Journal</i>, 18(2):259–275. DOI: 10.1177/19375867251317240.</p>
-<p>Kamel Boulos, M. N. e Berry, G. (2012). Real-time locating systems (RTLS) in healthcare: a condensed primer. <i>International Journal of Health Geographics</i>, 11:25.</p>
-<p>Light, R. A. (2017). Mosquitto: server and client implementation of the MQTT protocol. <i>Journal of Open Source Software</i>, 2(13):265.</p>
-<p>Murata, M., Ahmetovic, D., Sato, D., Takagi, H., Kitani, K. M. e Asakawa, C. (2019). Smartphone-based localization for blind navigation in building-scale indoor environments. <i>Pervasive and Mobile Computing</i>, 57:14–32. DOI: 10.1016/j.pmcj.2019.04.003.</p>
-<p>Nori, R., Zucchelli, M. M., Palmiero, M. e Piccardi, L. (2023). Environmental cognitive load and spatial anxiety: what matters in navigation? <i>Journal of Environmental Psychology</i>, 88:102032.</p>
-<p>OASIS (2014). <i>MQTT Version 3.1.1</i>. OASIS Standard. Editado por A. Banks e R. Gupta.</p>
-<p>Ramírez, S. (2018). <i>FastAPI</i>. Disponível em: https://fastapi.tiangolo.com.</p>
-<p>Rappaport, T. S. (2002). <i>Wireless Communications: Principles and Practice</i>. Prentice Hall, 2ª edição.</p>
-<p>Schinazi, D. e Pauly, T. (2017). Happy Eyeballs Version 2: Better Connectivity Using Concurrency. RFC 8305, IETF.</p>
-<p>Wichmann, J. (2022). Indoor positioning systems in hospitals: a scoping review. <i>Digital Health</i>, 8:1–20. DOI: 10.1177/20552076221081696.</p>
-<p>Zafari, F., Gkelias, A. e Leung, K. K. (2019). A survey of indoor localization systems and technologies. <i>IEEE Communications Surveys &amp; Tutorials</i>, 21(3):2568–2599.</p>
-</div>
+        <h2 class="nonum apx-start">Apêndices</h2>
+        <p class="cont">Os trechos abaixo são cópias dos arquivos do repositório (<code>https://github.com/agvmdsa/tracker-app-ios</code>), com o caminho de cada um indicado na legenda.</p>
 
-<h2 class="nonum apx-start">Apêndices</h2>
-<p class="cont">Os trechos abaixo são cópias dos arquivos do repositório (<code>https://github.com/agvmdsa/tracker-app-ios</code>), com o caminho de cada um indicado na legenda.</p>
-
-<h3 class="apx">A. Estratégia de conexão IPv6/IPv4</h3>
-<!--CODE:esp32-esp8266/lib/domain/dual_stack_strategy.h-->
-<!--CODE:esp32-esp8266/test/test_dual_stack_strategy/test_main.cpp-->
-<h3 class="apx">B. Publicador MQTT no ESP32</h3>
-<!--CODE:esp32-esp8266/src/hal/esp_mqtt_publisher.cpp-->
-<!--CODE:esp32-esp8266/lib/domain/sighting_payload.cpp-->
-<h3 class="apx">C. Assinante MQTT e modelo de perda de percurso (API)</h3>
-<!--CODE:applications/api/app/mqtt_consumer.py-->
-<!--CODE:applications/api/app/path_loss.py-->
-<h3 class="apx">D. Multilateração (iOS)</h3>
-<!--CODE:applications/ios/TrackerApp/Core/Positioning/Multilateration.swift-->
-<h3 class="apx">E. Consultas dos painéis do Grafana</h3>
-<!--CODE:applications/api/grafana/queries.sql-->
-<h3 class="apx">F. Infraestrutura</h3>
-<!--CODE:applications/api/docker-compose.yml-->
-<!--CODE:applications/api/mosquitto/mosquitto.conf-->
-<h3 class="apx">G. Inferência e DAG de ML</h3>
-<!--CODE:applications/ml/ml_demo/predictor.py-->
-<!--CODE:applications/ml/dags/trackerapp_ml_batch.py-->
-
-</body>
+        <h3 class="apx">A. Estratégia de conexão IPv6/IPv4</h3>
+        <!--CODE:esp32-esp8266/lib/domain/dual_stack_strategy.h-->
+        <!--CODE:esp32-esp8266/test/test_dual_stack_strategy/test_main.cpp-->
+        <h3 class="apx">B. Publicador MQTT no ESP32</h3>
+        <!--CODE:esp32-esp8266/src/hal/esp_mqtt_publisher.cpp-->
+        <!--CODE:esp32-esp8266/lib/domain/sighting_payload.cpp-->
+        <h3 class="apx">C. Assinante MQTT e modelo de perda de percurso (API)</h3>
+        <!--CODE:applications/api/app/mqtt_consumer.py-->
+        <!--CODE:applications/api/app/path_loss.py-->
+        <h3 class="apx">D. Multilateração (iOS)</h3>
+        <!--CODE:applications/ios/TrackerApp/Core/Positioning/Multilateration.swift-->
+        <h3 class="apx">E. Consultas dos painéis do Grafana</h3>
+        <!--CODE:applications/api/grafana/queries.sql-->
+        <h3 class="apx">F. Infraestrutura</h3>
+        <!--CODE:applications/api/docker-compose.yml-->
+        <!--CODE:applications/api/mosquitto/mosquitto.conf-->
+        <h3 class="apx">G. Inferência e DAG de ML</h3>
+        <!--CODE:applications/ml/ml_demo/predictor.py-->
+        <!--CODE:applications/ml/dags/trackerapp_ml_batch.py-->
+    </body>
 </html>
