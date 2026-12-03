@@ -23,6 +23,14 @@ services:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     ports:
       - "1883:1883"
+    healthcheck:
+      # A real MQTT round trip, not just "the process is up": subscribe to the broker's own
+      # $SYS uptime topic and wait for one message.
+      test: ["CMD-SHELL", "mosquitto_sub -h 127.0.0.1 -t '$$SYS/broker/uptime' -C 1 -W 3 > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
 
   api:
     build: .
@@ -37,7 +45,7 @@ services:
       postgres:
         condition: service_healthy
       mosquitto:
-        condition: service_started
+        condition: service_healthy
 
   frontend:
     # The live floor-plan map web app (Next.js, applications/web — a sibling of this directory
