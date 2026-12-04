@@ -71,6 +71,75 @@ $calls = Get-Content .\python-calls.txt -Raw
 if ($calls -notmatch 'import' -or $calls -match 'pip install') { throw 'External interpreter was not checked read-only' }
 """)
 
+    def test_extracted_inputs_prepare_serving_and_mount_acquisition(self):
+        self.run_mock(r"""
+$bundle = Join-Path $pwd 'reviewer/insumos avaliador'
+New-Item -ItemType Directory -Path "$bundle/serving", "$bundle/acquisition" -Force | Out-Null
+Set-Content -LiteralPath "$bundle/acquisition/manifest.json" -Value '{}'
+$env:TRACKERAPP_ACQUISITION_DIR = 'original-acquisition'
+@'
+$global:LASTEXITCODE=0
+if ($args[0] -eq 'tools/bootstrap_serving.py') {
+    if ($args[-1] -ne (Join-Path $PSScriptRoot 'reviewer/insumos avaliador/serving')) { throw 'Bad serving input path' }
+    Set-Content -LiteralPath (Join-Path $PSScriptRoot 'serving.txt') 'prepared'
+} elseif ($args -contains '-c' -and !(Test-Path (Join-Path $PSScriptRoot 'serving.txt'))) {
+    throw 'Serving must be prepared before the imports'
+} elseif ($args[0] -eq 'verify_demo.py') {
+    New-Item -ItemType Directory -Path $args[-1] -Force | Out-Null
+} elseif ($args[0] -eq 'verify_training_dag.py') {
+    if ($args[-1] -ne (Join-Path $PSScriptRoot 'reviewer/insumos avaliador/acquisition')) { throw 'Bad training input path' }
+}
+'@ | Set-Content -LiteralPath .\external.ps1
+function docker {
+    $global:LASTEXITCODE=0
+    if ($args -contains 'config') {
+        if ($env:TRACKERAPP_ACQUISITION_DIR -ne "$bundle\acquisition") { throw 'Compose did not receive the bundled acquisition path' }
+        @{services=@{api=@{volumes=@(
+            @{type='bind';source=$env:TRACKERAPP_ACQUISITION_DIR;target='/acquisition-readonly';read_only=$true}
+        )}}} | ConvertTo-Json -Depth 8 -Compress
+    } elseif ($args -contains 'inspect') {
+        '[]'
+    } elseif ($args -contains '-q') {
+        'local-api-container'
+    }
+}
+Set-Location .\reviewer
+& ..\demo.ps1 -InputsDirectory '.\insumos avaliador' -TrainingData -Python '..\external.ps1'
+if ($env:TRACKERAPP_ACQUISITION_DIR -ne 'original-acquisition') { throw 'Acquisition environment leaked into the caller' }
+""")
+
+    def test_missing_bundle_contents_stop_before_python_or_docker(self):
+        self.run_mock(r"""
+New-Item -ItemType Directory -Path '.\insumos' | Out-Null
+Set-Content .\external.ps1 'throw "Python called despite missing inputs"'
+function docker { throw 'Docker called despite missing inputs' }
+try { & .\demo.ps1 -InputsDirectory '.\insumos' -TrainingData -Python '.\external.ps1'; throw 'missed failure' }
+catch { if ($_.Exception.Message -notmatch 'serving') { throw } }
+New-Item -ItemType Directory -Path '.\insumos\serving' | Out-Null
+try { & .\demo.ps1 -InputsDirectory '.\insumos' -TrainingData -Python '.\external.ps1'; throw 'missed failure' }
+catch { if ($_.Exception.Message -notmatch 'acquisition') { throw } }
+""")
+
+    def test_managed_environment_finds_python_312_without_py(self):
+        self.run_mock(r"""
+$ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $pwd 'demo.ps1'),[ref]$null,[ref]$null)
+$definition = $ast.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Initialize-DemoPython' },$true)
+. ([ScriptBlock]::Create($definition.Extent.Text))
+$Python = Join-Path $pwd 'created-python.exe'
+$script:madeVenv = $false
+function Get-Command {
+    param($Name, $CommandType, $ErrorAction)
+    if ($Name -contains 'python') { [pscustomobject]@{ Source = 'pythonFallback' } }
+}
+function pythonFallback {
+    $global:LASTEXITCODE=0
+    if ($args -contains 'venv') { $script:madeVenv = $true }
+}
+function RunPython {}
+Initialize-DemoPython -Managed $true
+if (!$script:madeVenv) { throw 'Usable Python on PATH was not used to make the environment' }
+""")
+
     def test_training_verification_uses_resolved_compose_acquisition(self):
         self.run_mock(r"""
 $acquisition = Join-Path $pwd 'base externa D1'
