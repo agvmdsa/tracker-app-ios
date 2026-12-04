@@ -71,6 +71,39 @@ $calls = Get-Content .\python-calls.txt -Raw
 if ($calls -notmatch 'import' -or $calls -match 'pip install') { throw 'External interpreter was not checked read-only' }
 """)
 
+    def test_training_verification_uses_resolved_compose_acquisition(self):
+        self.run_mock(r"""
+$acquisition = Join-Path $pwd 'base externa D1'
+$env:TRAINING_INPUT_ROOT = Join-Path $pwd 'pasta antiga'
+@'
+$global:LASTEXITCODE=0
+if ($args[0] -eq 'verify_demo.py') {
+    New-Item -ItemType Directory -Path $args[-1] -Force | Out-Null
+}
+if ($args[0] -eq 'verify_training_dag.py') {
+    $argument = [array]::IndexOf($args, '--acquisition')
+    if ($argument -lt 0 -or $args[$argument+1] -ne (Join-Path $PSScriptRoot 'base externa D1')) {
+        throw 'Training verifier did not receive the Compose acquisition path'
+    }
+    Set-Content -LiteralPath (Join-Path $PSScriptRoot 'training-checked.txt') -Value 'verified'
+}
+'@ | Set-Content -LiteralPath .\external.ps1
+function docker {
+    $global:LASTEXITCODE=0
+    if ($args -contains 'config') {
+        @{services=@{api=@{volumes=@(
+            @{type='bind';source=$acquisition;target='/acquisition-readonly';read_only=$true}
+        )}}} | ConvertTo-Json -Depth 8 -Compress
+    } elseif ($args -contains 'inspect') {
+        '[]'
+    } elseif ($args -contains '-q') {
+        'local-api-container'
+    }
+}
+& .\demo.ps1 -TrainingData -Python (Join-Path $pwd 'external.ps1')
+if (!(Test-Path -LiteralPath .\training-checked.txt)) { throw 'Training verifier was skipped' }
+""")
+
     def test_cleanup_runs_even_when_evidence_directory_cannot_be_created(self):
         for training_flag in ("", "-TrainingData"):
             self.run_mock(
@@ -80,6 +113,9 @@ New-Item -ItemType Directory .\.local | Out-Null
 Set-Content .\.local\evidence 'file blocks evidence subdirectory'
 function docker {
     Add-Content .\calls.txt ($args -join ' ')
+    if ($args -contains 'config') {
+        '{"services":{"api":{"volumes":[{"type":"bind","source":"acquisition","target":"/acquisition-readonly"}]}}}'
+    }
     if ($args -contains 'up') { $global:LASTEXITCODE=7 } else { $global:LASTEXITCODE=0 }
 }
 try { & .\demo.ps1 -Python (Join-Path $pwd 'external.ps1') TRAINING_FLAG; throw 'missed failure' } catch {}

@@ -32,7 +32,7 @@ def validate_receipt(receipt, digest, identifier):
         )
 
 
-def verify(evidence):
+def verify(evidence, acquisition=None):
     state = json.loads(
         (evidence / "training-airflow-state.json").read_text(encoding="utf-8-sig")
     )
@@ -67,7 +67,8 @@ def verify(evidence):
     ) != expected_counts:
         raise AssertionError("Frozen D1 coverage changed")
     # Authenticate the selected D1 bootstrap, independent of historical directories.
-    acquisition = Path(os.environ.get("TRAINING_INPUT_ROOT", ROOT / ".local/bootstrap/acquisition"))
+    if acquisition is None:
+        acquisition = Path(os.environ.get("TRAINING_INPUT_ROOT", ROOT / ".local/bootstrap/acquisition"))
     source_manifest = acquisition / "manifest.json"
     if sha(source_manifest) != REFERENCE["selected_manifest_sha256"]:
         raise AssertionError("Selected D1 source manifest hash changed")
@@ -156,4 +157,6 @@ def verify(evidence):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--evidence", type=Path, required=True)
-    verify(parser.parse_args().evidence)
+    parser.add_argument("--acquisition", type=Path, help="Host path mounted by Docker Compose")
+    args = parser.parse_args()
+    verify(args.evidence, args.acquisition)

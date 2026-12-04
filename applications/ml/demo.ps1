@@ -41,6 +41,13 @@ $evidence = Join-Path $PSScriptRoot ".local/evidence/reproduction-$stamp"
 # verify_demo creates the destination and refuses to overwrite an existing run.
 $finished = $false
 try {
+    if ($TrainingData) {
+        $config = (Compose config --format json | Out-String) | ConvertFrom-Json
+        $acquisition = ($config.services.api.volumes | Where-Object {
+            $_.type -eq "bind" -and $_.target -eq "/acquisition-readonly"
+        }).source
+        if (!$acquisition) { throw "Montagem da base D1 ausente no Docker Compose." }
+    }
     Compose up --build -d --wait --wait-timeout 300
     RunPython verify_demo.py --api-url ("http://127.0.0.1:" + $(if ($env:API_PORT) {$env:API_PORT} else {"28000"})) --out $evidence
     Compose exec -T airflow airflow dags test trackerapp_ml_batch 2026-12-01
@@ -52,7 +59,7 @@ try {
         $apiID = Compose ps -q api
         & docker --host $DockerHostLocal inspect $apiID --format '{{json .Mounts}}' | Out-File (Join-Path $evidence "training-api-mounts.json") -Encoding utf8
         if ($LASTEXITCODE -ne 0) { throw "Falha ao verificar mounts." }
-        RunPython verify_training_dag.py --evidence $evidence
+        RunPython verify_training_dag.py --evidence $evidence --acquisition $acquisition
     }
     Compose ps --all --format json | Out-File (Join-Path $evidence "compose-status.json") -Encoding utf8
     $finished = $true
