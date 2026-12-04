@@ -1,12 +1,23 @@
-# Preparação D1 portátil (execução manual)
+# Preparação e experimentos D1
 
-Este candidato usa o próprio `ml_demo/d1_reader.py`; não monta Downloads nem importa
-o avaliador de uma pasta irmã. A DAG `trackerapp_training_data` continua com duas
-tasks: preparar partições imutáveis pela API e comprovar seu consumo pelo treino.
-O bootstrap é explícito e privado. Nenhum arquivo de aquisição, inventário com
-identidades, fixture de previsões ou modelo faz parte da seleção Git.
+A DAG `trackerapp_training_data` tem três tarefas. Prepara partições imutáveis pela
+API, verifica a paridade da floresta e executa a busca e comparação dos modelos
+com o MLflow local. O bootstrap privado usa o leitor `ml_demo/d1_reader.py` e
+confere o conteúdo do pacote contra o contrato versionado.
 
-O insumo aceito é uma cópia **byte a byte** do ZIP aprovado, SHA-256
+## Pacote de avaliação
+
+O ZIP privado `bluepoint-insumos-avaliacao.zip` contém o pacote autenticado `serving/` e o subconjunto estático já preparado em `acquisition/`. Extraia o ZIP fora do repositório e use o comando de avaliação em [API.md](API.md). A aquisição é montada somente para leitura. A aplicação verifica o manifesto e os hashes dos arquivos ao preparar a base.
+
+Para regenerar o ZIP antes da entrega, execute o comando abaixo a partir de `applications/ml` em um ambiente Python 3.12 com o lock instalado. Use o ZIP aprovado original e o pacote congelado de serving como fontes e escolha uma saída fora do repositório.
+
+```powershell
+python tools/package_review.py --archive 'C:\privado\coletas-aprovadas.zip' --source-assets 'C:\privado\serving' --out 'C:\privado\bluepoint-insumos-avaliacao.zip'
+```
+
+## Preparação a partir da aquisição original
+
+A preparação usa uma cópia **byte a byte** do ZIP aprovado, SHA-256
 `114242c4af986bfbbf4af3e24737c32bee05c12892a0e23c3ea43628b557eda3`.
 O caminho pode ser qualquer um; o digest é verificado antes de abrir o ZIP. Os nomes
 de todos os membros são validados antes das leituras. Apenas os 67 pares CSV/JSON
@@ -75,6 +86,18 @@ As evidências da execução ficam em `.local/evidence`.
   privada, das features e das 551 coordenadas. A prova compara bytes numéricos
   float64 little-endian; hash idêntico significa diferença de coordenadas 0 m.
   Não se infere ganho comparando populações diferentes.
+
+A busca reproduz a grade de k-NN, CART, Random Forest e Ridge. Escolhe cada
+configuração pelo erro médio fora dos folds com peso igual por gravação. A
+referência pelo centro usa a média das coordenadas de treino. Compare o erro de
+treino, a dispersão entre folds e as métricas do teste no [notebook de treino](../../notebooks/ml/treino-d1.ipynb).
+
+No MLflow, abra os experimentos **BluePoint D1 - Baseline**,
+**BluePoint D1 - Busca de hiperparâmetros** e **BluePoint D1 - Comparação de modelos**.
+Eles contêm uma referência, 12 candidatos com os cinco folds e os quatro modelos
+salvos após a comparação no teste. A execução da Random Forest inclui o
+artefato `comparison.json`. O modelo servido pela API vem do experimento de
+implantação da referência congelada.
 
 A avaliação histórica completa inclui outros cenários. Este bootstrap reproduz
 **somente o recorte estático D1**, que permaneceu idêntico no lote confirmado.

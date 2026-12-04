@@ -6,11 +6,17 @@ import json
 import os
 from pathlib import Path
 
-import httpx
-import pandas as pd
-
 from ml_demo.config import ROOT
+
+# isort: split
+import httpx
+import mlflow
+import numpy as np
+import pandas as pd
+from ml_demo.d1_reader import arrays
+from ml_demo.experiments import EXPERIMENTS, GRIDS, metrics
 from ml_demo.training_data import REFERENCE, load_prepared, sha
+from mlflow.tracking import MlflowClient
 
 
 def validate_receipt(receipt, digest, identifier):
@@ -32,16 +38,98 @@ def validate_receipt(receipt, digest, identifier):
         )
 
 
+def verify_experiments(report, identifier, manifest_sha, holdout):
+    if (
+        report["dataset_id"] != identifier
+        or report["manifest_sha256"] != manifest_sha
+        or report["holdout_used_for_selection"]
+        or report["serving_updated"]
+        or report["train_windows"] != REFERENCE["expected_train_windows"]
+        or report["holdout_windows"] != REFERENCE["expected_holdout_windows"]
+        or report["models"]["random_forest"]["params"]
+        != REFERENCE["random_forest_params"]
+    ):
+        raise AssertionError("Experiment cohort or selected forest changed")
+    os.environ["NO_PROXY"] = "127.0.0.1,localhost"
+    uri = "http://127.0.0.1:" + os.environ.get("MLFLOW_PORT", "25000")
+    mlflow.set_tracking_uri(uri)
+    mlflow.set_registry_uri(uri)
+    tracking = MlflowClient(tracking_uri=uri)
+    expected = {
+        "baseline": 1,
+        "grid_search": sum(map(len, GRIDS.values())),
+        "comparison": len(GRIDS),
+    }
+    comparison_runs = {}
+    for stage, count in expected.items():
+        experiment = tracking.get_experiment_by_name(EXPERIMENTS[stage])
+        runs = tracking.search_runs(
+            [experiment.experiment_id],
+            filter_string=f"tags.dataset_id = '{identifier}' and attributes.status = 'FINISHED'",
+        )
+        if len(runs) != count or {run.info.run_id for run in runs} != set(
+            report["run_ids"][stage]
+        ):
+            raise AssertionError(f"MLflow {stage} results are incomplete")
+        for run in runs:
+            if stage == "grid_search":
+                if any(f"fold_{i}_m" not in run.data.metrics for i in range(1, 6)):
+                    raise AssertionError(
+                        "MLflow grid search needs all five fold scores"
+                    )
+            elif any(
+                run.data.metrics[f"holdout_{key}"] != value
+                for key, value in report["models"][run.info.run_name]["holdout"].items()
+            ):
+                raise AssertionError(
+                    "MLflow comparison metrics differ from the experiment receipt"
+                )
+            if stage == "comparison":
+                comparison_runs[run.info.run_name] = run
+    if set(comparison_runs) != set(GRIDS):
+        raise AssertionError("MLflow comparison is missing one or more model families")
+    forest = comparison_runs["random_forest"]
+    if "comparison.json" not in {
+        item.path for item in tracking.list_artifacts(forest.info.run_id)
+    }:
+        raise AssertionError("Saved comparison artifact is missing")
+    model_uris = {}
+    test_x, test_y = arrays(holdout)
+    for name, run in comparison_runs.items():
+        model_uri = model_uris[name] = run.data.tags["model_uri"]
+        predictions = mlflow.sklearn.load_model(model_uri).predict(test_x)
+        expected_metrics = report["models"][name]["holdout"]
+        actual_metrics = metrics(holdout, test_y, predictions)
+        np.testing.assert_allclose(
+            [actual_metrics[key] for key in expected_metrics],
+            list(expected_metrics.values()),
+            atol=1e-12,
+        )
+        if name == "random_forest" and (
+            hashlib.sha256(np.asarray(predictions, dtype="<f8").tobytes()).hexdigest()
+            != REFERENCE["predictions_numeric_sha256"]
+        ):
+            raise AssertionError(
+                "The new MLflow forest did not reproduce the frozen predictions"
+            )
+    return {
+        "runs_by_stage": expected,
+        "model_uris": model_uris,
+        "prediction_rows_per_model": len(holdout),
+    }
+
+
 def verify(evidence, acquisition=None):
     state = json.loads(
         (evidence / "training-airflow-state.json").read_text(encoding="utf-8-sig")
     )
     if (
         state["dag_run"]["state"] != "success"
-        or len(state["tasks"]) != 2
+        or {t["task_id"] for t in state["tasks"]}
+        != {"prepare_d1", "publish_training_readiness", "compare_models"}
         or any(t["state"] != "success" for t in state["tasks"])
     ):
-        raise AssertionError("Training DAG did not finish its two tasks")
+        raise AssertionError("Training DAG did not finish its three tasks")
     identifier = (
         "d1-" + hashlib.sha256(state["dag_run"]["run_id"].encode()).hexdigest()[:20]
     )
@@ -68,7 +156,9 @@ def verify(evidence, acquisition=None):
         raise AssertionError("Frozen D1 coverage changed")
     # Authenticate the selected D1 bootstrap, independent of historical directories.
     if acquisition is None:
-        acquisition = Path(os.environ.get("TRAINING_INPUT_ROOT", ROOT / ".local/bootstrap/acquisition"))
+        acquisition = Path(
+            os.environ.get("TRAINING_INPUT_ROOT", ROOT / ".local/bootstrap/acquisition")
+        )
     source_manifest = acquisition / "manifest.json"
     if sha(source_manifest) != REFERENCE["selected_manifest_sha256"]:
         raise AssertionError("Selected D1 source manifest hash changed")
@@ -107,6 +197,18 @@ def verify(evidence, acquisition=None):
             raise AssertionError(
                 "Retry produced a different training readiness receipt"
             )
+        comparison = json.loads(
+            (directory / "experiments.json").read_text(encoding="utf-8")
+        )
+        comparison_retry = (
+            client.post(f"/ml/training-datasets/{identifier}/experiments", json={})
+            .raise_for_status()
+            .json()
+        )
+        if comparison_retry != comparison:
+            raise AssertionError(
+                "Retry changed the experiment receipt or duplicated MLflow runs"
+            )
         invalid = client.post("/ml/training-datasets", json={"dataset_id": "../escape"})
         if invalid.status_code != 422:
             raise AssertionError("Unsafe output ID accepted")
@@ -114,11 +216,9 @@ def verify(evidence, acquisition=None):
         (evidence / "training-api-mounts.json").read_text(encoding="utf-8-sig")
     )
     by_destination = {m["Destination"]: m for m in mounts}
-    if any(
-        by_destination[p]["RW"]
-        for p in ["/acquisition-readonly"]
-    ):
+    if any(by_destination[p]["RW"] for p in ["/acquisition-readonly"]):
         raise AssertionError("Source bind is writable")
+    mlflow_summary = verify_experiments(comparison, identifier, digest, holdout)
     result = {
         "status": "passed",
         "dag": state,
@@ -146,7 +246,8 @@ def verify(evidence, acquisition=None):
         "validated_retry_receipt": retry,
         "invalid_dataset_http_status": invalid.status_code,
         "raw_data_copied": False,
-        "new_model_saved_or_promoted": False,
+        "mlflow_experiments": mlflow_summary,
+        "serving_model_updated": False,
     }
     (evidence / "training-verification.json").write_text(
         json.dumps(result, indent=2), encoding="utf-8"
@@ -157,6 +258,8 @@ def verify(evidence, acquisition=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--evidence", type=Path, required=True)
-    parser.add_argument("--acquisition", type=Path, help="Host path mounted by Docker Compose")
+    parser.add_argument(
+        "--acquisition", type=Path, help="Host path mounted by Docker Compose"
+    )
     args = parser.parse_args()
     verify(args.evidence, args.acquisition)

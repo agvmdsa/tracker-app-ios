@@ -1,19 +1,26 @@
-# Resultados reproduzíveis do TrackerApp/BlueGuide
+# Notebooks de Aprendizado de Máquina do BluePoint
 
-Abra `avaliacao-trackerapp-coletas-validadas.ipynb`. A cópia salva inclui seis gráficos e tabelas. É uma seleção de resultados verificados, base para a entrega, e não uma EDA consolidada ou um novo treinamento.
+- [EDA D1](eda-d1.ipynb) lê a aquisição aprovada, descreve RSSI, cobertura e duplicatas e examina a base antes e depois do preparo das janelas.
+- [Treino D1](treino-d1.ipynb) refaz a busca agrupada em cinco folds e compara quatro modelos com o centro de treino. A mesma função analítica é usada pela DAG que registra os experimentos no MLflow.
+- [Avaliação das coletas](avaliacao-trackerapp-coletas-validadas.ipynb) reproduz as tabelas e figuras dos resultados estáticos e de caminhada já calculados.
 
-O notebook lê somente `data/` ao seu lado. Funciona com o diretório de trabalho em `notebooks/ml` ou na raiz deste repositório. Não precisa de Downloads, pastas históricas, MLflow, rede ou arquivos de modelo.
-
-Para reexecutar, use Python 3.12 e um ambiente local com as versões abaixo. Na raiz do repositório:
+Use Python 3.12. Extraia o [pacote privado](../../applications/ml/TRAINING.md#pacote-de-avaliação) e rode na raiz do repositório:
 
 ```powershell
 python -m venv .venv-notebook
 .\.venv-notebook\Scripts\python.exe -m pip install -r notebooks/ml/requirements.txt
+$env:TRACKERAPP_ACQUISITION_DIR = 'C:\caminho\pacote-extraido\acquisition'
+.\.venv-notebook\Scripts\python.exe notebooks/ml/reproduce.py --notebook eda
+.\.venv-notebook\Scripts\python.exe notebooks/ml/reproduce.py --notebook treino
 .\.venv-notebook\Scripts\python.exe notebooks/ml/reproduce.py
 .\.venv-notebook\Scripts\python.exe notebooks/ml/reproduce.py --check-only
 ```
 
-Pode substituir o Python acima por um ambiente existente com essas dependências. O executor usa esse mesmo interpretador em um kernel temporário e salva `kernelspec=python3`; não deixa um kernel temporário como dependência da entrega. No Jupyter, selecione o ambiente instalado antes de executar todas as células. `reproduce.py` valida hashes, contagens, erros contra coordenadas, métricas recalculáveis e as seis imagens; só substitui o notebook depois da execução bem-sucedida. `--check-only` valida os dados e as saídas já salvas, sem executar as células.
+No Jupyter, selecione o ambiente instalado e execute todas as células. A EDA e o treino usam
+o mesmo leitor autenticado da DAG. As três cópias salvas incluem saídas agregadas.
+O executor valida os resultados antes de gravar o notebook. Use `--check-only` para
+conferir as saídas salvas. O notebook de avaliação histórica usa apenas CSVs e o manifesto
+versionados em `data/`.
 
 Dados selecionados (cerca de 106 kB no total):
 

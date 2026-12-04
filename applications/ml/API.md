@@ -44,4 +44,8 @@ python -m unittest discover -p 'test_*.py'
 docker compose -f compose.yaml config --quiet
 ```
 
-Os testes nativos usam SQLite descartável e a API real do checkout, sem afirmar equivalência operacional ao Postgres/MQTT/Airflow. A prova de serviços é o fluxo real de `demo.ps1`: 551 previsões pela API com diferença máxima zero, contrato inválido recusado, eventos sintéticos e fixture derivada via MQTT/persistência/inferência, DAG batch e releitura do MLflow. Os recibos só são gerados depois das respectivas verificações. Os dois tipos de entrada são explicitamente distintos de novas coletas físicas.
+O fluxo de `demo.ps1` confere 551 previsões da API contra a referência, rejeição de
+entradas inválidas, persistência de eventos sintéticos via MQTT, inferência de uma
+amostra derivada via API e processamento de janelas pendentes pela DAG batch. Com
+`-TrainingData`, também verifica a preparação D1, a busca, as métricas e o
+recarregamento dos quatro modelos no MLflow. Os recibos ficam em `.local/evidence`.
