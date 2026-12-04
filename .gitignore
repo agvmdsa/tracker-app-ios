@@ -32,6 +32,7 @@ applications/ios/TrackerApp/Core/Positioning/Secrets.swift
 # Local ML bootstrap, models, acquisition, generated data and review evidence
 .local/
 .venv/
+.venv-notebook/
 .ipynb_checkpoints/
 .pytest_cache/
 .ruff_cache/

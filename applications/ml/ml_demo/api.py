@@ -6,6 +6,7 @@ from typing import Annotated, Any
 
 from ml_demo.config import CONTRACT, PROVENANCE, ROOT
 
+# isort: split
 from app.database import engine, get_db
 from app.main import app, require_api_key
 from fastapi import Depends, HTTPException, Query
@@ -199,3 +200,10 @@ def verify_training_dataset(dataset_id: str):
     from ml_demo.training_data import prove_consumable
 
     return training_call(prove_consumable, dataset_id)
+
+
+@app.post("/ml/training-datasets/{dataset_id}/experiments", dependencies=[Depends(require_api_key)])
+def run_training_experiments(dataset_id: str):
+    from ml_demo.experiments import record_experiments
+
+    return training_call(record_experiments, dataset_id)

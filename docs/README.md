@@ -1,6 +1,7 @@
-Relatório técnico do projeto (modelo CSBC/SBC), exigido pela disciplina de Sistemas Embarcados.
+Relatórios técnicos do BluePoint.
 
 - **[Projeto_Embarcados_Grupo4.pdf](Projeto_Embarcados_Grupo4.pdf)** — o relatório entregue.
+- **[Projeto_ML_Grupo4.pdf](Projeto_ML_Grupo4.pdf)** — artigo de Aprendizado de Máquina no template SBC da disciplina.
 - `relatorio/relatorio.html` — fonte do texto; `relatorio/sbc.css` — formatação no padrão SBC
   (A4, Times 12 pt); `relatorio/figuras/` — figuras.
 

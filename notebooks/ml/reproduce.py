@@ -1,12 +1,13 @@
-"""Execute this results notebook using only its adjacent, selected derived data."""
+"""Execute the BluePoint notebooks with the project interpreter."""
 
 import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
+import re
 import sys
 import tempfile
+from pathlib import Path
 
 try:
     import nbformat
@@ -15,6 +16,11 @@ except ImportError as exc:
     raise SystemExit("Ambiente incompleto: instale notebooks/ml/requirements.txt "
                      f"no Python selecionado; falta {exc.name}.") from exc
 
+NOTEBOOKS = {
+    "resultados": ("avaliacao-trackerapp-coletas-validadas.ipynb", 6),
+    "eda": ("eda-d1.ipynb", 6),
+    "treino": ("treino-d1.ipynb", 2),
+}
 
 def validate_inputs(root):
     try:
@@ -56,13 +62,15 @@ def validate_inputs(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--notebook", choices=NOTEBOOKS, default="resultados")
     parser.add_argument("--check-only", action="store_true")
     args = parser.parse_args()
     root = Path(__file__).resolve().parent
-    if not (root / "data/provenance.json").is_file():
+    if args.notebook == "resultados" and not (root / "data/provenance.json").is_file():
         parser.error("Dados ausentes: mantenha notebooks/ml/data ao lado do notebook e deste executor.")
-    result = validate_inputs(root)
-    notebook_path = root / "avaliacao-trackerapp-coletas-validadas.ipynb"
+    result = validate_inputs(root) if args.notebook == "resultados" else {}
+    name, expected_images = NOTEBOOKS[args.notebook]
+    notebook_path = root / name
     notebook = nbformat.read(notebook_path, as_version=4)
     nbformat.validate(notebook)
     if not args.check_only:
@@ -98,10 +106,16 @@ def main():
                for output in cell.outputs]
     images = sum("image/png" in output.get("data", {}) for output in outputs)
     errors = sum(output.output_type == "error" for output in outputs)
-    assert images == 6 and errors == 0, (images, errors)
-    serialized = nbformat.writes(notebook)
-    import re
-    assert not re.search(r"Diego|reuni[aã]o|[A-Za-z]:[\\/]|202611\d{2}-\d{6}|t_end_ms|device_id", serialized, re.I)
+    assert images == expected_images and errors == 0, (images, errors)
+    if args.notebook == "resultados":
+        assert not re.search(r"Diego|reuni[aã]o|[A-Za-z]:[\\/]|202611\d{2}-\d{6}|t_end_ms|device_id",
+                             nbformat.writes(notebook), re.IGNORECASE)
+    else:
+        rendered_text = "\n".join(
+            output.get("text", "") + output.get("data", {}).get("text/plain", "")
+            for output in outputs
+        )
+        assert not re.search(r"[A-Za-z]:[\\/]|202611\d{2}-\d{6}", rendered_text)
     assert notebook.metadata.kernelspec.name == "python3"
     for cell in notebook.cells:
         # Execution timing is local QA metadata, not part of the public result.
