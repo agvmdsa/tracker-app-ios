@@ -20,7 +20,7 @@ NOTEBOOKS = {
     "resultados": ("avaliacao-trackerapp-coletas-validadas.ipynb", 6),
     "eda": ("eda-d1.ipynb", 6),
     "treino": ("treino-d1.ipynb", 2),
-    "xai": ("explicabilidade-d1.ipynb", 4),
+    "xai": ("explicabilidade-d1.ipynb", 6),
 }
 
 def validate_inputs(root):
