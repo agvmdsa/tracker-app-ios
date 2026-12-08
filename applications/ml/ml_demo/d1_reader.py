@@ -266,12 +266,10 @@ def load(acquisition):
     return fixed, pd.DataFrame(inventory)
 
 
-def fit(train):
-    """Fixed CV-selected forest, no tuning or publication of a new serving model."""
+def make_forest(params):
     from sklearn.ensemble import RandomForestRegressor
 
-    params = P["random_forest_params"]
-    estimator = RandomForestRegressor(
+    return RandomForestRegressor(
         n_estimators=params["trees"],
         max_depth=params["depth"],
         min_samples_leaf=params["leaf"],
@@ -280,4 +278,8 @@ def fit(train):
         random_state=P["seed"],
         n_jobs=1,
     )
-    return estimator.fit(*arrays(train))
+
+
+def fit(train):
+    """Fixed CV-selected forest, no tuning or publication of a new serving model."""
+    return make_forest(P["random_forest_params"]).fit(*arrays(train))

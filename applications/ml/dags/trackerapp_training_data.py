@@ -1,4 +1,4 @@
-"""Manual D1 preparation: same reader/runtime through the existing local API."""
+"""Manual D1 workflow: prepare, verify and compare models using the local API."""
 
 import hashlib
 from datetime import datetime, timezone
@@ -30,7 +30,15 @@ with DAG(
             timeout=300,
         )
 
-    publish_training_readiness(prepare_d1())
+    @task
+    def compare_models(dataset):
+        return call(
+            "/ml/training-datasets/" + dataset["dataset_id"] + "/experiments",
+            {},
+            timeout=300,
+        )
+
+    compare_models(publish_training_readiness(prepare_d1()))
 
 if __name__ == "__main__":
     dag.test()

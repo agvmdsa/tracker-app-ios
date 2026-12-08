@@ -225,7 +225,10 @@ class OperationalTests(unittest.TestCase):
                 json.dumps(
                     {
                         "dag_run": {"state": "success", "run_id": "airflow-fixture"},
-                        "tasks": [{"state": "success"}] * 2,
+                        "tasks": [
+                            {"task_id": task, "state": "success"}
+                            for task in ("prepare_d1", "publish_training_readiness", "compare_models")
+                        ],
                     }
                 )
             )

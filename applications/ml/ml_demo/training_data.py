@@ -347,7 +347,7 @@ def prove_consumable(identifier):
     return write_readiness(destination, receipt)
 
 
-def write_readiness(destination, receipt):
+def write_readiness(destination, receipt, *, name="readiness.json"):
     """Replace only a complete receipt; a retry also repairs a legacy partial file."""
     destination = Path(destination).resolve()
     with tempfile.TemporaryDirectory(
@@ -356,9 +356,9 @@ def write_readiness(destination, receipt):
         stage = Path(directory).resolve()
         if stage.parent != destination:
             raise ValueError("Receipt staging escaped the dataset directory")
-        temporary = stage / "readiness.json"
+        temporary = stage / name
         temporary.write_text(
             json.dumps(receipt, indent=2, allow_nan=False), encoding="utf-8"
         )
-        temporary.replace(destination / "readiness.json")
-    return json.loads((destination / "readiness.json").read_text())
+        temporary.replace(destination / name)
+    return json.loads((destination / name).read_text())

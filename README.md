@@ -15,6 +15,49 @@ Sistemas Embarcados course (CESAR School).
 The iOS app's code still carries its earlier name, TrackerApp, and the Android app's package its
 earlier name, BlueGuide (`br.org.cesar.blueguide`).
 
+## Entrega de Aprendizado de Máquina
+
+O BluePoint estima coordenadas de posição interna com o RSSI de quatro beacons BLE. A demo
+recebe eventos de um coletor simulado por MQTT, grava no PostgreSQL, processa janelas e
+disponibiliza previsões pela API e pelo dashboard.
+
+- [Google Sites do projeto BluePoint](https://sites.google.com/cesar.school/gp16-localizao-indoor/home)
+- [Artigo de ML no template SBC](docs/Projeto_ML_Grupo4.pdf)
+- [EDA da base D1](notebooks/ml/eda-d1.ipynb)
+- [Treino, busca de hiperparâmetros e comparação dos modelos](notebooks/ml/treino-d1.ipynb)
+- [Resultados estáticos e de caminhada](notebooks/ml/avaliacao-trackerapp-coletas-validadas.ipynb)
+
+Para reproduzir no Windows, use Docker Desktop com contêineres Linux, Docker Compose,
+PowerShell e Python 3.12. Extraia o pacote privado `bluepoint-insumos-avaliacao.zip` em uma
+pasta local fora da sincronização. O pacote é distribuído em canal restrito e contém as
+pastas `acquisition` e `serving`. Na raiz do clone, rode:
+
+```powershell
+./applications/ml/demo.ps1 -TrainingData -InputsDirectory 'C:\caminho\pacote-extraido' -KeepRunning
+```
+
+O comando autentica o pacote de inferência, sobe os serviços, executa as duas DAGs e confere
+as janelas, as previsões e os experimentos no MLflow. A DAG D1 separa treino e teste, faz a
+busca em cinco folds por gravação e compara quatro modelos e a referência pelo centro.
+O modelo em uso na API continua sendo a Random Forest de referência.
+
+Com a demo rodando, abra o [dashboard](http://127.0.0.1:28000/ml/dashboard),
+o [MLflow](http://127.0.0.1:25000) e o [Airflow](http://127.0.0.1:28080).
+O guia da [API](applications/ml/API.md) tem as opções de Python, portas e desligamento.
+O guia de [treinamento](applications/ml/TRAINING.md) explica o pacote e a validação.
+O [guia dos notebooks](notebooks/ml/README.md) descreve a execução independente.
+
+### Equipe do Grupo 4
+
+- Anderson Gabriel ([@agvmdsa](https://github.com/agvmdsa))
+- Debora Souza
+- Filipe Macedo ([@filipe-ms](https://github.com/filipe-ms))
+- Pedro Gusmao
+- Camila Cirne ([@camilacirne](https://github.com/camilacirne))
+- Yuri Cavalcanti ([@yuricavalcanti06](https://github.com/yuricavalcanti06))
+- Rafael Peixoto
+- Raphael Vilela
+
 ## Repository layout
 
 A monorepo, following the structure the Sistemas Embarcados course's project spec requires:
@@ -24,6 +67,7 @@ applications/
   ios/        This README's app (Xcode project) — see "Project structure" below
   android/    BlueGuide, the Android counterpart (Gradle/Kotlin, see applications/android/README.md)
   api/        FastAPI ingestion/positioning API + Postgres + Grafana (applications/api/README.md)
+  ml/         ML training, Airflow, model serving, MLflow and local Docker demo
   web/        Next.js live floor-plan map, reads the API (applications/web/README.md)
 esp32-esp8266/  ESP32 beacon/collector firmware, PlatformIO (esp32-esp8266/USAGE.md)
 docs/           Technical report (CSBC template), docs/Projeto_Embarcados_Grupo4.pdf
