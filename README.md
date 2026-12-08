@@ -21,6 +21,7 @@ O BluePoint estima coordenadas de posição interna com o RSSI de quatro beacons
 recebe eventos de um coletor simulado por MQTT, grava no PostgreSQL, processa janelas e
 disponibiliza previsões pela API e pelo dashboard.
 
+- [Google Sites do projeto BluePoint](https://sites.google.com/cesar.school/gp16-localizao-indoor/home)
 - [Artigo de ML no template SBC](docs/Projeto_ML_Grupo4.pdf)
 - [EDA da base D1](notebooks/ml/eda-d1.ipynb)
 - [Treino, busca de hiperparâmetros e comparação dos modelos](notebooks/ml/treino-d1.ipynb)
