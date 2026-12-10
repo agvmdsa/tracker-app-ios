@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BluePoint · GP16 — Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Gasoek+One&family=Inter:wght@400;600;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f8fd;
+    --ice:#eaf2ff;
+    --grid:#d5deeb;
+    --ink:#0f1b2d;
+    --muted:#5b6b80;
+    --brand:#143f8c;
+    --brand-2:#0a1f44;
+    --pill:#1a2226;
+    --accent:#ff6b4a;
+    --steel:#5c6b80;
+    --display:"Archivo Black","Arial Black",Impact,sans-serif;
+    --text:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --pop:Poppins,Inter,system-ui,sans-serif;
+    --max:1160px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);line-height:1.6;overflow-x:hidden}
+  h1,h2,h3,p{margin-top:0}
+  .shell{max-width:var(--max);margin:0 auto;padding:0 24px;position:relative}
+
+  /* papel quadriculado, como na identidade */
+  .paper{
+    background-color:var(--ice);
+    background-image:linear-gradient(var(--grid) 2px,transparent 2px),linear-gradient(90deg,var(--grid) 2px,transparent 2px);
+    background-size:56px 56px;background-position:-1px -1px;
+  }
+  .tag{font-family:var(--pop);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+
+  /* HERO */
+  .hero{position:relative;overflow:hidden;padding:44px 0 90px}
+  .hero-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:70px}
+  .hero-top .tag{font-size:16px;letter-spacing:.02em;text-transform:none}
+  .badge{display:inline-flex;align-items:center;background:var(--pill);color:#fff;border-radius:999px;padding:6px 6px 6px 18px;font-family:var(--pop);font-weight:700;font-size:16px;gap:12px}
+  .badge b{background:var(--brand-2);border-radius:999px;padding:8px 14px;font-family:var(--display);font-weight:400}
+  .wordmark{
+    font-family:"Gasoek One","Archivo Black","Arial Black",Impact,sans-serif;font-weight:400;color:var(--brand);margin:0;
+    font-size:clamp(46px,13.6vw,168px);line-height:.92;letter-spacing:-.01em;text-transform:uppercase;position:relative;display:inline-block;
+  }
+  .wordmark .s-ring{position:absolute;width:.62em;height:.62em;left:-.28em;top:-.34em;transform:rotate(-8deg)}
+  .wordmark .s-cross{position:absolute;width:.62em;height:.62em;right:-.12em;bottom:-.3em;transform:rotate(14deg)}
+  .label{
+    display:inline-block;background:var(--pill);color:#fff;font-family:var(--pop);font-weight:700;
+    font-size:clamp(22px,3.4vw,40px);line-height:1.1;padding:18px 34px;border-radius:40px;
+    transform:rotate(-4deg);margin:46px 0 0 18%;box-shadow:6px 6px 0 var(--brand-2);
+  }
+  .hero-copy{max-width:620px;margin:50px 0 0;font-size:19px;color:var(--ink)}
+  .hero-copy b{color:var(--brand)}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .chip{border:3px solid var(--brand-2);background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px;color:var(--brand-2)}
+  .chip.hot{background:var(--accent);border-color:var(--brand-2)}
+  .hero .s-spark{position:absolute;width:74px;right:8%;top:120px;transform:rotate(10deg)}
+
+  /* PROBLEMA — tipografia grande, sem cards */
+  .section{padding:96px 0}
+  h2.big{font-family:var(--display);font-weight:400;font-size:clamp(34px,5.4vw,66px);line-height:1;letter-spacing:-.01em;margin:10px 0 0;color:var(--brand-2);text-transform:uppercase}
+  .asks{margin-top:46px;border-bottom:4px solid var(--brand-2)}
+  .ask{display:grid;grid-template-columns:90px 1.25fr 1fr;gap:28px;align-items:center;padding:34px 0;border-top:4px solid var(--brand-2)}
+  .ask-n{font-family:var(--display);font-size:28px;color:transparent;-webkit-text-stroke:2px var(--brand)}
+  .ask-q{font-family:var(--display);font-weight:400;font-size:clamp(36px,6.2vw,84px);line-height:.95;margin:0;color:var(--brand-2);letter-spacing:-.015em}
+  .ask-q i{font-style:normal;color:var(--accent)}
+  .ask p{margin:0;color:var(--muted);font-size:17px}
+  .ask:nth-child(2) .ask-q{color:var(--brand)}
+  .ask:hover .ask-q{transform:translateX(10px)}
+  .ask-q{transition:transform .2s ease}
+  .note{margin-top:30px;max-width:760px;color:var(--muted);font-size:17px}
+
+  /* VISÃO — banda escura com planta */
+  .band{background:var(--brand-2);color:#fff;position:relative;overflow:hidden}
+  .band .grid-bg{position:absolute;inset:0;opacity:.09;background-image:linear-gradient(#fff 2px,transparent 2px),linear-gradient(90deg,#fff 2px,transparent 2px);background-size:56px 56px}
+  .vision{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;position:relative}
+  .vision .tag{color:var(--accent)}
+  .vision h2{font-family:var(--display);font-weight:400;font-size:clamp(30px,4.4vw,54px);line-height:1.04;margin:14px 0 22px;letter-spacing:-.01em}
+  .vision h2 em{font-style:normal;color:#8fb2ff}
+  .vision p{color:rgba(255,255,255,.78);font-size:17px;max-width:520px}
+  .steps{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+  .step{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.22);border-radius:999px;padding:8px 16px 8px 8px;font-weight:800;font-size:14px}
+  .step span{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--brand-2);display:grid;place-items:center;font-family:var(--display);font-size:13px}
+  .plan{width:100%;height:auto;display:block;filter:drop-shadow(8px 8px 0 rgba(0,0,0,.45))}
+  small.src{display:block;margin-top:26px;color:rgba(255,255,255,.55);font-size:13px}
+
+  /* QUEM SE BENEFICIA — adesivos */
+  .heads{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+  .heads p{max-width:360px;color:var(--muted);margin:0}
+  .stickers{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:54px;align-items:start}
+  .sticker{position:relative;border:4px solid var(--brand-2);border-radius:30px;padding:30px 28px 32px;background:#fff;box-shadow:9px 9px 0 var(--brand-2)}
+  .sticker:nth-child(1){transform:rotate(-1.6deg)}
+  .sticker:nth-child(2){transform:translateY(34px) rotate(1.2deg);background:var(--brand);color:#fff}
+  .sticker:nth-child(3){transform:rotate(-.8deg);background:var(--ice)}
+  .sticker .letter{position:absolute;top:-30px;left:24px;width:60px;height:60px;border-radius:50%;background:var(--accent);border:4px solid var(--brand-2);display:grid;place-items:center;font-family:var(--display);font-size:24px;color:var(--brand-2)}
+  .sticker h3{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05;margin:18px 0 12px;text-transform:uppercase}
+  .sticker p{margin:0;color:var(--muted);font-size:16px}
+  .sticker:nth-child(2) p{color:rgba(255,255,255,.85)}
+
+  /* NÚMEROS */
+  .numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:4px solid var(--brand-2);border-bottom:4px solid var(--brand-2)}
+  .num{padding:34px 24px;border-right:4px solid var(--brand-2)}
+  .num:last-child{border-right:0}
+  .num b small{font-family:var(--text);font-weight:800;font-size:.26em;letter-spacing:.02em;margin-left:.35em;color:var(--muted);text-transform:none}
+  .num b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(40px,5.4vw,72px);line-height:1;color:var(--brand)}
+  .num:nth-child(even) b{color:var(--accent)}
+  .num span{display:block;margin-top:10px;color:var(--muted);font-size:15px;font-weight:600}
+
+  .cta{text-align:center}
+  .cta h2{margin-bottom:0}
+
+  .footer{padding:30px 0 56px;border-top:4px solid var(--brand-2);color:var(--muted);font-size:13px}
+  .footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-weight:600}
+  .footer b{font-family:var(--display);font-weight:400;color:var(--brand);letter-spacing:.02em}
+
+  @media (max-width:900px){
+    .hero{padding-bottom:60px}
+    .hero-top{margin-bottom:54px}
+    .label{margin-left:6%}
+    .ask{grid-template-columns:56px 1fr;gap:16px}
+    .ask p{grid-column:2}
+    .vision{grid-template-columns:1fr;gap:34px}
+    .stickers{grid-template-columns:1fr;gap:44px}
+    .sticker:nth-child(2){transform:rotate(1deg)}
+    .numbers{grid-template-columns:1fr 1fr}
+    .num:nth-child(2){border-right:0}
+    .num:nth-child(-n+2){border-bottom:4px solid var(--brand-2)}
+    .section{padding:68px 0}
+  }
+  @media (max-width:560px){
+    .shell{padding:0 16px}
+    .hero .s-spark{display:none}
+    .label{padding:14px 24px;margin-left:0}
+    .hero-top .tag{font-size:14px}
+  }
+</style>
+</head>
+<body>
+<main>
+
+<!-- HERO -->
+<section class="hero paper">
+  <svg class="s-spark" viewBox="0 0 80 80" aria-hidden="true"><path d="M46 6 L53 33 L80 40 L53 47 L46 74 L39 47 L12 40 L39 33Z" fill="#000" transform="translate(5 5)"/><path d="M40 4 L47 31 L74 38 L47 45 L40 72 L33 45 L6 38 L33 31Z" fill="#ff6b4a" stroke="#000" stroke-width="5" stroke-linejoin="round"/></svg>
+  <div class="shell">
+    <div class="hero-top">
+      <span class="tag">Projeto 6</span>
+      <span class="badge">CESAR School <b>GP16</b></span>
+    </div>
+
+    <h1 class="wordmark">BluePoint
+      <svg class="s-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="66" cy="66" r="46" fill="#000"/><circle cx="58" cy="58" r="46" fill="#5c6b80" stroke="#000" stroke-width="6"/><circle cx="58" cy="58" r="22" fill="#eaf2ff" stroke="#000" stroke-width="6"/><path d="M26 66 A34 34 0 0 1 36 36" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+      <svg class="s-cross" viewBox="0 0 130 130" aria-hidden="true"><path d="M51 17h32v34h34v32H83v34H51V83H17V51h34z" fill="#000" transform="translate(8 8)"/><path d="M51 17h32v34h34v32H83v34H51V83H17V51h34z" fill="#5c6b80" stroke="#000" stroke-width="6" stroke-linejoin="round"/><path d="M38 52 L58 52 L58 34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </h1>
+    <div class="label">Localização<br>Indoor</div>
+
+    <p class="hero-copy">Onde o GPS perde o sinal, <b>a própria infraestrutura do espaço</b> mostra o caminho. Beacons Bluetooth fixos e o celular de quem passa estimam a posição, sem pareamento e sem instalar nada no ambiente além das placas.</p>
+    <div class="chips">
+      <span class="chip hot">MVP experimental</span>
+      <span class="chip">BLE → RSSI → posição</span>
+      <span class="chip">iOS + Android</span>
+      <span class="chip">API + mapa ao vivo</span>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEMA -->
+<section class="section">
+  <div class="shell">
+    <div class="tag">O problema</div>
+    <h2 class="big">Três perguntas resumem a dor.</h2>
+    <div class="asks">
+      <div class="ask"><span class="ask-n">01</span><h3 class="ask-q">Onde estou<i>?</i></h3><p>Em ambientes grandes e fechados, é difícil compreender a própria posição e se reorientar.</p></div>
+      <div class="ask"><span class="ask-n">02</span><h3 class="ask-q">Como chego lá<i>?</i></h3><p>Achar uma loja, saída ou serviço pode exigir tentativas, retornos e deslocamentos desnecessários.</p></div>
+      <div class="ask"><span class="ask-n">03</span><h3 class="ask-q">Onde deixei<i>?</i></h3><p>Em estacionamentos extensos ou de vários andares, voltar ao carro vira um exercício de memória espacial.</p></div>
+    </div>
+    <p class="note">Essas situações foram os gatilhos do projeto. A pesquisa ampliou o olhar: mais que esquecer o carro, é um problema de desorientação espacial em ambientes indoor.</p>
+  </div>
+</section>
+
+<!-- VISÃO + COMO FUNCIONA -->
+<section class="section band">
+  <div class="grid-bg"></div>
+  <div class="shell vision">
+    <div>
+      <div class="tag">Nossa visão</div>
+      <h2>Se o GPS falha lá dentro, <em>o próprio espaço</em> pode ajudar a se localizar.</h2>
+      <p>Placas ESP32 fixas anunciam um ID. O celular mede a intensidade do sinal de cada uma, converte em distância e calcula onde está. A posição segue para uma API e aparece num mapa ao vivo.</p>
+      <div class="steps">
+        <div class="step"><span>1</span>Beacons</div>
+        <div class="step"><span>2</span>Celular</div>
+        <div class="step"><span>3</span>Posição</div>
+        <div class="step"><span>4</span>Mapa</div>
+      </div>
+      <small class="src">Síntese da direção atual do projeto, não é uma citação de entrevistado.</small>
+    </div>
+    <svg class="plan" viewBox="0 0 340 340" role="img" aria-label="Planta de uma sala com quatro beacons nos cantos e um celular no centro">
+      <rect x="10" y="10" width="320" height="320" rx="18" fill="#eaf2ff" stroke="#000" stroke-width="6"/>
+      <g stroke="#d5deeb" stroke-width="2"><path d="M10 74H330M10 138H330M10 202H330M10 266H330M74 10V330M138 10V330M202 10V330M266 10V330"/></g>
+      <g stroke="#143f8c" stroke-width="4" stroke-dasharray="3 10" stroke-linecap="round"><path d="M170 170L60 60M170 170L280 60M170 170L60 280M170 170L280 280"/></g>
+      <g fill="none" stroke="#143f8c" stroke-width="3" opacity=".35"><circle cx="170" cy="170" r="52"/><circle cx="170" cy="170" r="96"/></g>
+      <g stroke="#000" stroke-width="5" stroke-linejoin="round">
+        <rect x="42" y="42" width="36" height="36" rx="8" fill="#143f8c"/><rect x="262" y="42" width="36" height="36" rx="8" fill="#143f8c"/>
+        <rect x="42" y="262" width="36" height="36" rx="8" fill="#143f8c"/><rect x="262" y="262" width="36" height="36" rx="8" fill="#143f8c"/>
+      </g>
+      <g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M52 60a10 10 0 0 1 10-10M272 60a10 10 0 0 1 10-10M52 280a10 10 0 0 1 10-10M272 280a10 10 0 0 1 10-10"/></g>
+      <circle cx="176" cy="176" r="24" fill="#000"/><circle cx="170" cy="170" r="24" fill="#ff6b4a" stroke="#000" stroke-width="6"/>
+      <circle cx="170" cy="170" r="8" fill="#fff"/>
+    </svg>
+  </div>
+</section>
+
+<!-- QUEM SE BENEFICIA -->
+<section class="section paper">
+  <div class="shell">
+    <div class="heads">
+      <div><div class="tag">Quem se beneficia</div><h2 class="big">Shoppings e<br>estacionamentos.</h2></div>
+      <p>O recorte atual parte desses dois ambientes, com três perfis que sentem o problema de formas diferentes.</p>
+    </div>
+    <div class="stickers">
+      <article class="sticker"><div class="letter">A</div><h3>Motoristas</h3><p>Quem usa estacionamentos grandes, fechados ou de vários andares e precisa voltar ao ponto onde deixou o veículo.</p></article>
+      <article class="sticker"><div class="letter">B</div><h3>Visitantes</h3><p>Quem frequenta shoppings e outros ambientes indoor e precisa encontrar lojas, serviços, saídas ou outros destinos.</p></article>
+      <article class="sticker"><div class="letter">C</div><h3>Gestores</h3><p>Quem opera o espaço e absorve, sem medir, o atrito dos visitantes e a demanda extra de atendimento.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- NÚMEROS -->
+<section class="section" style="padding-top:110px">
+  <div class="shell">
+    <div class="tag" style="margin-bottom:22px">O protótipo em números</div>
+    <div class="numbers">
+      <div class="num"><b>120<small>reais</small></b><span>por sala, na compra de 4 ESP32</span></div>
+      <div class="num"><b>2</b><span>apps: iOS e Android</span></div>
+      <div class="num"><b>670+</b><span>testes automatizados</span></div>
+      <div class="num"><b>BLE<br>+UWB</b><span>posição na sala e localização entre celulares</span></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="footer"><div class="shell footer-inner"><span><b>BluePoint</b> · CESAR SCHOOL · GP16</span><span>Projeto em desenvolvimento · 2026</span></div></footer>
+</body>
+</html>

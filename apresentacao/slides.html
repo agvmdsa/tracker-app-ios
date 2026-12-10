@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BluePoint · GP16 — Apresentação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Gasoek+One&family=Inter:wght@400;600;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>:root{--bg:#f5f8fd;--ice:#eaf2ff;--grid:#d5deeb;--ink:#0f1b2d;--muted:#5b6b80;--brand:#143f8c;--navy:#0a1f44;--pill:#1a2226;--co:#ff6b4a;
+--disp:"Archivo Black","Arial Black",Impact,sans-serif;--wm:"Gasoek One","Archivo Black","Arial Black",Impact,sans-serif;--txt:Inter,system-ui,sans-serif;--pop:Poppins,Inter,sans-serif}
+html{font-size:min(1vw,1.7778vh)}
+*{box-sizing:border-box}
+body{margin:0;background:#06122b;font-family:var(--txt);color:var(--ink)}
+.deck{scroll-snap-type:y mandatory;height:100vh;overflow-y:auto}
+.stage{height:100vh;display:grid;place-items:center;scroll-snap-align:start}
+.slide{width:100rem;height:56.25rem;position:relative;overflow:hidden;padding:4.5rem 6rem 4.5rem;background:#fff;box-shadow:0 2rem 6rem rgba(0,0,0,.5)}
+.slide.paper{background-color:var(--ice);background-image:linear-gradient(var(--grid) .2rem,transparent .2rem),linear-gradient(90deg,var(--grid) .2rem,transparent .2rem);background-size:5.6rem 5.6rem}
+.slide.dark{background:var(--navy);color:#fff}
+.slide.dark:before{content:"";position:absolute;inset:0;opacity:.08;background-image:linear-gradient(#fff .2rem,transparent .2rem),linear-gradient(90deg,#fff .2rem,transparent .2rem);background-size:5.6rem 5.6rem}
+.slide>*{position:relative}
+.pg{position:absolute!important;right:2.2rem;bottom:1.4rem;font-family:var(--pop);font-weight:700;font-size:1.2rem;color:var(--muted)}
+.dark .pg{color:rgba(255,255,255,.5)}
+.tag{display:inline-block;font-family:var(--pop);font-weight:700;font-size:1.5rem;letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
+.tag.co,.dark .tag{color:var(--co)}
+h2{font-family:var(--disp);font-weight:400;text-transform:uppercase;font-size:3.6rem;line-height:1.02;letter-spacing:-.01em;margin:1rem 0 0;color:var(--navy)}
+h2.wh{color:#fff}
+h3{font-family:var(--disp);font-weight:400;text-transform:uppercase;margin:0}
+p{margin:0}
+.foot{position:absolute!important;left:6rem;bottom:3.6rem;font-size:1.7rem;font-weight:600;color:var(--muted)}
+.foot.wh{color:rgba(255,255,255,.8)}
+
+.stk{width:100%;height:auto;display:block}
+.badge{display:inline-flex;align-items:center;background:var(--pill);color:#fff;border-radius:99rem;padding:.6rem .6rem .6rem 2rem;font-family:var(--pop);font-weight:700;font-size:1.8rem;gap:1.2rem}
+.badge b{background:var(--navy);border-radius:99rem;padding:.9rem 1.6rem;font-family:var(--disp);font-weight:400}
+.slide.ovf{outline:1rem solid #f00}
+@media print{
+ html{font-size:2.97mm}
+ @page{size:297mm 167.0625mm;margin:0}
+ body{background:#fff}.deck{height:auto;overflow:visible}
+ .stage{height:auto;display:block;page-break-after:always;break-after:page}
+ .slide{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+.s01{padding:0}
+.s01 .top{position:absolute;left:6rem;right:6rem;top:4.5rem;display:flex;justify-content:space-between;align-items:center}
+.s01 .top .tag{font-size:2rem}
+.s01 .badge{font-size:1.8rem}
+.s01 .logo{position:absolute;left:0;right:0;top:15rem;height:17rem;display:flex;justify-content:center;align-items:center}
+.s01 .wm{font-family:var(--wm);font-size:12rem;line-height:1;text-transform:uppercase;white-space:nowrap;color:var(--brand);letter-spacing:0;text-shadow:.6rem .6rem 0 var(--navy)}
+.s01 .ring{position:absolute;width:11rem;height:11rem;left:7rem;top:-3rem;transform:rotate(-8deg)}
+.s01 .cross{position:absolute;width:11rem;height:11rem;right:7rem;bottom:-3.5rem;transform:rotate(6deg)}
+.s01 .lbl{position:absolute;left:50%;top:37rem;margin-left:-19rem;width:38rem;text-align:center;transform:rotate(-4deg);background:var(--pill);color:#fff;font-family:var(--pop);font-weight:700;font-size:3.2rem;line-height:1;padding:1.6rem 0;border-radius:1.2rem;box-shadow:.8rem .8rem 0 var(--navy)}
+
+.s02{display:grid;grid-template-rows:auto minmax(0,1fr);row-gap:2.5rem}
+.s02 h2{margin:0;white-space:nowrap}
+.s02 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:3.5rem;min-height:0;padding-bottom:1.6rem}
+.s02 .c{min-height:0;overflow:hidden;border:.4rem solid var(--navy);border-radius:1.8rem;box-shadow:.8rem .8rem 0 var(--navy);padding:1.8rem 1.8rem;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.2rem}
+.s02 .c svg{width:14rem;height:14rem;flex:none}
+.s02 .c h3{font-size:3rem;line-height:1.05;color:var(--navy)}
+.s02 .c p{font-size:1.8rem;line-height:1.3;font-weight:600;color:var(--ink)}
+.s02 .c1{background:var(--brand);transform:rotate(-1deg)}
+.s02 .c1 h3,.s02 .c1 p{color:#fff}
+.s02 .c2{background:var(--ice);transform:rotate(.8deg)}
+.s02 .c3{background:#fff;transform:rotate(-.6deg)}
+
+.s03{display:grid;grid-template-rows:auto minmax(0,1fr) auto;row-gap:1.6rem}
+.s03 h2{margin:0;white-space:nowrap}
+.s03 .rows{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));row-gap:.8rem;min-height:0}
+.s03 .r{display:grid;grid-template-columns:44rem minmax(0,1fr);column-gap:3rem;align-items:center;min-height:0;overflow:hidden;border-bottom:.2rem dashed rgba(255,255,255,.25)}
+.s03 .n{font-family:var(--disp);font-size:9rem;line-height:1;color:#fff;white-space:nowrap}
+.s03 .n small{font-size:4rem;color:var(--co);margin-left:.8rem}
+.s03 .d p{font-size:2.2rem;line-height:1.25;font-weight:700;color:#fff}
+.s03 .d span{display:block;margin-top:.5rem;font-size:1.4rem;line-height:1.2;color:rgba(255,255,255,.65)}
+.s03 .strip{justify-self:start;margin-bottom:.4rem;background:var(--co);color:var(--navy);font-family:var(--disp);text-transform:uppercase;font-size:2.2rem;line-height:1;padding:1.2rem 2.4rem;border-radius:99rem;white-space:nowrap}
+
+.s04{display:grid;grid-template-rows:auto minmax(0,1fr);row-gap:2.2rem}
+.s04 h2{margin:0;white-space:nowrap}
+.s04 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:3.5rem;min-height:0;padding-bottom:1.6rem}
+.s04 .c{min-height:0;overflow:hidden;border:.4rem solid var(--navy);border-radius:1.8rem;box-shadow:.8rem .8rem 0 var(--navy);padding:1.6rem 1.8rem;display:flex;flex-direction:column;gap:1rem}
+.s04 .c1{background:#fff;transform:rotate(-1deg)}
+.s04 .c2{background:var(--ice);transform:rotate(.8deg)}
+.s04 .c3{background:#fff;transform:rotate(-.7deg)}
+.s04 .av{width:9.4rem;height:9.4rem;border-radius:50%;border:.4rem solid var(--navy);background:var(--ice);padding:1.2rem;flex:none;align-self:center;box-shadow:.4rem .4rem 0 var(--navy)}
+.s04 .c2 .av{background:#fff}
+.s04 .c3 .av{background:var(--ice)}
+.s04 .av svg{width:100%;height:100%;display:block}
+.s04 h3{font-size:2.5rem;line-height:1.05;color:var(--navy);text-align:center;height:5.3rem;display:flex;align-items:center;justify-content:center}
+.s04 .k b{display:inline-block;font-family:var(--pop);font-weight:700;font-size:1.3rem;letter-spacing:.1em;text-transform:uppercase;color:var(--co);line-height:1.2}
+.s04 .k.bp b{color:var(--brand)}
+.s04 .k p{font-size:1.7rem;line-height:1.25;font-weight:600;color:var(--ink);margin-top:.3rem}
+
+.s05{display:grid;grid-template-rows:auto minmax(0,1fr) auto;row-gap:1.5rem}
+.s05 h2{font-size:3.4rem;margin:0;white-space:nowrap}
+.s05 .row{display:grid;grid-template-columns:19rem 4rem 19rem 4rem 19rem 4rem 19rem;min-height:0;overflow:hidden;align-content:center}
+.s05 .st{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.s05 .card{width:19rem;height:17rem;background:#fff;border:.4rem solid var(--navy);border-radius:1.6rem;box-shadow:.8rem .8rem 0 var(--navy);padding:1.2rem 1rem;display:flex;align-items:center;overflow:hidden}
+.s05 .st:nth-child(odd) .card{transform:rotate(-1deg)}
+.s05 .st:nth-child(even) .card{transform:rotate(1deg)}
+.s05 h3{font-size:2.6rem;color:var(--brand);margin-top:2rem;line-height:1}
+.s05 .st p{font-size:1.8rem;font-weight:600;line-height:1.2;margin-top:.8rem;color:var(--navy);max-width:18rem}
+.s05 .ar{width:4rem;height:2rem;align-self:start;margin-top:7.5rem;overflow:visible}
+.s05 .seal{justify-self:center;display:flex;align-items:center;gap:1.6rem;background:var(--navy);color:#fff;font-family:var(--disp);text-transform:uppercase;font-size:2.1rem;padding:1.2rem 3rem;border-radius:99rem;border:.4rem solid var(--navy);box-shadow:.5rem .5rem 0 var(--co);margin-bottom:1.5rem;transform:rotate(-1deg)}
+.s05 .seal i{width:1.2rem;height:1.2rem;border-radius:50%;background:var(--co)}
+
+.s06{display:grid;grid-template-rows:auto minmax(0,1fr);row-gap:1.5rem}
+.s06 h2{font-size:3.6rem;margin:0}
+.s06 .body{display:grid;grid-template-columns:minmax(0,1fr) 39rem;column-gap:4rem;min-height:0;overflow:hidden}
+.s06 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));row-gap:1rem;min-height:0}
+.s06 .steps li{display:flex;align-items:center;gap:1.8rem;background:rgba(255,255,255,.07);border:.3rem solid rgba(255,255,255,.25);border-radius:1.4rem;padding:0 2rem 0 1.4rem;min-height:0;overflow:hidden}
+.s06 .n{flex:none;width:4.6rem;height:4.6rem;border-radius:50%;background:var(--co);color:var(--navy);font-family:var(--disp);font-weight:400;font-size:2.4rem;display:grid;place-items:center;border:.3rem solid #fff}
+.s06 .steps svg{flex:none;width:4.4rem;height:4.4rem}
+.s06 .steps span{font-size:2.2rem;font-weight:700;line-height:1.15;color:#fff}
+.s06 .plan{width:39rem;height:39rem;align-self:center;filter:drop-shadow(.8rem .8rem 0 rgba(0,0,0,.45))}
+
+.s07{display:grid;grid-template-rows:auto minmax(0,1fr);row-gap:1.5rem}
+.s07 h2{font-size:3.6rem;margin:0}
+.s07 .body{display:grid;grid-template-columns:30rem minmax(0,1fr);column-gap:6rem;min-height:0;overflow:hidden}
+.s07 .ph{display:flex;justify-content:center;align-items:center;min-height:0}
+.s07 .ph svg{height:40rem;width:20rem;transform:rotate(-1.5deg);filter:drop-shadow(.8rem .8rem 0 rgba(10,31,68,.9))}
+.s07 .list{display:grid;grid-template-rows:repeat(4,minmax(0,1fr)) 3rem;row-gap:1.2rem;min-height:0;padding:.4rem .8rem .4rem 0}
+.s07 .it{display:flex;align-items:center;gap:2rem;background:#fff;border:.4rem solid var(--navy);border-radius:1.6rem;box-shadow:.6rem .6rem 0 var(--navy);padding:0 2.4rem 0 1.8rem;min-height:0;overflow:hidden}
+.s07 .it:nth-child(odd){transform:rotate(-.6deg)}
+.s07 .it:nth-child(even){transform:rotate(.6deg)}
+.s07 .it svg{flex:none;width:5.2rem;height:5.2rem}
+.s07 .it h3{font-size:2.4rem;color:var(--brand);line-height:1.1}
+.s07 .it p{font-size:1.8rem;font-weight:600;margin-top:.3rem;color:var(--navy)}
+.s07 .ft{font-size:1.7rem;font-weight:700;color:var(--muted);text-align:right;align-self:end}
+
+.s08{display:grid;grid-template-rows:auto minmax(0,1fr);padding-top:3.6rem;padding-bottom:3rem}
+.s08 h2{margin-top:.4rem}
+.s08 .s08-svg{width:88rem;height:38.72rem;display:block;overflow:visible;align-self:end}
+.s08 .sh{fill:#0a1f44}
+.s08 .t{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:17px;text-anchor:middle}
+.s08 .s{font-family:Inter,system-ui,sans-serif;font-weight:500;font-size:13px;text-anchor:middle}
+.s08 .lb{font-family:Poppins,Inter,sans-serif;font-weight:700;font-size:17px;letter-spacing:.04em}
+.s08 .ar{fill:none;stroke:#0a1f44;stroke-width:3;stroke-linejoin:round}
+.s08 .da{stroke-dasharray:7 6;stroke-width:2.5}
+.s08 .pl{font-family:Poppins,Inter,sans-serif;font-weight:700;font-size:13px;fill:#fff;text-anchor:middle}
+
+.s09{display:grid;grid-template-rows:auto minmax(0,1fr);row-gap:1.4rem}
+.s09 h2{font-size:3.6rem;margin:.6rem 0 0}
+.s09 .body{display:grid;grid-template-columns:54rem 30rem;column-gap:4rem;align-items:center;min-height:0;overflow:hidden}
+.s09 .vf{position:relative;width:54rem;height:30.375rem;border:.5rem solid var(--navy);border-radius:2rem;background:var(--navy);box-shadow:1rem 1rem 0 var(--navy);overflow:hidden;transform:rotate(-.8deg)}
+.s09 .vf video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+.s09 .vt{position:absolute;left:1.4rem;top:1.4rem;background:var(--co);color:var(--navy);font-family:var(--pop);font-weight:700;font-size:1.5rem;letter-spacing:.06em;border:.3rem solid var(--navy);border-radius:99rem;padding:.2rem 1.4rem;pointer-events:none}
+.s09 .st{display:grid;grid-template-rows:repeat(3,1fr);row-gap:1.6rem;align-self:stretch;min-height:0;padding:1rem 0}
+.s09 .st>div{border:.4rem solid var(--navy);border-radius:2rem;background:#fff;box-shadow:.7rem .7rem 0 var(--navy);padding:1.2rem 2rem;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden}
+.s09 .st>div:nth-child(2){background:var(--brand);color:#fff}
+.s09 .st b{font-family:var(--disp);font-weight:400;font-size:5.6rem;line-height:1;color:var(--co)}
+.s09 .st>div:nth-child(2) b{color:#fff}
+.s09 .st span{font-size:1.7rem;font-weight:600;line-height:1.25;margin-top:.5rem;color:var(--navy)}
+.s09 .st>div:nth-child(2) span{color:rgba(255,255,255,.9)}
+
+.s10{display:grid;grid-template-rows:auto minmax(0,1fr);padding-top:3.6rem;padding-bottom:3rem}
+.s10 h2{margin-top:.4rem}
+.s10 .s10-svg{width:88rem;height:38.72rem;display:block;overflow:visible;align-self:end}
+.s10 .sh{fill:#0a1f44}
+.s10 .t{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:17px;text-anchor:middle}
+.s10 .s{font-family:Inter,system-ui,sans-serif;font-weight:500;font-size:13px;text-anchor:middle}
+.s10 .lb{font-family:Poppins,Inter,sans-serif;font-weight:700;font-size:17px;letter-spacing:.14em}
+.s10 .ar{fill:none;stroke:#0a1f44;stroke-width:3;stroke-linejoin:round}
+.s10 .da{stroke-dasharray:7 6;stroke-width:2.5}
+
+.s11{display:grid;grid-template-rows:auto minmax(0,1fr) auto;row-gap:1.5rem;background-color:#fff;background-image:linear-gradient(#e6edf7 .15rem,transparent .15rem),linear-gradient(90deg,#e6edf7 .15rem,transparent .15rem);background-size:5.6rem 5.6rem}
+.s11 h2{font-size:3.6rem;margin:0}
+.s11 .lanes{display:grid;grid-template-rows:1fr 1fr;row-gap:2rem;min-height:0;overflow:hidden;align-content:center}
+.s11 .lane{display:grid;grid-template-rows:auto 11rem;row-gap:.9rem;min-height:0}
+.s11 .lb{display:flex;align-items:center;gap:1.2rem}
+.s11 .lb span{font-family:var(--disp);text-transform:uppercase;font-size:2rem;color:var(--navy)}
+.s11 .lb em{font-style:normal;font-family:var(--pop);font-weight:700;font-size:1.5rem;letter-spacing:.1em;background:var(--navy);color:#fff;border-radius:99rem;padding:.3rem 1.3rem}
+.s11 .lane.b .lb em{background:var(--co);color:var(--navy)}
+.s11 .rw{display:grid;grid-template-columns:18rem 5rem 18rem 5rem 18rem 5rem 18rem;align-items:center;min-height:0}
+.s11 .c{position:relative;display:flex;align-items:center;gap:1.2rem;height:100%;background:#fff;border:.4rem solid var(--navy);border-radius:1.6rem;box-shadow:.6rem .6rem 0 var(--navy);padding:0 1.2rem 0 1.4rem;overflow:hidden;min-width:0}
+.s11 .lane.b .c{background:var(--ice)}
+.s11 .c svg{flex:none;width:4.4rem;height:4.4rem}
+.s11 .c span{font-size:1.7rem;font-weight:700;line-height:1.2;color:var(--navy)}
+.s11 .n{position:absolute;left:.5rem;top:.5rem;width:2.8rem;height:2.8rem;border-radius:50%;background:var(--co);color:var(--navy);font-family:var(--disp);font-weight:400;font-size:1.5rem;display:grid;place-items:center;border:.3rem solid var(--navy)}
+.s11 .c{padding-top:2.4rem}
+.s11 .ar{width:4.6rem;height:2.3rem;place-self:center;overflow:visible}
+.s11 .seal{justify-self:center;background:var(--navy);color:#fff;font-family:var(--disp);text-transform:uppercase;font-size:1.5rem;padding:1rem 2.8rem;border-radius:99rem;box-shadow:.5rem .5rem 0 var(--co);margin-bottom:1.2rem;transform:rotate(-1deg)}
+
+.s12{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:2rem}
+.s12 .cols{display:grid;grid-template-columns:1fr 1fr;gap:4rem;min-height:0}
+.s12 .box{border:.4rem solid #fff;border-radius:1.2rem;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 .5rem,transparent .5rem 2.4rem);box-shadow:.8rem .8rem 0 var(--brand);padding:2rem 2.2rem;display:flex;flex-direction:column;gap:1.8rem;overflow:hidden;min-height:0;transform:rotate(-.6deg)}
+.s12 .box.b2{transform:rotate(.6deg)}
+.s12 .top{display:flex;align-items:center;gap:1.4rem}
+.s12 .ic{width:5.6rem;height:auto;flex:none}
+.s12 h3{font-size:2.8rem;color:#fff;line-height:1}
+.s12 .cmd{background:#000;color:#7dffb0;font-family:Menlo,Consolas,monospace;font-weight:700;font-size:1.9rem;border-radius:.8rem;padding:1.4rem 1.6rem;border:.2rem solid var(--co);white-space:nowrap;overflow:hidden}
+.s12 .chips{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.s12 .chips span{background:var(--ice);color:var(--navy);font-weight:800;font-size:1.7rem;border-radius:99rem;padding:.9rem 1.2rem;text-align:center;white-space:nowrap;overflow:hidden}
+.s12 .band{background:var(--co);color:var(--navy);font-family:var(--disp);text-transform:uppercase;font-size:2.4rem;text-align:center;padding:1.2rem 2rem;border-radius:.8rem;transform:rotate(-.5deg);margin-bottom:1.4rem}
+
+.s13{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:1.6rem}
+.s13 .chips{display:flex;gap:1.2rem;margin-top:.4rem}
+.s13 .chips span{background:#fff;border:.3rem solid var(--navy);color:var(--navy);font-weight:800;font-size:1.7rem;border-radius:99rem;padding:.6rem 1.8rem;white-space:nowrap}
+.s13 .chips .ref{background:var(--navy);color:#fff}
+.s13 .cards{display:grid;grid-template-columns:1fr 1fr;gap:4rem;min-height:0}
+.s13 .card{background:#fff;border:.4rem solid var(--navy);border-radius:1.6rem;box-shadow:.8rem .8rem 0 var(--navy);display:flex;align-items:center;gap:2rem;padding:1.6rem 2rem;overflow:hidden;min-height:0;transform:rotate(-.8deg)}
+.s13 .card.c2{transform:rotate(.8deg)}
+.s13 .ic{width:9rem;height:9rem;flex:none}
+.s13 .tx{min-width:0}
+.s13 .verb{display:inline-block;background:var(--co);color:var(--navy);font-family:var(--pop);font-weight:700;font-size:1.6rem;letter-spacing:.1em;text-transform:uppercase;padding:.3rem 1.2rem;border-radius:99rem}
+.s13 h3{font-size:3.6rem;color:var(--navy);line-height:1.1;margin:.6rem 0 .8rem}
+.s13 ul{list-style:none;margin:0;padding:0;font-size:1.8rem;font-weight:600;line-height:1.5}
+.s13 li:before{content:"";display:inline-block;width:.9rem;height:.9rem;border-radius:50%;background:var(--brand);margin-right:1rem}
+.s13 .bot{display:grid;grid-template-columns:1fr 1fr;height:9rem}
+.s13 .sealwrap{grid-column:2;display:flex;align-items:center;gap:1.6rem;padding-left:1.5rem;margin-bottom:1.6rem}
+.s13 .arr{width:3.4rem;height:5rem;flex:none}
+.s13 .seal{background:var(--navy);color:#fff;font-family:var(--disp);text-transform:uppercase;font-size:1.9rem;line-height:1.2;padding:1.2rem 2rem;border-radius:99rem;border:.3rem dashed var(--co);transform:rotate(-1.5deg)}
+
+.s14{display:grid;grid-template-rows:auto minmax(0,1fr);row-gap:2rem}
+.s14 h2{font-size:3.6rem;margin:.6rem 0 0;white-space:nowrap}
+.s14 .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:1.8rem 2.6rem;min-height:0;overflow:hidden;padding:0 .8rem .8rem 0}
+.s14 .k{display:flex;align-items:center;gap:2rem;min-height:0;overflow:hidden;background:#fff;border:.4rem solid var(--navy);border-radius:1.8rem;box-shadow:.7rem .7rem 0 var(--navy);padding:1.4rem 2rem}
+.s14 .k:nth-child(4n+2),.s14 .k:nth-child(4n+3){background:var(--ice)}
+.s14 .i{flex:none;width:6rem;height:6rem;display:grid;place-items:center}
+.s14 .i svg{width:6rem;height:6rem;display:block}
+.s14 .tx{min-width:0}
+.s14 h3{font-size:1.9rem;line-height:1.1;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s14 p{font-size:1.7rem;font-weight:600;line-height:1.3;color:var(--ink);margin-top:.5rem}
+
+.s15{display:grid;grid-template-rows:auto minmax(0,1fr);gap:2rem}
+.s15 .cols{display:grid;grid-template-columns:1fr 1fr;gap:4rem;min-height:0;padding-bottom:1rem}
+.s15 .col{background:#fff;border:.4rem solid var(--navy);border-radius:1.6rem;box-shadow:.8rem .8rem 0 var(--navy);padding:1.6rem 2rem;display:flex;flex-direction:column;gap:.9rem;overflow:hidden;min-height:0;transform:rotate(-.7deg);color:var(--navy)}
+.s15 .col.blue{background:var(--brand);color:#fff;transform:rotate(.7deg)}
+.s15 .lab{font-family:var(--disp);text-transform:uppercase;font-size:2.4rem;line-height:1.1;margin-bottom:.4rem;color:var(--co)}
+.s15 .it{flex:1;min-height:0;display:flex;align-items:center;gap:1.6rem;font-size:2rem;font-weight:700;line-height:1.15;color:var(--ink);background:var(--ice);border-radius:1rem;padding:.4rem 1.4rem}
+.s15 .blue .it{background:rgba(255,255,255,.12);color:#fff}
+.s15 .it svg{width:4.6rem;height:4.6rem;flex:none;color:var(--brand)}
+.s15 .blue .it svg{color:#fff}
+
+.s16{display:grid;grid-template-rows:auto minmax(0,1fr);row-gap:1.4rem}
+.s16 h2{font-size:3.6rem;margin:.6rem 0 0}
+.s16 .stage13{min-height:0;display:grid;place-items:center;overflow:hidden}
+.s16 .vid{width:68rem;height:38.25rem;border:.5rem solid var(--navy);border-radius:2.4rem;background:var(--navy);box-shadow:1rem 1rem 0 var(--navy);display:grid;place-items:center;position:relative;overflow:hidden;
+background-image:linear-gradient(rgba(255,255,255,.07) .2rem,transparent .2rem),linear-gradient(90deg,rgba(255,255,255,.07) .2rem,transparent .2rem);background-size:5.6rem 5.6rem}
+.s16 .play{width:14rem;height:14rem}
+
+.s17{display:grid;grid-template-rows:auto minmax(0,1fr);row-gap:2rem}
+.s17 h2{font-size:3.6rem;margin:.6rem 0 0;white-space:nowrap}
+.s17 .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:1.8rem 2.6rem;min-height:0;overflow:hidden;padding:0 .8rem .8rem 0}
+.s17 .k{display:flex;align-items:center;gap:2rem;min-height:0;overflow:hidden;background:rgba(255,255,255,.07);border:.4rem solid #fff;border-radius:1.8rem;box-shadow:.7rem .7rem 0 rgba(0,0,0,.45);padding:1.4rem 2rem}
+.s17 .i{flex:none;width:6rem;height:6rem;display:grid;place-items:center}
+.s17 .i svg{width:6rem;height:6rem;display:block}
+.s17 .tx{min-width:0}
+.s17 h3{font-size:1.9rem;line-height:1.1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s17 p{font-size:1.7rem;font-weight:600;line-height:1.3;color:rgba(255,255,255,.85);margin-top:.5rem}
+
+.s18{display:grid;grid-template-rows:auto minmax(0,1fr);gap:2.4rem}
+.s18 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5rem;min-height:0;padding:1rem 1rem 2rem 0}
+.s18 .card{position:relative;background:#fff;border:.4rem solid var(--navy);border-radius:1.6rem;box-shadow:.8rem .8rem 0 var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.4rem;padding:2rem 1.8rem;overflow:hidden;min-height:0;transform:rotate(-1deg)}
+.s18 .card.c2{transform:rotate(1deg)}
+.s18 .card svg{width:11rem;height:11rem;flex:none}
+.s18 h3{font-size:3.2rem;color:var(--navy);line-height:1}
+.s18 p{font-size:2rem;font-weight:700;line-height:1.25;color:var(--ink)}
+.s18 .n{position:absolute;top:1.2rem;left:1.2rem;width:4rem;height:4rem;border-radius:50%;background:var(--co);color:var(--navy);display:grid;place-items:center;font-family:var(--disp);font-weight:400;font-size:2.2rem}
+
+.s19{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6rem;text-align:center}
+.s19 .logo{position:relative;display:inline-block;padding-right:5rem}
+.s19 .logo span{font-family:var(--wm);font-size:11rem;line-height:1.1;text-transform:uppercase;color:var(--brand);letter-spacing:0;text-shadow:.5rem .5rem 0 var(--navy);white-space:nowrap;display:block;max-width:80rem}
+.s19 .cross{position:absolute;right:0;top:-1rem;width:7rem;height:7rem;transform:rotate(12deg);filter:drop-shadow(.4rem .4rem 0 var(--navy))}
+.s19 .ask{background:var(--navy);color:#fff;font-family:var(--disp);text-transform:uppercase;font-size:3.8rem;padding:1.2rem 3.2rem;border-radius:.8rem;transform:rotate(-3deg);box-shadow:.6rem .6rem 0 var(--co)}
+.s19 .names{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2rem;max-width:84rem;margin-top:1rem}
+.s19 .names span{background:#fff;border:.3rem solid var(--navy);border-radius:99rem;padding:.6rem 1.6rem;font-weight:800;font-size:1.7rem;color:var(--navy);white-space:nowrap}
+.s19 .url{font-size:1.7rem;font-weight:600;color:var(--muted)}
+</style></head><body>
+<div class="deck">
+<div class="stage"><section class="slide s01 paper">
+<div class="top"><span class="tag">Projeto 6</span><span class="badge"><b>CESAR School</b>GP16</span></div>
+<div class="logo">
+<svg class="ring" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round"><defs><path id="s01-rp" fill-rule="evenodd" d="M100 36a64 64 0 1 0 .1 0zM100 74a26 26 0 1 1-.1 0z"/></defs><use href="#s01-rp" x="6" y="6" fill="#000" stroke="#000" stroke-width="7"/><use href="#s01-rp" fill="#5C6B80" stroke="#000" stroke-width="7"/><path d="M54 80a50 50 0 0 1 24-26" fill="none" stroke="#fff" stroke-width="7"/></svg>
+<span class="wm">BluePoint</span>
+<svg class="cross" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" fill="none"><path d="M56 56L150 150M150 56L56 150" stroke="#000" stroke-width="46"/><path d="M50 50L144 144M144 50L50 144" stroke="#000" stroke-width="46"/><path d="M50 50L144 144M144 50L50 144" stroke="#5C6B80" stroke-width="32"/><path d="M69 59L89 79" stroke="#fff" stroke-width="7"/></svg>
+</div>
+<div class="lbl">Localização Indoor</div>
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s02 paper">
+<h2>Três perguntas, uma dor</h2>
+<div class="row">
+<article class="c c1">
+<svg viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round"><path d="M54 95C54 95 22 63 22 40a30 30 0 0 1 60 0C82 63 54 95 54 95z" fill="#000"/><path d="M50 91C50 91 18 59 18 36a30 30 0 0 1 60 0C78 59 50 91 50 91z" fill="#fff" stroke="#0a1f44" stroke-width="4"/><text x="48" y="50" text-anchor="middle" font-family="Archivo Black,Arial Black,sans-serif" font-size="40" fill="#ff6b4a">?</text></svg>
+<h3>Onde<br>estou?</h3><p>O GPS perde o sinal lá dentro.</p></article>
+<article class="c c2">
+<svg viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M50 92V62Q50 46 28 30M50 62Q50 46 72 30" stroke="#143f8c" stroke-width="9"/><path d="M16 16L38 20L22 38z M84 16L62 20L78 38z" fill="#ff6b4a" stroke="#0a1f44" stroke-width="4"/><circle cx="50" cy="92" r="6" fill="#0a1f44"/></svg>
+<h3>Como<br>chego lá?</h3><p>Achar a loja vira tentativa e erro.</p></article>
+<article class="c c3">
+<svg viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round"><path d="M22 52L30 32H66L78 52z" fill="#eaf2ff" stroke="#0a1f44" stroke-width="4"/><rect x="8" y="50" width="86" height="28" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="4"/><circle cx="30" cy="80" r="10" fill="#0a1f44"/><circle cx="72" cy="80" r="10" fill="#0a1f44"/><circle cx="30" cy="80" r="4" fill="#eaf2ff"/><circle cx="72" cy="80" r="4" fill="#eaf2ff"/><circle cx="86" cy="62" r="4" fill="#ff6b4a"/><text x="56" y="26" text-anchor="middle" font-family="Archivo Black,Arial Black,sans-serif" font-size="24" fill="#ff6b4a">?</text></svg>
+<h3>Onde<br>deixei?</h3><p>Voltar ao carro é um teste de memória.</p></article>
+</div>
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s03 dark">
+<h2 class="wh">A dor tem número</h2>
+<div class="rows">
+<div class="r"><div class="n">33,7<small>%</small></div><div class="d"><p>esquecem onde estacionaram, ao menos 1× por mês</p><span>Nissan UK</span></div></div>
+<div class="r"><div class="n">31,8<small>min</small></div><div class="d"><p>por semana, por funcionário, ajudando alguém a se localizar</p><span>Hospitais dos EUA</span></div></div>
+<div class="r"><div class="n">44<small>%</small></div><div class="d"><p>relatam incivilidade de usuários perdidos</p><span>Jamshidi et al., 2025</span></div></div>
+</div>
+<div class="strip">Quem paga a conta é quem opera o espaço.</div>
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s04 paper">
+<h2>Para quem é</h2>
+<div class="row">
+<article class="c c1"><div class="av"><svg viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round"><path d="M22 52L30 32H66L78 52z" fill="#eaf2ff" stroke="#0a1f44" stroke-width="4"/><rect x="8" y="50" width="86" height="28" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="4"/><circle cx="30" cy="80" r="10" fill="#0a1f44"/><circle cx="72" cy="80" r="10" fill="#0a1f44"/><circle cx="86" cy="62" r="4" fill="#ff6b4a"/></svg></div><h3>Motorista</h3><div class="k"><b>Dor</b><p>esquece onde parou (~13 min de busca)</p></div><div class="k bp"><b>Com o BluePoint</b><p>marca o local e volta até ele</p></div></article>
+<article class="c c2"><div class="av"><svg viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round"><path d="M34 38V30a16 16 0 0 1 32 0v8" fill="none" stroke="#0a1f44" stroke-width="5"/><path d="M20 38H80L86 92H14z" fill="#ff6b4a" stroke="#0a1f44" stroke-width="4"/><path d="M38 52Q50 66 62 52" fill="none" stroke="#0a1f44" stroke-width="4"/></svg></div><h3>Visitante</h3><div class="k"><b>Dor</b><p>anda em círculos, sente ansiedade</p></div><div class="k bp"><b>Com o BluePoint</b><p>vê a própria posição, sem parear</p></div></article>
+<article class="c c3"><div class="av"><svg viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="14" width="80" height="58" rx="7" fill="#fff" stroke="#0a1f44" stroke-width="4"/><rect x="24" y="44" width="12" height="18" fill="#143f8c"/><rect x="44" y="32" width="12" height="30" fill="#143f8c"/><rect x="64" y="24" width="12" height="38" fill="#ff6b4a"/><path d="M50 72V86M32 88H68" stroke="#0a1f44" stroke-width="5" fill="none"/></svg></div><h3>Gestor do espaço</h3><div class="k"><b>Dor</b><p>equipe gasta ~32 min/semana orientando, sem dados</p></div><div class="k bp"><b>Com o BluePoint</b><p>mapa ao vivo e painéis de ocupação</p></div></article>
+</div>
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s05 paper">
+<h2>O espaço ajuda a se localizar</h2>
+<div class="row">
+ <div class="st"><div class="card"><svg viewBox="0 0 200 170" class="stk">
+<g fill="none" stroke="#ff6b4a" stroke-width="6" stroke-linecap="round"><path d="M110.3 25.7A16 16 0 0 1 110.3 50.3"/><path d="M118 16.6A28 28 0 0 1 118 59.4" opacity=".7"/><path d="M89.7 25.7A16 16 0 0 0 89.7 50.3"/><path d="M82 16.6A28 28 0 0 0 82 59.4" opacity=".7"/></g>
+<path d="M100 74V50" fill="none" stroke="#0a1f44" stroke-width="6" stroke-linecap="round"/>
+<circle cx="100" cy="38" r="8" fill="#ff6b4a" stroke="#0a1f44" stroke-width="5"/>
+<g stroke="#0a1f44" stroke-width="5" stroke-linecap="round"><path d="M36 96h12M36 114h12M36 132h12M152 96h12M152 114h12M152 132h12"/></g>
+<rect x="48" y="74" width="104" height="80" rx="12" fill="#143f8c" stroke="#0a1f44" stroke-width="6"/>
+<rect x="74" y="94" width="52" height="40" rx="6" fill="#eaf2ff"/>
+<path d="M84 108h32M84 120h20" stroke="#143f8c" stroke-width="5" stroke-linecap="round"/>
+</svg></div><h3>Beacons</h3><p>anunciam um ID por Bluetooth</p></div>
+<svg class="ar" viewBox="0 0 60 30"><path d="M3 15H46" stroke="#ff6b4a" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round" fill="none"/><path d="M44 5l12 10-12 10" fill="none" stroke="#ff6b4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="st"><div class="card"><svg viewBox="0 0 200 170" class="stk">
+<g fill="none" stroke="#ff6b4a" stroke-width="6" stroke-linecap="round"><path d="M47.3 92A14 14 0 0 1 47.3 74"/><path d="M36.6 101A28 28 0 0 1 36.6 65" opacity=".75"/><path d="M25.8 110A42 42 0 0 1 25.8 56" opacity=".5"/></g>
+<rect x="62" y="14" width="76" height="142" rx="14" fill="#fff" stroke="#0a1f44" stroke-width="6"/>
+<rect x="72" y="32" width="56" height="102" rx="6" fill="#eaf2ff"/>
+<circle cx="100" cy="83" r="6" fill="#143f8c"/>
+<circle cx="100" cy="83" r="14" fill="none" stroke="#143f8c" stroke-width="4" opacity=".5"/>
+<circle cx="100" cy="83" r="24" fill="none" stroke="#143f8c" stroke-width="4" opacity=".3"/>
+<rect x="88" y="20" width="24" height="5" rx="2.5" fill="#0a1f44"/>
+</svg></div><h3>Celular</h3><p>mede a força do sinal</p></div>
+<svg class="ar" viewBox="0 0 60 30"><path d="M3 15H46" stroke="#ff6b4a" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round" fill="none"/><path d="M44 5l12 10-12 10" fill="none" stroke="#ff6b4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="st"><div class="card">
+  <svg viewBox="0 0 200 170" class="stk"><rect x="20" y="30" width="160" height="120" rx="10" fill="#eaf2ff" stroke="#0a1f44" stroke-width="6"/><path d="M20 70H180M20 110H180M73 30V150M127 30V150" stroke="#d5deeb" stroke-width="3"/><g fill="#143f8c" stroke="#0a1f44" stroke-width="4"><rect x="30" y="40" width="16" height="16" rx="3"/><rect x="154" y="40" width="16" height="16" rx="3"/><rect x="30" y="124" width="16" height="16" rx="3"/><rect x="154" y="124" width="16" height="16" rx="3"/></g><ellipse cx="100" cy="132" rx="16" ry="6" fill="#0a1f44" opacity=".25"/><path d="M100 132C78 104 76 94 76 82a24 24 0 0 1 48 0c0 12-2 22-24 50z" fill="#ff6b4a" stroke="#0a1f44" stroke-width="6" stroke-linejoin="round"/><circle cx="100" cy="82" r="9" fill="#fff" stroke="#0a1f44" stroke-width="4"/></svg>
+ </div><h3>Posição</h3><p>calcula onde está (x,&nbsp;y)</p></div>
+<svg class="ar" viewBox="0 0 60 30"><path d="M3 15H46" stroke="#ff6b4a" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round" fill="none"/><path d="M44 5l12 10-12 10" fill="none" stroke="#ff6b4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="st"><div class="card">
+  <svg viewBox="0 0 200 170" class="stk"><path d="M20 40l50-14 60 18 50-14v100l-50 14-60-18-50 14z" fill="#eaf2ff" stroke="#0a1f44" stroke-width="6" stroke-linejoin="round"/><path d="M70 26v100M130 44v100" stroke="#0a1f44" stroke-width="4"/><path d="M34 100l28-20 16 18 22-26" fill="none" stroke="#143f8c" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="128" cy="86" r="24" fill="#ff6b4a" opacity=".3"/><circle cx="128" cy="86" r="13" fill="#ff6b4a" stroke="#0a1f44" stroke-width="5"/></svg>
+ </div><h3>Mapa</h3><p>aparece ao vivo</p></div>
+</div>
+<div class="seal"><span>Sem pareamento</span><i></i><span>Sem GPS</span><i></i><span>Só BLE</span></div>
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s06 dark">
+<h2 class="wh">Do sinal à posição</h2>
+<div class="body">
+<ol class="steps">
+ <li><b class="n">1</b><svg viewBox="0 0 48 48"><path d="M6 34V20M14 34V10M22 34V24M30 34V14M38 34V22M4 40h40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><span>Mediana do sinal (3 s)</span></li>
+ <li><b class="n">2</b><svg viewBox="0 0 48 48"><path d="M6 32h36M6 26v12M42 26v12M15 32v-5M24 32v-8M33 32v-5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M14 14a14 14 0 0 1 20 0" fill="none" stroke="#ff6b4a" stroke-width="4" stroke-linecap="round"/></svg><span>Distância pelo sinal</span></li>
+ <li><b class="n">3</b><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="9" fill="none" stroke="#fff" stroke-width="4"/><path d="M24 4v10M24 34v10M4 24h10M34 24h10" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="24" r="3" fill="#ff6b4a"/></svg><span>Posição por multilateração</span></li>
+ <li><b class="n">4</b><svg viewBox="0 0 48 48"><path d="M4 30l8-14 6 20 8-26 6 24 6-10 6 6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".4"/><path d="M4 28c10-14 16 8 22-4s12-6 18-8" fill="none" stroke="#ff6b4a" stroke-width="4" stroke-linecap="round"/></svg><span>Suavização de velocidade</span></li>
+ </ol>
+<svg viewBox="0 0 340 340" class="plan"><rect x="10" y="10" width="320" height="320" rx="18" fill="#eaf2ff" stroke="#000" stroke-width="6"/><g stroke="#d5deeb" stroke-width="2"><path d="M10 74H330M10 138H330M10 202H330M10 266H330M74 10V330M138 10V330M202 10V330M266 10V330"/></g><g stroke="#143f8c" stroke-width="4" stroke-dasharray="3 10" stroke-linecap="round"><path d="M170 170L60 60M170 170L280 60M170 170L60 280M170 170L280 280"/></g><g fill="none" stroke="#143f8c" stroke-width="3" opacity=".35"><circle cx="170" cy="170" r="52"/><circle cx="170" cy="170" r="96"/></g><g stroke="#000" stroke-width="5"><rect x="42" y="42" width="36" height="36" rx="8" fill="#143f8c"/><rect x="262" y="42" width="36" height="36" rx="8" fill="#143f8c"/><rect x="42" y="262" width="36" height="36" rx="8" fill="#143f8c"/><rect x="262" y="262" width="36" height="36" rx="8" fill="#143f8c"/></g><circle cx="176" cy="176" r="24" fill="#000"/><circle cx="170" cy="170" r="24" fill="#ff6b4a" stroke="#000" stroke-width="6"/><circle cx="170" cy="170" r="8" fill="#fff"/></svg>
+</div>
+
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s07 paper">
+<h2>O app em quatro funções</h2>
+<div class="body">
+<div class="ph">
+<svg viewBox="0 0 200 400"><defs><clipPath id="s07-clip"><rect x="24" y="24" width="152" height="352" rx="20"/></clipPath></defs><rect x="12" y="12" width="176" height="376" rx="30" fill="#0a1f44" stroke="#0a1f44" stroke-width="8"/><rect x="24" y="24" width="152" height="352" rx="20" fill="#eaf2ff"/><rect x="72" y="30" width="56" height="12" rx="6" fill="#0a1f44"/><g fill="none" stroke="#143f8c" stroke-width="3" clip-path="url(#s07-clip)"><circle cx="100" cy="210" r="24" opacity=".7"/><circle cx="100" cy="210" r="46" opacity=".55"/><circle cx="100" cy="210" r="68" opacity=".4"/></g><path d="M100 110V310M36 210H164" stroke="#143f8c" stroke-width="2" opacity=".2" transform="translate(0 0)"/><g stroke="#0a1f44" stroke-width="4"><circle cx="58" cy="150" r="10" fill="#ff6b4a"/><circle cx="148" cy="132" r="10" fill="#ff8a4a"/><circle cx="46" cy="262" r="10" fill="#ff8a4a"/><circle cx="152" cy="280" r="10" fill="#ff6b4a"/></g><g stroke="#143f8c" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"><path d="M100 210L58 150M100 210L148 132M100 210L46 262M100 210L152 280"/></g><circle cx="100" cy="210" r="20" fill="#143f8c" opacity=".25"/><circle cx="100" cy="210" r="11" fill="#2a7bff" stroke="#fff" stroke-width="4"/><rect x="40" y="338" width="120" height="22" rx="11" fill="#0a1f44"/></svg>
+</div>
+<div class="list">
+ <div class="it"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="6" fill="#2a7bff"/><circle cx="24" cy="24" r="14" fill="none" stroke="#143f8c" stroke-width="4"/><path d="M24 2v6M24 40v6M2 24h6M40 24h6" stroke="#143f8c" stroke-width="4" stroke-linecap="round"/></svg><div><h3>Observador</h3><p>vê sua posição ao vivo</p></div></div>
+ <div class="it"><svg viewBox="0 0 48 48"><rect x="12" y="20" width="24" height="22" rx="5" fill="#143f8c"/><path d="M12 12a17 17 0 0 1 24 0M17 17a10 10 0 0 1 14 0" fill="none" stroke="#ff6b4a" stroke-width="4" stroke-linecap="round"/></svg><div><h3>Âncora</h3><p>celular parado que se anuncia</p></div></div>
+ <div class="it"><svg viewBox="0 0 48 48"><path d="M24 44C12 30 10 24 10 18a14 14 0 0 1 28 0c0 6-2 12-14 26z" fill="#ff6b4a" stroke="#0a1f44" stroke-width="4" stroke-linejoin="round"/><circle cx="24" cy="18" r="5" fill="#fff"/></svg><div><h3>Locais salvos</h3><p>volta até o ponto marcado</p></div></div>
+ <div class="it"><svg viewBox="0 0 48 48"><rect x="3" y="12" width="17" height="30" rx="4" fill="#fff" stroke="#143f8c" stroke-width="4"/><rect x="28" y="6" width="17" height="30" rx="4" fill="#fff" stroke="#143f8c" stroke-width="4"/><path d="M22 24h4" stroke="#ff6b4a" stroke-width="4" stroke-linecap="round"/></svg><div><h3>UWB</h3><p>dois iPhones se encontram</p></div></div>
+ <div class="ft">iOS e Android, mesma lógica</div>
+</div>
+</div>
+
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s08 paper">
+<div class="s08-hd"><span class="tag">Visão geral</span><h2>Arquitetura de ponta a ponta</h2></div>
+<svg class="s08-svg" viewBox="0 0 1000 440" role="img" aria-label="Arquitetura de ponta a ponta"><defs><marker id="s08-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0a1f44"/></marker></defs><rect x="0" y="0" width="310" height="250" rx="14" fill="#fff" fill-opacity=".85" stroke="#143f8c" stroke-width="3" stroke-dasharray="12 8"/><text x="14" y="23" class="lb" fill="#143f8c">NA SALA</text><rect x="322" y="0" width="678" height="250" rx="14" fill="#fff" fill-opacity=".85" stroke="#0a1f44" stroke-width="3" stroke-dasharray="12 8"/><text x="336" y="23" class="lb" fill="#0a1f44">OPERACIONAL · NUVEM</text><rect x="0" y="270" width="1000" height="170" rx="14" fill="#fff" fill-opacity=".85" stroke="#143f8c" stroke-width="3" stroke-dasharray="12 8"/><text x="14" y="293" class="lb" fill="#143f8c">DEMO DE ML · DOCKER COMPOSE LOCAL</text><rect x="8" y="84" width="90" height="120" rx="9" class="sh"/><rect x="4" y="80" width="90" height="120" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="49.0" y="125.0" class="t" fill="#0a1f44">Beacons</text><text x="49.0" y="145.0" class="s" fill="#0a1f44">4 × ESP32</text><text x="49.0" y="165.0" class="s" fill="#0a1f44">anunciam ID</text><path d="M94 140 H132 V72 H158" class="ar" marker-end="url(#s08-ah)"/><path d="M132 140 V192 H158" class="ar" marker-end="url(#s08-ah)"/><rect x="95.0" y="129" width="36" height="22" rx="11" fill="#ff6b4a" stroke="#0a1f44" stroke-width="2"/><text x="113" y="145" class="pl">BLE</text><rect x="164" y="44" width="140" height="66" rx="9" class="sh"/><rect x="160" y="40" width="140" height="66" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="230.0" y="68.0" class="t" fill="#0a1f44">Celular</text><text x="230.0" y="88.0" class="s" fill="#0a1f44">iOS / Android</text><rect x="168.0" y="95" width="124" height="22" rx="11" fill="#ff6b4a" stroke="#0a1f44" stroke-width="2"/><text x="230" y="111" class="pl">calcula local</text><rect x="164" y="164" width="140" height="66" rx="9" class="sh"/><rect x="160" y="160" width="140" height="66" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="230.0" y="188.0" class="t" fill="#0a1f44">Coletor</text><text x="230.0" y="208.0" class="s" fill="#0a1f44">ESP32 · RSSI bruto</text><path d="M300 72 H556" class="ar" marker-end="url(#s08-ah)"/><rect x="396.0" y="61" width="64" height="22" rx="11" fill="#ff6b4a" stroke="#0a1f44" stroke-width="2"/><text x="428" y="77" class="pl">HTTPS</text><text x="428" y="98" class="s" fill="#0a1f44">chave X-API-Key</text><path d="M300 192 H368" class="ar" marker-end="url(#s08-ah)"/><rect x="308.0" y="181" width="52" height="22" rx="11" fill="#ff6b4a" stroke="#0a1f44" stroke-width="2"/><text x="334" y="197" class="pl">MQTT</text><rect x="374" y="166" width="120" height="60" rx="9" class="sh"/><rect x="370" y="162" width="120" height="60" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="430.0" y="198.0" class="t" fill="#0a1f44">Mosquitto</text><path d="M490 192 H558" class="ar" marker-end="url(#s08-ah)"/><rect x="564" y="54" width="134" height="172" rx="9" class="sh"/><rect x="560" y="50" width="134" height="172" rx="9" fill="#dde4ee" stroke="#0a1f44" stroke-width="3"/><text x="627.0" y="121.0" class="t" fill="#0a1f44">API FastAPI</text><text x="627.0" y="141.0" class="s" fill="#0a1f44">+ consumidor</text><text x="627.0" y="161.0" class="s" fill="#0a1f44">MQTT interno</text><path d="M694 136 H736" class="ar" marker-end="url(#s08-ah)"/><rect x="742" y="104" width="110" height="72" rx="9" class="sh"/><rect x="738" y="100" width="110" height="72" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="793.0" y="142.0" class="t" fill="#0a1f44">PostgreSQL</text><path d="M848 136 H862 V78 H876" class="ar" marker-end="url(#s08-ah)"/><path d="M862 136 V190 H876" class="ar" marker-end="url(#s08-ah)"/><rect x="882" y="44" width="112" height="76" rx="9" class="sh"/><rect x="878" y="40" width="112" height="76" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="934.0" y="73.0" class="t" fill="#0a1f44">Mapa</text><text x="934.0" y="93.0" class="s" fill="#0a1f44">ao vivo · SSE</text><rect x="882" y="156" width="112" height="76" rx="9" class="sh"/><rect x="878" y="152" width="112" height="76" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="934.0" y="196.0" class="t" fill="#0a1f44">Grafana</text><rect x="16" y="318" width="136" height="58" rx="9" class="sh"/><rect x="12" y="314" width="136" height="58" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="80.0" y="338.0" class="t" fill="#fff">Produtor</text><text x="80.0" y="358.0" class="s" fill="#fff">simulado</text><rect x="184" y="318" width="136" height="58" rx="9" class="sh"/><rect x="180" y="314" width="136" height="58" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="248.0" y="338.0" class="t" fill="#fff">Mosquitto</text><text x="248.0" y="358.0" class="s" fill="#fff">broker MQTT</text><rect x="352" y="318" width="136" height="58" rx="9" class="sh"/><rect x="348" y="314" width="136" height="58" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="416.0" y="338.0" class="t" fill="#fff">Consumidor</text><text x="416.0" y="358.0" class="s" fill="#fff">janelas de 3 s</text><rect x="520" y="318" width="136" height="58" rx="9" class="sh"/><rect x="516" y="314" width="136" height="58" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="584.0" y="338.0" class="t" fill="#fff">PostgreSQL</text><text x="584.0" y="358.0" class="s" fill="#fff">leituras</text><rect x="688" y="318" width="136" height="58" rx="9" class="sh"/><rect x="684" y="314" width="136" height="58" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="752.0" y="338.0" class="t" fill="#fff">Random Forest</text><text x="752.0" y="358.0" class="s" fill="#fff">modelo do MLflow</text><rect x="856" y="318" width="136" height="58" rx="9" class="sh"/><rect x="852" y="314" width="136" height="58" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="920.0" y="338.0" class="t" fill="#fff">API /ml</text><text x="920.0" y="358.0" class="s" fill="#fff">+ dashboard</text><path d="M148 343 H178" class="ar" marker-end="url(#s08-ah)"/><path d="M316 343 H346" class="ar" marker-end="url(#s08-ah)"/><path d="M484 343 H514" class="ar" marker-end="url(#s08-ah)"/><path d="M652 343 H682" class="ar" marker-end="url(#s08-ah)"/><path d="M820 343 H850" class="ar" marker-end="url(#s08-ah)"/><rect x="660.0" y="303" width="184" height="22" rx="11" fill="#ff6b4a" stroke="#0a1f44" stroke-width="2"/><text x="752" y="319" class="pl">previsão no servidor</text><rect x="16" y="396" width="290" height="38" rx="9" class="sh"/><rect x="12" y="392" width="290" height="38" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="157.0" y="417.0" class="t" fill="#0a1f44">67 gravações rotuladas</text><rect x="338" y="396" width="310" height="38" rx="9" class="sh"/><rect x="334" y="392" width="310" height="38" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="489.0" y="417.0" class="t" fill="#0a1f44">Airflow · DAGs treino e lote</text><rect x="680" y="396" width="314" height="38" rx="9" class="sh"/><rect x="676" y="392" width="314" height="38" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="833.0" y="417.0" class="t" fill="#0a1f44">MLflow · experimentos e modelo</text><path d="M302 411 H332" class="ar" marker-end="url(#s08-ah)"/><path d="M644 411 H674" class="ar" marker-end="url(#s08-ah)"/><path d="M752 392 V374" class="ar da" marker-end="url(#s08-ah)"/></svg>
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s09 paper">
+<div class="hd"><span class="tag">Coleta de dados</span><h2>Como coletamos os dados</h2></div>
+<div class="body">
+<div class="vf"><video src="video-coleta.mp4" poster="poster-coleta.jpg" controls muted loop playsinline preload="metadata"></video><span class="vt">Vídeo · 10 s</span></div>
+<div class="st">
+<div><b>67</b><span>gravações rotuladas, com a posição (x, y) conhecida</span></div>
+<div><b>2 dias</b><span>25/11 para treino e 26/11 para teste</span></div>
+<div><b>6</b><span>rotas de caminhada com os beacons</span></div>
+</div>
+</div>
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s10 paper">
+<div class="s10-hd"><span class="tag">Aprendizado de máquina</span><h2>Do dado rotulado à previsão</h2></div>
+<svg class="s10-svg" viewBox="0 0 1000 440" role="img" aria-label="Do dado rotulado à previsão"><defs><marker id="s10-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0a1f44"/></marker></defs><rect x="160" y="2" width="838" height="436" rx="14" fill="#fff" fill-opacity=".85" stroke="#0a1f44" stroke-width="3" stroke-dasharray="12 8"/><text x="176" y="27" class="lb" fill="#0a1f44">DOCKER</text><text x="0" y="27" class="lb" fill="#143f8c">01 — ENTRADA</text><rect x="5" y="45" width="130" height="74" rx="9" class="sh"/><rect x="0" y="40" width="130" height="74" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="65.0" y="64" class="t" fill="#0a1f44">Produtor</text><text x="65.0" y="83" class="t" fill="#0a1f44">simulado</text><text x="65.0" y="103" class="s" fill="#0a1f44">dados sintéticos</text><rect x="195" y="45" width="200" height="74" rx="9" class="sh"/><rect x="190" y="40" width="200" height="74" rx="9" fill="#e6defa" stroke="#5b3fb0" stroke-width="3"/><text x="290.0" y="64" class="t" fill="#0a1f44">MQTT / Mosquitto</text><text x="290.0" y="84" class="s" fill="#0a1f44">tracker/+/ml-readings</text><rect x="425" y="45" width="230" height="74" rx="9" class="sh"/><rect x="420" y="40" width="230" height="74" rx="9" fill="#dde4ee" stroke="#0a1f44" stroke-width="3"/><text x="535.0" y="64" class="t" fill="#0a1f44">Consumidor</text><text x="535.0" y="84" class="s" fill="#0a1f44">valida; repetido ignorado</text><text x="535.0" y="101" class="s" fill="#0a1f44">inválida vai p/ dead letter</text><rect x="685" y="45" width="302" height="74" rx="9" class="sh"/><rect x="680" y="40" width="302" height="74" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="831.0" y="64" class="t" fill="#0a1f44">PostgreSQL</text><text x="831.0" y="84" class="s" fill="#0a1f44">janelas de 3 s</text><text x="831.0" y="101" class="s" fill="#0a1f44">mediana de RSSI por beacon</text><path d="M130 77 H188" class="ar" marker-end="url(#s10-ah)"/><path d="M390 77 H418" class="ar" marker-end="url(#s10-ah)"/><path d="M650 77 H678" class="ar" marker-end="url(#s10-ah)"/><path d="M830 114 V132 H174 V363 H188" class="ar" marker-end="url(#s10-ah)"/><text x="190" y="154" class="lb" fill="#143f8c">02 — TREINAMENTO</text><rect x="195" y="169" width="156" height="84" rx="9" class="sh"/><rect x="190" y="164" width="156" height="84" rx="9" fill="#fff" stroke="#143f8c" stroke-width="3" stroke-dasharray="8 5"/><text x="268.0" y="188" class="t" fill="#0a1f44">Dataset D1</text><text x="268.0" y="208" class="s" fill="#0a1f44">67 gravações</text><text x="268.0" y="225" class="s" fill="#0a1f44">rotuladas · arquivos</text><rect x="379" y="169" width="156" height="84" rx="9" class="sh"/><rect x="374" y="164" width="156" height="84" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="452.0" y="188" class="t" fill="#fff">Airflow</text><text x="452.0" y="208" class="s" fill="#fff">DAG de treino</text><text x="452.0" y="225" class="s" fill="#fff">prepara partições</text><rect x="563" y="169" width="200" height="84" rx="9" class="sh"/><rect x="558" y="164" width="200" height="84" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="658.0" y="188" class="t" fill="#fff">Treinamento</text><text x="658.0" y="208" class="s" fill="#fff">KNN · CART · RF · Ridge</text><text x="658.0" y="225" class="s" fill="#fff">Grid Search, 5 folds</text><text x="658.0" y="242" class="s" fill="#fff">(por gravação)</text><rect x="791" y="169" width="196" height="84" rx="9" class="sh"/><rect x="786" y="164" width="196" height="84" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="884.0" y="188" class="t" fill="#fff">MLflow</text><text x="884.0" y="208" class="s" fill="#fff">Experimentos e artefatos</text><text x="884.0" y="225" class="s" fill="#fff">não promove modelo novo</text><path d="M346 206 H372" class="ar da" marker-end="url(#s10-ah)"/><path d="M530 206 H556" class="ar" marker-end="url(#s10-ah)"/><path d="M758 206 H784" class="ar" marker-end="url(#s10-ah)"/><text x="190" y="302" class="lb" fill="#c2391c">03 — INFERÊNCIA</text><rect x="195" y="319" width="182" height="104" rx="9" class="sh"/><rect x="190" y="314" width="182" height="104" rx="9" fill="#ffe3dc" stroke="#c2391c" stroke-width="3"/><text x="281.0" y="338" class="t" fill="#0a1f44">Pipeline de</text><text x="281.0" y="357" class="t" fill="#0a1f44">inferência</text><text x="281.0" y="377" class="s" fill="#0a1f44">Janelas de 3 s</text><text x="281.0" y="394" class="s" fill="#0a1f44">DAG trackerapp_ml_batch</text><rect x="405" y="319" width="180" height="104" rx="9" class="sh"/><rect x="400" y="314" width="180" height="104" rx="9" fill="#ffe3dc" stroke="#c2391c" stroke-width="3"/><text x="490.0" y="338" class="t" fill="#0a1f44">Random Forest</text><text x="490.0" y="358" class="s" fill="#0a1f44">modelo de referência</text><text x="490.0" y="375" class="s" fill="#0a1f44">pacote verificado</text><rect x="613" y="319" width="160" height="104" rx="9" class="sh"/><rect x="608" y="314" width="160" height="104" rx="9" fill="#dde4ee" stroke="#0a1f44" stroke-width="3"/><text x="688.0" y="338" class="t" fill="#0a1f44">API /ml</text><text x="688.0" y="358" class="s" fill="#0a1f44">FastAPI</text><text x="688.0" y="375" class="s" fill="#0a1f44">coordenadas estimadas</text><rect x="801" y="319" width="186" height="104" rx="9" class="sh"/><rect x="796" y="314" width="186" height="104" rx="9" fill="#ffe3dc" stroke="#c2391c" stroke-width="3"/><text x="889.0" y="338" class="t" fill="#0a1f44">Dashboard ML</text><text x="889.0" y="358" class="s" fill="#0a1f44">Visualização das</text><text x="889.0" y="375" class="s" fill="#0a1f44">previsões</text><path d="M372 366 H398" class="ar" marker-end="url(#s10-ah)"/><path d="M580 366 H606" class="ar" marker-end="url(#s10-ah)"/><path d="M768 366 H794" class="ar" marker-end="url(#s10-ah)"/><path d="M884 248 V282 H490 V312" class="ar da" marker-end="url(#s10-ah)"/><text x="687" y="274" class="s" fill="#0a1f44" text-anchor="middle" style="font-weight:700">modelo verificado</text></svg>
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s11 white">
+<h2>Local ou no servidor</h2>
+<div class="lanes"><div class="lane a"><div class="lb"><span>Tudo acontece no celular</span><em>SEM REDE</em></div><div class="rw"><div class="c"><b class="n">1</b><svg viewBox="0 0 48 48"><path d="M24 24V13" fill="none" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="9" r="4" fill="#ff6b4a" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="24" width="32" height="18" rx="5" fill="#143f8c" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="16" y="29" width="16" height="8" rx="2" fill="#eaf2ff"/></svg><span>Beacons anunciam o ID</span></div><svg class="ar" viewBox="0 0 60 30"><path d="M3 15H46" stroke="#ff6b4a" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round" fill="none"/><path d="M44 5l12 10-12 10" fill="none" stroke="#ff6b4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="c"><b class="n">2</b><svg viewBox="0 0 48 48"><rect x="13" y="4" width="22" height="40" rx="5" fill="#fff" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="5" fill="#143f8c"/><circle cx="24" cy="24" r="10" fill="none" stroke="#143f8c" stroke-width="2.5" opacity=".5"/></svg><span>Celular mede o sinal (RSSI)</span></div><svg class="ar" viewBox="0 0 60 30"><path d="M3 15H46" stroke="#ff6b4a" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round" fill="none"/><path d="M44 5l12 10-12 10" fill="none" stroke="#ff6b4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="c"><b class="n">3</b><svg viewBox="0 0 48 48"><path d="M24 43C14 31 12 26 12 20a12 12 0 0 1 24 0c0 6-2 11-12 23z" fill="#ff6b4a" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="20" r="4.5" fill="#fff" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Celular calcula (x,&nbsp;y)</span></div><svg class="ar" viewBox="0 0 60 30"><path d="M3 15H46" stroke="#ff6b4a" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round" fill="none"/><path d="M44 5l12 10-12 10" fill="none" stroke="#ff6b4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="c"><b class="n">4</b><svg viewBox="0 0 48 48"><path d="M5 12l12-4 14 4 12-4v28l-12 4-14-4-12 4z" fill="#eaf2ff" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 8v28M31 12v28" fill="none" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="22" r="4" fill="#ff6b4a" stroke="#0a1f44" stroke-width="3"/></svg><span>Mapa na tela do celular</span></div></div></div><div class="lane b"><div class="lb"><span>Posição prevista no servidor</span><em>NO SERVIDOR · DEMO</em></div><div class="rw"><div class="c"><b class="n">1</b><svg viewBox="0 0 48 48"><rect x="5" y="11" width="38" height="26" rx="5" fill="#eaf2ff" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 14l18 14 18-14" fill="none" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Leituras chegam por MQTT</span></div><svg class="ar" viewBox="0 0 60 30"><path d="M3 15H46" stroke="#ff6b4a" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round" fill="none"/><path d="M44 5l12 10-12 10" fill="none" stroke="#ff6b4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="c"><b class="n">2</b><svg viewBox="0 0 48 48"><rect x="6" y="10" width="36" height="28" rx="5" fill="#eaf2ff" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 10v28M30 10v28" fill="none" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="24" r="2.5" fill="#143f8c"/><circle cx="24" cy="20" r="2.5" fill="#143f8c"/><circle cx="36" cy="28" r="2.5" fill="#143f8c"/></svg><span>Consumidor agrupa em janelas de 3&nbsp;s</span></div><svg class="ar" viewBox="0 0 60 30"><path d="M3 15H46" stroke="#ff6b4a" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round" fill="none"/><path d="M44 5l12 10-12 10" fill="none" stroke="#ff6b4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="c"><b class="n">3</b><svg viewBox="0 0 48 48"><path d="M24 40V24M24 24L12 12M24 24l12-12M24 32l-8-6M24 32l8-6" fill="none" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10" r="4" fill="#143f8c" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="10" r="4" fill="#143f8c" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="42" r="3" fill="#ff6b4a" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Random Forest prevê (x,&nbsp;y)</span></div><svg class="ar" viewBox="0 0 60 30"><path d="M3 15H46" stroke="#ff6b4a" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round" fill="none"/><path d="M44 5l12 10-12 10" fill="none" stroke="#ff6b4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="c"><b class="n">4</b><svg viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="30" rx="5" fill="#fff" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 32V24M22 32V16M32 32V21" fill="none" stroke="#143f8c" stroke-width="5" stroke-linecap="round"/></svg><span>API /ml e dashboard</span></div></div></div></div>
+<div class="seal">Opcional: o app também envia o resultado à API (mapa web e Grafana)</div>
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s12 dark">
+<h2 class="wh">Tudo sobe com um comando</h2>
+<div class="cols">
+ <div class="box">
+  <div class="top"><svg viewBox="0 0 48 32" class="ic"><rect x="2" y="4" width="44" height="24" rx="3" fill="none" stroke="#fff" stroke-width="3"/><path d="M12 8v16M20 8v16M28 8v16M36 8v16" stroke="#fff" stroke-width="2.5"/></svg><h3>API e painéis</h3></div>
+  <div class="cmd">docker compose up --build</div>
+  <div class="chips"><span>PostgreSQL :5432</span><span>Mosquitto :1883</span><span>API :8000</span><span>Mapa :3001</span><span>Grafana :3000</span></div>
+ </div>
+ <div class="box b2">
+  <div class="top"><svg viewBox="0 0 48 32" class="ic"><rect x="2" y="4" width="44" height="24" rx="3" fill="none" stroke="#fff" stroke-width="3"/><path d="M12 8v16M20 8v16M28 8v16M36 8v16" stroke="#fff" stroke-width="2.5"/></svg><h3>Demo de ML</h3></div>
+  <div class="cmd">./demo.ps1 -KeepRunning</div>
+  <div class="chips"><span>MLflow :25000</span><span>API + /ml :28000</span><span>Airflow :28080</span><span>Postgres</span><span>Mosquitto</span><span>Consumidor MQTT</span></div>
+ </div>
+</div>
+<div class="band">Versões fixadas, mesmo resultado.</div>
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s13 paper">
+<h2>Quem faz o quê no ML</h2>
+<div class="chips"><span>Random Forest</span><span>k-NN</span><span>CART</span><span>Ridge</span><span class="ref">Referência: centro</span></div>
+<div class="cards">
+ <div class="card">
+  <svg class="ic" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#EAF2FF" stroke="#0A1F44" stroke-width="4"/><path d="M32 32L32 10A22 22 0 0 1 51 21Z M32 32L51 43A22 22 0 0 1 32 54Z M32 32L13 43A22 22 0 0 1 13 21Z" fill="#143F8C"/><circle cx="32" cy="32" r="5" fill="#FF6B4A"/></svg>
+  <div class="tx"><span class="verb">Orquestra</span><h3>Airflow</h3><ul><li>DAG de treino</li><li>DAG de previsão em lote</li></ul></div>
+ </div>
+ <div class="card c2">
+  <svg class="ic" viewBox="0 0 64 64"><path d="M24 8h16M27 8v18L10 54a4 4 0 0 0 4 6h36a4 4 0 0 0 4-6L37 26V8" fill="#EAF2FF" stroke="#0A1F44" stroke-width="4" stroke-linejoin="round"/><path d="M17 44h30l6 10a3 3 0 0 1-3 4H14a3 3 0 0 1-3-4Z" fill="#143F8C"/><circle cx="26" cy="50" r="3" fill="#FF6B4A"/><circle cx="38" cy="47" r="2.5" fill="#fff"/></svg>
+  <div class="tx"><span class="verb">Guarda</span><h3>MLflow</h3><ul><li>Experimentos</li><li>Modelo registrado</li><li>Métricas</li></ul></div>
+ </div>
+</div>
+<div class="bot"><div class="sealwrap"><svg class="arr" viewBox="0 0 40 56"><path d="M20 2v40M6 30l14 20 14-20" fill="none" stroke="#FF6B4A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="seal">API /ml carrega o modelo</div></div></div>
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s14 paper">
+<div class="hd"><span class="tag">Decisões técnicas</span><h2>Por que essas escolhas</h2></div>
+<div class="g"><div class="k"><span class="i"><svg viewBox="0 0 48 48"><circle cx="24" cy="30" r="5" fill="#ff6b4a" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 22a11 11 0 0 1 16 0M10 16a19 19 0 0 1 28 0" fill="none" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="tx"><h3>BLE</h3><p>Barato e já está em todo celular.</p></div></div><div class="k"><span class="i"><svg viewBox="0 0 48 48"><path d="M10 38V26M18 38V14M26 38V22M34 38V10" fill="none" stroke="#143f8c" stroke-width="5" stroke-linecap="round"/><path d="M6 24H42" fill="none" stroke="#ff6b4a" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 6"/></svg></span><div class="tx"><h3>Mediana de 3 s</h3><p>Ignora picos do sinal ruidoso.</p></div></div><div class="k"><span class="i"><svg viewBox="0 0 48 48"><rect x="9" y="8" width="30" height="13" rx="3" fill="#eaf2ff" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="27" width="30" height="13" rx="3" fill="#eaf2ff" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="14.5" r="2" fill="#ff6b4a"/><circle cx="16" cy="33.5" r="2" fill="#ff6b4a"/></svg></span><div class="tx"><h3>Distância na API</h3><p>Um só modelo para todos os aparelhos.</p></div></div><div class="k"><span class="i"><svg viewBox="0 0 48 48"><g stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="14" width="7" height="20" rx="2" fill="#eaf2ff"/><rect x="15" y="14" width="7" height="20" rx="2" fill="#ff6b4a"/><rect x="25" y="14" width="7" height="20" rx="2" fill="#eaf2ff"/><rect x="35" y="14" width="7" height="20" rx="2" fill="#eaf2ff"/></g></svg></span><div class="tx"><h3>CV por gravação</h3><p>Evita vazamento entre janelas seguidas.</p></div></div><div class="k"><span class="i"><svg viewBox="0 0 48 48"><path d="M24 40V24M24 24L12 12M24 24l12-12M24 32l-8-6M24 32l8-6" fill="none" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10" r="4" fill="#143f8c" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="10" r="4" fill="#143f8c" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="42" r="3" fill="#ff6b4a" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="tx"><h3>Random Forest</h3><p>Menor erro médio na validação cruzada.</p></div></div><div class="k"><span class="i"><svg viewBox="0 0 48 48"><path d="M8 6V40H42" fill="none" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 40L30 18" fill="none" stroke="#143f8c" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/><circle cx="30" cy="18" r="5" fill="#ff6b4a" stroke="#0a1f44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="tx"><h3>Regressão de x, y</h3><p>Erro medido em metros, até andando.</p></div></div></div>
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s15 paper">
+<h2>O que tem de novo</h2>
+<div class="cols">
+ <div class="col">
+  <div class="lab">No app</div>
+  <div class="it"><svg viewBox="0 0 48 48"><path d="M8 14h32M8 24h32M8 34h32" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="16" cy="14" r="5" fill="#FF6B4A"/><circle cx="32" cy="24" r="5" fill="#FF6B4A"/><circle cx="22" cy="34" r="5" fill="#FF6B4A"/></svg><span>Calibração com 2 leituras</span></div>
+  <div class="it"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="24" cy="24" r="10" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="24" cy="24" r="4" fill="#FF6B4A"/></svg><span>Multilateração robusta</span></div>
+  <div class="it"><svg viewBox="0 0 48 48"><rect x="6" y="12" width="36" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="17" cy="24" r="4" fill="#FF6B4A"/><path d="M26 20h10M26 28h8" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg><span>ID que vale em iOS e Android</span></div>
+  <div class="it"><svg viewBox="0 0 48 48"><path d="M17 12L5 24l12 12M31 12l12 12-12 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 8L21 40" stroke="#FF6B4A" stroke-width="4" stroke-linecap="round"/></svg><span>Mesma lógica em Swift e Kotlin</span></div>
+ </div>
+ <div class="col blue">
+  <div class="lab">Na coleta de dados</div>
+  <div class="it"><svg viewBox="0 0 48 48"><path d="M24 5l17 9v20L24 43 7 34V14Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M7 14l17 9 17-9M24 23v20" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="24" cy="23" r="3.5" fill="#FF6B4A"/></svg><span>Posições por realidade aumentada</span></div>
+  <div class="it"><svg viewBox="0 0 48 48"><path d="M10 34C8 20 14 8 24 8s16 12 14 26M16 38c-3-10-1-22 8-22s11 10 9 22M24 40c-2-8-1-14 0-14" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="26" r="3" fill="#FF6B4A"/></svg><span>Coletor de fingerprint rotulado</span></div>
+  <div class="it"><svg viewBox="0 0 48 48"><path d="M24 40V14M12 24L24 12l12 12" fill="none" stroke="#FF6B4A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 42h32" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><span>Upload que retoma</span></div>
+  <div class="it"><svg viewBox="0 0 48 48"><path d="M38 24a14 14 0 1 1-5-10.7" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/><path d="M36 4v10H26" fill="none" stroke="#FF6B4A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Replay offline</span></div>
+ </div>
+</div>
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s16 paper">
+<div class="hd"><span class="tag">Demonstração</span><h2>A aplicação funcionando</h2></div>
+<div class="stage13">
+<div class="vid" role="img" aria-label="Espaço reservado para o vídeo da aplicação">
+<!-- Para inserir o vídeo: troque o conteúdo desta div por <video src="video.mp4" controls style="width:100%;height:100%"></video> -->
+<svg viewBox="0 0 120 120" class="play"><circle cx="64" cy="64" r="50" fill="#000"/><circle cx="58" cy="58" r="50" fill="#ff6b4a" stroke="#000" stroke-width="6"/><path d="M46 38v40l34-20z" fill="#fff" stroke="#000" stroke-width="5" stroke-linejoin="round"/></svg>
+</div>
+</div>
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s17 dark">
+<div class="hd"><span class="tag">Limitações</span><h2 class="wh">O que ainda limita</h2></div>
+<div class="g"><div class="k"><span class="i"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#ff6b4a" stroke="#fff" stroke-width="4"/><text x="24" y="31" text-anchor="middle" font-family="Archivo Black,Arial Black,sans-serif" font-size="20" fill="#0a1f44">1</text></svg></span><div class="tx"><h3>Um iPhone, uma sala</h3><p>Sem teste em outros aparelhos e ambientes.</p></div></div><div class="k"><span class="i"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#ff6b4a" stroke="#fff" stroke-width="4"/><text x="24" y="31" text-anchor="middle" font-family="Archivo Black,Arial Black,sans-serif" font-size="20" fill="#0a1f44">2</text></svg></span><div class="tx"><h3>ESP32 fora do ML</h3><p>A demo de ML usa dados sintéticos.</p></div></div><div class="k"><span class="i"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#ff6b4a" stroke="#fff" stroke-width="4"/><text x="24" y="31" text-anchor="middle" font-family="Archivo Black,Arial Black,sans-serif" font-size="20" fill="#0a1f44">3</text></svg></span><div class="tx"><h3>Modelo fixo</h3><p>O treino compara, mas não troca o modelo.</p></div></div><div class="k"><span class="i"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#ff6b4a" stroke="#fff" stroke-width="4"/><text x="24" y="31" text-anchor="middle" font-family="Archivo Black,Arial Black,sans-serif" font-size="20" fill="#0a1f44">4</text></svg></span><div class="tx"><h3>Calibração única</h3><p>Placas diferentes puxam a posição.</p></div></div><div class="k"><span class="i"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#ff6b4a" stroke="#fff" stroke-width="4"/><text x="24" y="31" text-anchor="middle" font-family="Archivo Black,Arial Black,sans-serif" font-size="20" fill="#0a1f44">5</text></svg></span><div class="tx"><h3>App aberto no iOS</h3><p>Não lê Bluetooth em segundo plano.</p></div></div><div class="k"><span class="i"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#ff6b4a" stroke="#fff" stroke-width="4"/><text x="24" y="31" text-anchor="middle" font-family="Archivo Black,Arial Black,sans-serif" font-size="20" fill="#0a1f44">6</text></svg></span><div class="tx"><h3>Demo só no Windows</h3><p>E depende do pacote privado de dados.</p></div></div></div>
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s18 paper">
+<h2>O que vem depois</h2>
+<div class="cards">
+ <div class="card"><b class="n">1</b>
+  <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#EAF2FF" stroke="#0A1F44" stroke-width="4"/><path d="M19 33l9 9 18-20" fill="none" stroke="#FF6B4A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h3>Validar</h3><p>Outros aparelhos e ambientes</p></div>
+ <div class="card c2"><b class="n">2</b>
+  <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#EAF2FF" stroke="#0A1F44" stroke-width="4"/><path d="M32 32L46 18" stroke="#FF6B4A" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="32" r="5" fill="#143F8C"/><path d="M14 40a20 20 0 0 1 0-8M50 40a20 20 0 0 0 0-8M32 12v5" stroke="#143F8C" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>
+  <h3>Calibrar</h3><p>Cada beacon</p></div>
+ <div class="card"><b class="n">3</b>
+  <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#EAF2FF" stroke="#0A1F44" stroke-width="4"/><path d="M32 32L18 18M32 32l14-14M32 32L18 46M32 32l14 14" stroke="#143F8C" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="5" fill="#FF6B4A"/></svg>
+  <h3>Expandir</h3><p>Coleta andando, AR no Android</p></div>
+</div>
+<span class="pg"></span></section></div>
+<div class="stage"><section class="slide s19 paper">
+<div class="logo"><span>BluePoint</span>
+ <svg class="cross" viewBox="0 0 60 60"><path d="M22 4h16v18h18v16H38v18H22V38H4V22h18Z" fill="#fff" stroke="#0A1F44" stroke-width="4" stroke-linejoin="round"/><path d="M26 10h8v16h16v8H34v16h-8V34H10v-8h16Z" fill="#143F8C"/></svg>
+</div>
+<div class="ask">Perguntas?</div>
+<div class="names"><span>Anderson Gabriel</span><span>Débora Souza</span><span>Luís Filipe</span><span>Pedro Gusmão</span><span>Rafael Peixoto</span><span>Raphael Vilela</span><span>Yuri Cavalcanti</span></div>
+<div class="url">Mapa ao vivo: passionate-patience-production-152d24b5.up.railway.app</div>
+<span class="pg"></span></section></div>
+</div>
+<script>
+const st=[...document.querySelectorAll('.stage')];
+st.forEach((s,i)=>{s.querySelector('.pg').textContent=(i+1)+' / '+st.length});
+function cur(){let b=0,d=1e9;st.forEach((s,i)=>{const r=Math.abs(s.getBoundingClientRect().top);if(r<d){d=r;b=i}});return b}
+addEventListener('keydown',e=>{const k=e.key;let i=cur();
+ if(['ArrowRight','ArrowDown','PageDown',' '].includes(k))i=Math.min(i+1,st.length-1);
+ else if(['ArrowLeft','ArrowUp','PageUp'].includes(k))i=Math.max(i-1,0);
+ else if(k==='Home')i=0;else if(k==='End')i=st.length-1;else return;
+ e.preventDefault();st[i].scrollIntoView({behavior:'smooth'})});
+/* abrir direto em um slide: slides.html#9 */
+function goHash(){const n=parseInt(location.hash.slice(1));if(n>=1&&n<=st.length)st[n-1].scrollIntoView()}
+addEventListener('load',goHash);addEventListener('hashchange',goHash);
+/* detector de estouro: abra slides.html?debug para marcar em vermelho os slides com algo cortado */
+function check(){const bad=[];st.forEach((s,i)=>{const sl=s.querySelector('.slide');const R=sl.getBoundingClientRect();let o=false;
+ sl.querySelectorAll('*').forEach(el=>{if(el.classList.contains('pg'))return;const r=el.getBoundingClientRect();if(!r.width||!r.height)return;
+  if(r.right>R.right+2||r.bottom>R.bottom+2||r.left<R.left-2||r.top<R.top-2){o=true}
+  if(el.scrollWidth>el.clientWidth+2&&getComputedStyle(el).overflow!=='visible'&&el.clientWidth>0&&el.tagName!=='svg'){o=true}});
+ if(o){bad.push(i+1);sl.classList.add('ovf')}});
+ console.log(bad.length?'Slides com estouro: '+bad.join(', '):'Nenhum estouro detectado');
+ if(bad.length)document.title='⚠ estouro nos slides '+bad.join(',')}
+if(location.search.includes('debug')){document.fonts.ready.then(()=>setTimeout(check,400))}
+</script></body></html>

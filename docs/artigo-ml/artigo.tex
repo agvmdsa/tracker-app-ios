@@ -1,0 +1,356 @@
+% Artigo de Aprendizado de Máquina do BluePoint no template LaTeX da SBC.
+% Gerado por docs/artigo-ml/para_latex.py a partir de docs/artigo-ml/artigo.html; edite o HTML
+% e gere de novo. Para usar: no template SBC (sbc-template.sty), substitua todo o conteúdo do
+% arquivo .tex principal por este e envie a pasta figuras/ para o projeto.
+
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+
+\sloppy
+
+% Palavras em inglês que a hifenização em português dividiria mal.
+\hyphenation{bea-con bea-cons finger-print-ing data-set pipe-line dash-board re-play}
+
+\title{BluePoint: avaliação de localização interna\\ com aprendizado de máquina e Bluetooth LE}
+
+\author{Anderson Gabriel, Debora Souza, Filipe Macedo, Pedro Gusmao,\\ Camila Cirne, Yuri Cavalcanti, Rafael Peixoto, Raphael Vilela}
+
+\address{CESAR School -- Recife, PE -- Brasil
+  \email{agvms@cesar.school, dcas@cesar.school, lfms@cesar.school, padg@cesar.school, ccpo@cesar.school, ycs@cesar.school, rmp2@cesar.school, rvv@cesar.school}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We estimate indoor position from the RSSI of four Bluetooth Low Energy beacons and compare proximity, multilateration and fingerprinting with k-NN, decision tree, Random Forest and Ridge, using recording-grouped cross-validation and a test on another day. Random Forest reaches a mean error of 1.566~m on 551 static windows, against 1.906~m for a constant reference (the training centre); on 527 windows shared with the app replay, multilateration reaches 4.785~m. While walking, the mean advantage over the centre vanishes at interior checkpoints. Compared with Murata et al. [2019], we add simple references, grouped validation and an integrated MQTT, Airflow, MLflow and API pipeline in Docker Compose.
+\end{abstract}
+
+\begin{resumo}
+Estimamos a posição em uma sala a partir do RSSI de quatro \textit{beacons} Bluetooth Low Energy e comparamos proximidade, multilateração e \textit{fingerprinting} com k-NN, árvore de decisão, Random Forest e Ridge, com validação cruzada agrupada por gravação e teste em outro dia. A Random Forest obtém erro médio de 1,566~m em 551 janelas estáticas, contra 1,906~m de uma referência constante (o centro do treino); nas 527 janelas comuns ao \textit{replay} do aplicativo, a multilateração obtém 4,785~m. Na caminhada, a vantagem média sobre o centro desaparece nas marcas internas. Frente a Murata et al. [2019], acrescentamos referências simples, validação agrupada e um \textit{pipeline} integrado com MQTT, Airflow, MLflow e API em Docker Compose.
+\end{resumo}
+
+\section{Introdução}
+
+O BluePoint (nome de código TrackerApp no iOS e BlueGuide no Android) usa sinais Bluetooth Low Energy (BLE) para localização em ambientes internos. Placas ESP32 fixas anunciam um identificador; um celular mede a intensidade do sinal recebido (RSSI) de cada placa e estima a própria posição. O repositório reúne o \textit{firmware}, os aplicativos móveis, uma API FastAPI com PostgreSQL e as interfaces de visualização \cite{trackerapp2026}. O problema de aprendizado tratado aqui é estimar as coordenadas (\textit{x}, \textit{y}) da sala a partir do RSSI, avaliando separadamente pontos fixos e caminhadas, com uma validação que respeita a dependência temporal entre medições da mesma gravação.
+
+A demanda por esses sistemas está documentada. Em uma pesquisa com 323 visitantes e 304 funcionários de hospitais na Alemanha, ambos os grupos declararam intenção positiva de usar um sistema de posicionamento interno, voltado à navigação dos visitantes e à localização de equipamentos pelos funcionários; os autores atribuem a baixa adoção ao custo de implantação, atenuado pelo barateamento de etiquetas RFID e \textit{beacons} Bluetooth \cite{wichmannleyer2021}. Esse estudo mede a aceitação, e não a precisão; este trabalho cobre o lado técnico, medindo o erro de localização de uma infraestrutura BLE de baixo custo contra uma referência física.
+
+A pergunta central é quanto os modelos tabulares superam referências simples, em quais cenários e com quais limites de validade. O trabalho combina dois tipos de evidência. A avaliação experimental, em pontos fixos e em caminhadas, quantifica o erro de localização com referência física. A demonstração integrada verifica se a arquitetura recebe dados por MQTT, prepara as entradas do modelo, gera inferências e as disponibiliza pela API e pelo \textit{dashboard}. As contribuições são:
+
+\begin{itemize}
+\item a comparação, com os mesmos quatro \textit{beacons} e as mesmas métricas, entre proximidade (\textit{beacon} mais forte), multilateração (o \textit{solver} do aplicativo) e \textit{fingerprinting} com quatro regressores;
+\item uma validação que respeita a dependência temporal: \textit{folds} agrupados por gravação para a seleção e um \textit{holdout} formado por um dia inteiro de coleta;
+\item um \textit{pipeline} reprodutível de MLOps (MQTT, PostgreSQL, Airflow, MLflow, API e \textit{dashboard}), que sobe os serviços em Docker Compose a partir de um único comando;
+\item um posicionamento explícito frente ao sistema de Murata et al. [2019] e às lacunas levantadas na revisão de Wichmann [2022], indicando o que este trabalho acrescenta e o que não cobre.
+\end{itemize}
+
+A Seção 2 apresenta os trabalhos relacionados; a Seção 3, os dados e seu tratamento; a Seção 4, os modelos e a validação; a Seção 5, os resultados; a Seção 6, a arquitetura de MLOps; a Seção 7 compara o trabalho com Murata et al. [2019] e com as lacunas da revisão de Wichmann [2022]; a Seção 8 discute limitações e próximos passos; e a Seção 9 conclui.
+
+\section{Trabalhos relacionados}
+
+O \textit{fingerprinting} de radiofrequência associa vetores de intensidade de sinal medidos em pontos conhecidos à posição desses pontos, como no RADAR \cite{bahl2000}. Faragher e Harle [2015] avaliaram a técnica com \textit{beacons} BLE, que, por serem pequenos e alimentados por bateria, podem ser posicionados para controlar a cobertura \cite{murata2019}. Os métodos baseados em modelo estimam o RSSI esperado em cada posição por um modelo de propagação, como o log-distância; exigem menos coleta, mas são menos precisos, sobretudo fora da linha de visada \cite{murata2019}. A multilateração é a variante geométrica dessa ideia: converte RSSI em distância e resolve a posição. Na revisão de escopo de Wichmann [2022], com 38 estudos em hospitais, dois sistemas BLE tiveram 1,48~m de erro médio com \textit{fingerprinting} e 3 a 5~m com o critério do sinal mais forte, diferença que o autor atribui, como explicação possível, ao método de estimativa. A revisão trata as técnicas de aprendizado como métodos de melhoria da previsão: k-NN e k-NN ponderado, SVM, Random Forest e filtros de partículas aparecem em sistemas Wi-Fi, BLE e RFID, e, num estudo com Wi-Fi, a Random Forest superou a árvore C4.5, a SVM e o k-NN. Ela observa, porém, que o método de estimativa muitas vezes não é informado, que a precisão costuma ser autodeclarada e que dez sistemas nunca foram testados com mais de um aparelho, e defende que estudos futuros examinem os algoritmos, pois sistemas com a mesma tecnologia tiveram desempenhos diferentes \cite{wichmann2022}.
+
+Murata et al. [2019] localizam \textit{smartphones} por BLE para guiar pessoas com deficiência visual em um \textit{shopping} de 21.000~m$^2$, com três prédios de vários andares. A base é um filtro de partículas que funde o deslocamento estimado pelos sensores inerciais (PDR) com um modelo de observação do RSSI aprendido por regressão \textit{kernel ridge}, cuja média a priori é o modelo log-distância. Seis módulos são acrescentados a essa base, entre eles a transição entre andares por barômetro e a calibração do \textit{offset} de sinal entre aparelhos. A implantação tem 218 \textit{beacons} espaçados de 5 a 10~m. O \textit{ground truth} vem de LIDAR, IMU e SLAM 3D, e os 17.745 \textit{fingerprints} foram coletados a cada 1~m, aproximadamente, com o equipamento numa cadeira de rodas motorizada. Com todos os módulos, o erro médio cai de 3,0 para 1,5~m, a mediana de 1,6 para 1,3~m e o percentil 95 de 12,9 para 3,4~m. Com dez participantes com deficiência visual, usando a versão anterior do sistema, o erro médio foi de 1,7~m.
+
+A Tabela \ref{tab:murata} resume os dois desenhos experimentais. Os erros absolutos não são comparáveis: Murata et al. rastreiam continuamente 21.000~m$^2$ e reportam o percentil 95, e o BluePoint avalia uma grade de 16~m$^2$ e reporta o percentil 90.
+
+\begin{table}[ht]
+\centering
+\caption{Desenho experimental de Murata et al. [2019] e do BluePoint.}
+\label{tab:murata}
+\small
+\begin{tabular}{p{0.145\textwidth}p{0.355\textwidth}p{0.425\textwidth}}
+\hline
+Aspecto & Murata et al. [2019] & BluePoint \\
+\hline
+Ambiente & \textit{Shopping} de 21.000~m$^2$, multiandar & Uma sala; grade 5 $\times$ 5, passo de 1~m \\
+Infraestrutura & 218 \textit{beacons} a 5–10~m & 4 \textit{beacons} ESP32, \textit{firmware} próprio \\
+\textit{Ground truth} & LIDAR, IMU e SLAM 3D & Marcas no chão e nas rotas \\
+Algoritmo & Filtro de partículas e \textit{kernel ridge} & Regressão: k-NN, CART, RF e Ridge \\
+Comparação & Sistema completo $\times$ base e ablações & Centro, mais forte, multilateração, 4 modelos \\
+Validação & Parâmetros fixos ou de ensaio prévio & 5 \textit{folds} por gravação; teste em outro dia \\
+Aparelhos & iPhone 6 e iPhone 7 & Um iPhone (Android exploratório) \\
+Reprodução & Não informa dados nem código & Código público; fluxo estático no Compose \\
+Usuários & 10 usuários; 1,7~m (versão anterior) & Não avaliado \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Dados e preparação}
+
+A base inicial do projeto (o \textit{bootstrap dataset} da especificação) é um inventário de 96 pares CSV/JSON, identificados por \textit{hashes}: 21 gravações do protocolo exploratório S1, 67 do protocolo D1, de pontos fixos, e oito percursos de caminhada, dos quais dois foram descartados por problemas de execução. O inventário contém 194.618 linhas brutas e 30.823 repetições exatas. No recorte D1, as 116.706 leituras dos 67 CSVs incluem 19.950 duplicatas exatas (17,09\%); a limpeza reteve 96.756 leituras.
+
+O protocolo D1 é uma grade 5 $\times$ 5 de pontos marcados no chão, de $-$2 a +2~m nos dois eixos, coletada em 25 e 26/11/2026 com o mesmo iPhone. Os quatro \textit{beacons} ESP32 ficam nos cantos do quadrado de $\pm$2,5~m. O treino usa apenas D1; a grade S1 e o ensaio Android ficam reservados para investigações futuras. No ponto P19 da sessão D1-miolo, a anotação do coletor levou à correção de \textit{y} de $-$1 para +1, mantendo \textit{x} = $-$1; a correção altera o alvo, não as leituras.
+
+Os modelos recebem quatro medianas de RSSI, uma por \textit{beacon}, em janelas não sobrepostas de 3~s contadas da origem monotônica registrada no JSON. Exigem-se pelo menos dois \textit{beacons} observados, e os ausentes recebem $-$105~dBm. A avaliação \textit{offline} conserva a última janela parcial elegível, o que resulta em 872 janelas de treino e 551 de teste. Das 1.426 janelas com leituras, três tinham apenas um \textit{beacon} e foram descartadas. Das 1.423 válidas, 1.405 (98,74\%) tinham os quatro \textit{beacons}, 12 tinham três e seis tinham dois. Cada decisão de tratamento tem uma justificativa:
+
+\begin{itemize}
+\item \textbf{Deduplicação exata.} Remove somente linhas idênticas dentro da mesma gravação. Uma cópia repetida pesaria duas vezes na mediana da janela. Leituras iguais em instantes diferentes são preservadas.
+\item \textbf{Sem remoção de \textit{outliers}.} Valores dentro da faixa de RSSI aceita pelo contrato de entrada do modelo (a lista ordenada dos quatro \textit{beacons} e os limites de cada atributo) são mantidos. Uma leitura baixa pode refletir distância, orientação do aparelho ou obstrução, e a EDA não distingue essas causas. Excluí-las retiraria do treino justamente as condições que o modelo encontra em uso.
+\item \textbf{Mediana em janela de 3~s.} A mediana é robusta a extremos isolados: o desvio-padrão cai de 6,2–6,4~dB entre leituras para 4,7–4,9~dB entre medianas de janela (Tabela \ref{tab:descritiva}). A janela foi fixada no protocolo antes da avaliação, como compromisso entre estabilidade e resolução temporal, e não foi ajustada ao teste.
+\item \textbf{Mínimo de dois \textit{beacons}.} Com um só \textit{beacon}, três das quatro entradas seriam imputadas, e o vetor seria essencialmente uma medida de proximidade. A regra descarta apenas três janelas.
+\item \textbf{$-$105~dBm para ausência.} O valor fica abaixo do mínimo observado ($-$102~dBm), representa ``sinal abaixo da sensibilidade'' e preserva quatro entradas na mesma ordem. A ausência é medida antes do preenchimento. Não há valores ausentes nos alvos.
+\item \textbf{Identificadores como texto.} Os IDs dos \textit{beacons} são cadeias de oito caracteres hexadecimais. Lido como número, o identificador \texttt{00000000} perderia os zeros iniciais e deixaria de casar com o contrato do modelo.
+\item \textbf{Regressão de \textit{x}/\textit{y}.} Os nomes dos pontos variam entre protocolos, e as marcas de caminhada não coincidem com a grade. Prever coordenadas contínuas permite medir o erro em metros nos dois cenários, o que uma classificação por ponto não permitiria.
+\item \textbf{Normalização.} Os quatro atributos estão na mesma unidade (dBm) e têm dispersão semelhante. O k-NN usa a distância euclidiana diretamente em dBm; padronizar mudaria pouco e esconderia a escala física. Árvores e florestas são invariantes a transformações monotônicas. Só a Ridge, cuja penalidade depende da escala, recebe padronização, ajustada apenas no treino de cada \textit{fold}.
+\item \textbf{\textit{Encoding}.} Não se aplica: não há atributos categóricos, pois o identificador do \textit{beacon} define a coluna, e não um valor.
+\end{itemize}
+
+O \textit{notebook} \texttt{eda-\allowbreak{}d1.\allowbreak{}ipynb}\footnote{Disponível em \url{https://github.com/agvmdsa/tracker-app-ios/blob/master/notebooks/ml/eda-d1.ipynb}.} reproduz a análise exploratória: deduplicação, distribuições de RSSI antes e depois da agregação, ausência por \textit{beacon} e cobertura no plano \cite{trackerapp2026}. A Tabela \ref{tab:descritiva} resume as leituras retidas. Cada \textit{beacon} contribui com 23.818 a 24.735 leituras, o que indica coleta equilibrada entre os quatro emissores. As médias ficam entre $-$79,1 e $-$75,5~dBm, e os desvios-padrão, entre 6,2 e 6,4~dB. O \textit{Beacon} B é o mais forte: sua média e seus quartis ficam cerca de 3 a 4~dB acima dos demais. As leituras vão de $-$102 a $-$51~dBm. A ausência é rara: o maior valor por \textit{beacon} é 0,80\%, no \textit{Beacon} D do treino, e no teste nenhum \textit{beacon} passa de 0,36\%. A imputação de $-$105~dBm, portanto, pesa pouco nos resultados, mas também foi pouco exercitada, e não indica como os modelos se comportariam num ambiente com cobertura irregular.
+
+\begin{table}[ht]
+\centering
+\caption{Estatísticas descritivas do RSSI (dBm) nas 96.756 leituras limpas, por \textit{beacon}, e desvio-padrão das medianas de janela de 3~s (DP jan.).}
+\label{tab:descritiva}
+\small
+\begin{tabular}{lrrrrrrrrr}
+\hline
+Beacon & n & Média & DP & Mín. & Q1 & Mediana & Q3 & Máx. & DP jan. \\
+\hline
+A & 23.818 & $-$78,9 & 6,4 & $-$102 & $-$83 & $-$79 & $-$75 & $-$58 & 4,7 \\
+B & 24.735 & $-$75,5 & 6,4 & $-$100 & $-$79 & $-$75 & $-$71 & $-$51 & 4,9 \\
+C & 24.267 & $-$78,8 & 6,3 & $-$101 & $-$83 & $-$78 & $-$74 & $-$55 & 4,7 \\
+D & 23.936 & $-$79,1 & 6,2 & $-$100 & $-$83 & $-$79 & $-$75 & $-$59 & 4,7 \\
+\hline
+\end{tabular}
+\end{table}
+
+A Figura \ref{fig:rssi} compara o sinal antes e depois da agregação. Nas leituras, as caixas dos \textit{Beacons} A, C e D quase se sobrepõem e o B aparece deslocado para valores mais fortes; nas medianas, as hastes encolhem e o deslocamento de B se mantém. Cada \textit{beacon} cobre uma faixa ampla de valores dentro da mesma sala, logo nenhum RSSI isolado identifica a posição e o modelo precisa combinar os quatro sinais. Se o deslocamento de B for um viés fixo do emissor, ele se cancela na distância usada pelo k-NN e não altera as partições das árvores; a figura, porém, não separa essa hipótese de outras causas, como a posição do \textit{beacon} ou a orientação do aparelho.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.54\textwidth]{figuras/rssi-leituras.png}\\
+\includegraphics[width=0.54\textwidth]{figuras/rssi-medianas.png}
+\caption{Distribuição do RSSI por \textit{beacon} nas leituras sem duplicatas (acima) e nas medianas das janelas válidas de 3~s (abaixo). Caixas nos quartis; hastes até 1,5 vez o intervalo interquartil; os pontos além das hastes não são mostrados, e os extremos estão na Tabela \ref{tab:descritiva}.}
+\label{fig:rssi}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.68\textwidth]{figuras/cobertura-espacial.png}
+\caption{Número de janelas válidas por ponto da grade 5 $\times$ 5 (\textit{x} e \textit{y} de $-$2 a +2~m), no treino e no teste, com a mesma escala de cor e após a correção do ponto P19.}
+\label{fig:cobertura}
+\end{figure}
+
+A Figura \ref{fig:cobertura} mostra que treino e teste compartilham os mesmos 25 pontos, com distribuições diferentes: no treino, o perímetro concentra mais janelas que as nove células internas; no teste, a contagem é quase uniforme, de 20 a 22 janelas por ponto, exceto no canto ($-$2, $-$2), com 43. O teste mede, portanto, o reconhecimento de pontos já vistos em outro dia, e não a interpolação de posições novas, pois não há \textit{holdout} espacial. A diferença de composição também afeta a comparação entre os erros de validação e de teste (Seção 4).
+
+O recorte de caminhada contém seis rotas, três no sentido horário e três no anti-horário. Avaliam-se 54 marcas, nove por rota, com quatro medianas de RSSI em janelas causais de 3~s que terminam na marca. As referências são as marcas anotadas em \texttt{route.\allowbreak{}json}, sem interpolação. Em 53 janelas há quatro \textit{beacons} e em uma há três. O \textit{notebook} \texttt{avaliacao-\allowbreak{}trackerapp-\allowbreak{}coletas-\allowbreak{}validadas.\allowbreak{}ipynb}\footnote{Disponível em \url{https://github.com/agvmdsa/tracker-app-ios/blob/master/notebooks/ml/avaliacao-trackerapp-coletas-validadas.ipynb}.} apresenta as distribuições de erro e as diferenças por rota.
+
+\section{Modelos e estratégia de validação}
+
+O teste estático usa 41 gravações de 25/11/2026 para treino e 26 de 26/11/2026 para teste. É um \textit{holdout} por dia, no mesmo iPhone, sala e pontos físicos: o treino reúne as sessões D1-horario e D1-teste, de 25/11, e o teste, as sessões D1-anti e D1-miolo, de 26/11. A separação é retrospectiva, pois o dia de teste já havia sido examinado pela equipe, e por isso não constitui um \textit{holdout} virgem. Não há \textit{holdout} espacial nem evidência de generalização entre ambientes.
+
+As métricas, fixadas no protocolo de avaliação, são o erro euclidiano médio, a mediana, o percentil 90 (p90) e a fração de erros até 1~m. O limiar de 1~m é ilustrativo, não um critério de aprovação. Também se reporta a média dos erros médios por gravação, que limita o peso das gravações mais longas. Os erros aparecem com três casas porque as previsões são determinísticas e reproduzidas exatamente; dada a precisão das marcas no chão, diferenças abaixo de 0,01~m não devem ser lidas como diferenças de desempenho.
+
+\textbf{Referências e \textit{baseline}.} Duas referências sem aprendizado delimitam o problema. O centro do treino prevê sempre a média das coordenadas de treino (\texttt{DummyRegressor}, experimento ``BluePoint D1 - Baseline'' no MLflow) e mede o erro de quem ignora o RSSI. O \textit{beacon} mais forte atribui a posição do \textit{beacon} de maior mediana e representa a localização por proximidade. Como \textit{baseline} de aprendizado adota-se o k-NN, o \textit{fingerprinting} clássico do RADAR \cite{bahl2000} e o primeiro algoritmo do NavCog \cite{murata2019}. É o método mais simples que usa o vetor de RSSI completo. Com \textit{k} = 11 e pesos uniformes, obtém 1,871~m na validação cruzada agrupada.
+
+\textbf{Modelos comparados.} Além do k-NN, avaliam-se uma árvore de decisão CART e uma Random Forest, que combina árvores com aleatorização de amostras e atributos \cite{breiman2001}. A Ridge (regressão linear com penalidade L2) entra como referência linear. AdaBoost e MLP não foram incluídos nesta comparação; os três modelos exigidos da lista da disciplina (k-NN, árvore e floresta) cobrem vizinhança, partição única e \textit{ensemble}, e as duas famílias ficam como trabalho futuro.
+
+\textbf{Validação cruzada agrupada.} As 41 gravações de treino são embaralhadas com semente fixa e distribuídas em cinco \textit{folds}, de modo que as janelas de uma gravação nunca aparecem nos dois lados de uma partição (o mesmo agrupamento de um \textit{GroupKFold}, com as gravações atribuídas em rodízio a \textit{folds} de oito ou nove gravações). O \textit{Leave-One-Out} por janela seria inadequado: janelas vizinhas compartilham aparelho, posição e condição de sinal, e deixá-las no treino vazaria a resposta para a validação. A versão agrupada, \textit{leave-one-recording-out} (41 partições), seria aplicável; os cinco \textit{folds} mantêm grupos maiores a um custo menor. Um \textit{leave-one-point-out} (25 partições) mediria a interpolação para pontos não vistos, que o desenho atual não avalia. Nenhum dado de 26/11 participa da seleção, e não há \textit{nested CV}.
+
+\textbf{Otimização de hiperparâmetros.} Usou-se \textit{Grid Search}, com o critério de menor erro médio por gravação fora do \textit{fold}. Foram avaliados \textit{k} $\in$ \{3, 5, 11, 21\} no k-NN; profundidade/folha mínima $\in$ \{(4, 5), (8, 5), (8, 20)\} na CART; folha mínima $\in$ \{5, 20\} na floresta, com 48 árvores, profundidade 10 e dois atributos por divisão; e $\alpha$ $\in$ \{0,1; 10; 100\} na Ridge. O espaço é pequeno e discreto, com 12 combinações e quatro atributos. A avaliação exaustiva custa pouco, é determinística e pode ser auditada combinação a combinação; Random Search ou Optuna compensariam num espaço grande ou com vários parâmetros contínuos; aqui o único parâmetro contínuo, o $\alpha$ da Ridge, foi amostrado em escala logarítmica, e o erro quase não variou (1,989 a 1,994~m). Na floresta, o número de árvores, a profundidade e o número de atributos por divisão ficaram fixos no protocolo, e só a folha mínima, que controla a suavidade da regressão, foi variada; ampliar essa busca é um próximo passo. Cada combinação é registrada no MLflow com o erro de cada \textit{fold}, e o \textit{notebook} \texttt{treino-\allowbreak{}d1.\allowbreak{}ipynb}\footnote{Disponível em \url{https://github.com/agvmdsa/tracker-app-ios/blob/master/notebooks/ml/treino-d1.ipynb}.} reproduz a busca, o ajuste dos modelos e o teste.
+
+A menor média de CV foi a da Random Forest, 1,840~m, com folha mínima 5; o k-NN selecionou \textit{k} = 11 (1,871~m), a CART profundidade 4 com folha 5 (1,935~m) e a Ridge $\alpha$ = 0,1 (1,989~m). A Figura \ref{fig:busca} mostra o erro de cada \textit{fold} e a média de cada configuração; as tendências seguem o equilíbrio entre viés e variância. No k-NN, \textit{k} = 3 erra mais (1,989~m) que \textit{k} = 11 ou 21: vizinhanças pequenas acompanham o ruído do RSSI. A CART com profundidade 8 é pior e mais instável (desvio entre \textit{folds} de 0,134 e 0,125~m, contra 0,072~m com profundidade 4). A Ridge quase não muda com $\alpha$, sinal de que o limite está no modelo linear, e não na regularização. Todas as configurações ficam entre 1,840 e 1,994~m.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.62\textwidth]{figuras/busca-grade.png}
+\caption{Erro médio por gravação fora do \textit{fold} nas 12 configurações da busca em grade, em cinco \textit{folds} agrupados por gravação e só com dados de 25/11/2026. Pontos: cada \textit{fold}; losangos: média; em destaque, a configuração escolhida em cada família.}
+\label{fig:busca}
+\end{figure}
+
+A Tabela \ref{tab:diagnostico} sustenta três leituras. A floresta e o k-NN têm a maior lacuna entre treino e CV (0,466 e 0,443~m), o que indica variância, e não subajuste; no k-NN, parte da lacuna vem de cada janela de treino ser sua própria vizinha. Ainda assim, são os modelos com menor erro fora da amostra. A Ridge erra quase o mesmo no treino e na validação, perto do centro, o que indica subajuste: a relação entre RSSI e posição não é linear, pois o próprio modelo de propagação é log-distância. Por fim, a diferença entre floresta e k-NN na CV (0,031~m) é menor que o desvio entre \textit{folds} de cada um, embora a floresta vença em quatro dos cinco \textit{folds} (Figura \ref{fig:busca}): a escolha da floresta é uma preferência sustentada pela validação, e não uma superioridade estatisticamente demonstrada.
+
+\begin{table}[ht]
+\centering
+\caption{Diagnóstico de ajuste e estabilidade (erros em metros). Treino: média por janela do modelo ajustado em todo o treino. CV: média por gravação fora do \textit{fold}. Teste: média por janela em 26/11 (n = 551).}
+\label{tab:diagnostico}
+\begin{tabular}{lrrrrr}
+\hline
+Modelo & Treino & CV & Desvio dos \textit{folds} & CV $-$ treino & Teste \\
+\hline
+Centro & 2,049 & 2,105 & 0,108 & 0,056 & 1,906 \\
+k-NN (\textit{k} = 11) & 1,428 & 1,871 & 0,063 & 0,443 & 1,616 \\
+CART (4/5) & 1,668 & 1,935 & 0,072 & 0,267 & 1,620 \\
+Random Forest (folha 5) & 1,374 & 1,840 & 0,096 & 0,466 & 1,566 \\
+Ridge ($\alpha$ = 0,1) & 1,903 & 1,989 & 0,126 & 0,086 & 1,660 \\
+\hline
+\end{tabular}
+\end{table}
+
+Todos os métodos, inclusive o centro, erram menos no teste que na CV. Como o centro cai de 2,105 para 1,906~m sem usar RSSI, parte da queda vem da composição do dia de teste, com proporcionalmente menos janelas no perímetro (Figura \ref{fig:cobertura}). Somam-se o ajuste final com as 41 gravações, contra cerca de 33 em cada \textit{fold}, e a ponderação diferente (por janela no treino e no teste, por gravação na CV). A lacuna serve, portanto, como diagnóstico, e não como estimativa formal de sobreajuste.
+
+\section{Resultados de localização}
+
+A Tabela \ref{tab:estatico} apresenta o teste estático. A Random Forest reduz o erro médio do centro de 1,906 para 1,566~m (cerca de 18\%); com peso igual por gravação, a média é 1,570~m. A Ridge tem o menor p90 entre os modelos, e o k-NN, a maior fração até 1~m. A proximidade (\textit{beacon} mais forte) é pior que o centro em média e em cauda. Manter as linhas repetidas, sem nova seleção de parâmetros, produz 1,562~m, de modo que a conclusão é robusta à deduplicação. Um \textit{bootstrap} por gravação (10.000 reamostragens das 26 gravações de teste) dá intervalo de 95\% de 1,35 a 1,78~m para o erro médio da floresta, cujo limite superior fica abaixo do erro do centro no mesmo teste. A proximidade só pode prever as posições dos quatro \textit{beacons}, nos cantos ($\pm$2,5~m), fora da grade de $\pm$2~m; por construção, seu erro nos pontos fixos nunca fica abaixo de 0,71~m. A Figura \ref{fig:comparacao}a resume a comparação.
+
+\begin{table}[ht]
+\centering
+\caption{Teste estático de 26/11: erros em metros (n = 551).}
+\label{tab:estatico}
+\begin{tabular}{lrrrr}
+\hline
+Método & Média & Mediana & P90 & $\leq$1~m \\
+\hline
+Centro & 1,906 & 2,005 & 2,831 & 11,8\% \\
+Mais forte & 2,671 & 2,550 & 4,528 & 16,5\% \\
+k-NN (\textit{k} = 11) & 1,616 & 1,505 & 2,789 & 30,1\% \\
+CART & 1,620 & 1,543 & 2,479 & 22,5\% \\
+Random Forest & 1,566 & 1,499 & 2,584 & 29,2\% \\
+Ridge & 1,660 & 1,702 & 2,460 & 18,0\% \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.86\textwidth]{figuras/comparacao-metodos.png}
+\caption{Erro médio (barras) e p90 (traços) dos métodos: (a) teste estático de 26/11/2026, 551 janelas; (b) subconjunto estático comum ao \textit{replay} do aplicativo, 527 janelas; (c) subconjunto comum da caminhada, 48 marcas. No estático, os modelos foram ajustados com os dados de 25/11/2026; na caminhada, com as janelas fixas dos dois dias.}
+\label{fig:comparacao}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{figuras/residuos-estatico.png}
+\caption{Resíduos da Random Forest no teste estático (551 janelas). (a) Seta de cada ponto real até a média das previsões nesse ponto; triângulos: \textit{beacons}. (b) Erro médio por ponto.}
+\label{fig:residuos}
+\end{figure}
+
+A Figura \ref{fig:residuos} analisa os resíduos da floresta.\footnote{Calculados a partir das previsões publicadas no repositório, disponíveis em \url{https://github.com/agvmdsa/tracker-app-ios/blob/master/notebooks/ml/data/predictions.csv}.} As previsões se concentram perto do centro da sala: a inclinação da reta entre a coordenada prevista e a real é 0,26 em \textit{x} e 0,34 em \textit{y}, e o desvio-padrão das previsões em \textit{x} (0,69~m) é menos da metade do das posições reais (1,44~m). O erro cresce do centro para as bordas: 0,49~m no ponto (0, 0), 1,22~m nos oito pontos internos e 1,79~m nos 16 do perímetro (médias por janela), com um viés médio de +0,23~m em \textit{x} e +0,31~m em \textit{y}. Esse encolhimento é esperado quando o RSSI discrimina pouco as posições: na dúvida, o regressor se aproxima da média do treino. Isso explica a proximidade entre a floresta e o centro, mostra que o erro médio não representa uma precisão uniforme e sugere que ganhos adicionais dependem mais de informação nova (mais \textit{beacons}, orientação do aparelho, sensores inerciais) do que da troca de regressor.
+
+Na caminhada, os estimadores ajustados nas 1.423 janelas fixas dos dois dias são reutilizados sem nova busca (Tabela \ref{tab:caminhada}); são, portanto, ajustes diferentes dos usados no teste estático e do modelo servido pela API. A floresta melhora a média do centro em cerca de 8\% (2,260 contra 2,456~m), mas piora a cauda (p90 de 3,770 contra 2,858~m). O k-NN tem a menor média observada, 2,168~m, resultado que não é usado para escolher outro modelo. Sem largadas e chegadas restam 42 marcas, e a média da floresta sobe para 2,423~m, contra 2,361~m do centro e 2,317~m do k-NN: a vantagem média não se mantém no interior das rotas. O \textit{beacon} mais forte acerta 42,6\% das marcas a até 1~m, mas tem o pior p90 (5,148~m).
+
+\begin{table}[ht]
+\centering
+\caption{Caminhadas válidas: erros em metros (n = 54), com modelos ajustados nas janelas fixas dos dois dias.}
+\label{tab:caminhada}
+\begin{tabular}{lrrrr}
+\hline
+Método & Média & Mediana & P90 & $\leq$1~m \\
+\hline
+Centro & 2,456 & 2,788 & 2,858 & 0,0\% \\
+Mais forte & 2,735 & 2,550 & 5,148 & 42,6\% \\
+k-NN (\textit{k} = 11) & 2,168 & 1,948 & 3,424 & 7,4\% \\
+CART & 2,276 & 2,036 & 3,924 & 9,3\% \\
+Random Forest & 2,260 & 2,073 & 3,770 & 9,3\% \\
+Ridge & 2,259 & 2,201 & 3,171 & 1,9\% \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.68\textwidth]{figuras/cdf-caminhada.png}
+\caption{Distribuição acumulada do erro euclidiano nas 54 marcas das seis caminhadas válidas. A linha pontilhada marca 1~m, limiar apenas ilustrativo.}
+\label{fig:cdf}
+\end{figure}
+
+A Figura \ref{fig:cdf} mostra a distribuição completa dos erros na caminhada. A curva do centro é quase vertical: seus erros ficam numa faixa estreita, e nenhuma marca fica a até 1~m. Os modelos deslocam parte da distribuição para a esquerda, mas pagam com uma cauda mais longa, com erros acima de 4~m em duas marcas para o k-NN, três para a floresta e cinco para a CART; a Ridge tem a menor cauda entre os modelos, mas quase não atinge erros baixos. O erro médio, sozinho, esconde essa troca: um método com média menor pode ser pior justamente nos casos difíceis, que são os que mais importam para orientar uma pessoa em movimento. Como as marcas de uma mesma rota são correlacionadas e há apenas seis rotas, a figura não permite atribuir a cauda a uma causa.
+
+A Figura \ref{fig:rota} decompõe o resultado por gravação. Nas três rotas anti-horárias, a floresta e o k-NN erram mais de 0,5~m a menos que o centro; nas três horárias, ficam próximos do centro ou piores, e a floresta perde nas três. A média da floresta é de 2,674~m nas rotas horárias e de 1,847~m nas anti-horárias, de modo que o ganho agregado de cerca de 8\% vem de metade das rotas. Com seis gravações, a figura não isola o efeito do sentido de outros fatores, como a orientação do corpo em relação aos \textit{beacons} ou a ordem de coleta.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.64\textwidth]{figuras/diferenca-rota.png}
+\caption{Diferença do erro médio por rota em relação ao centro, para a Random Forest e o k-NN, nas seis caminhadas válidas. Valores negativos indicam erro menor que o do centro. Rotas 1 a 3: sentido horário; 4 a 6: anti-horário.}
+\label{fig:rota}
+\end{figure}
+
+\subsection{Replay real do BlueGuide}
+
+Para comparar o \textit{fingerprinting} com a multilateração do aplicativo, o \textit{replay} Kotlin original do BlueGuide foi executado em 73 gravações elegíveis (67 D1 e seis rotas), com os módulos JVM compilados da fonte pública, sem reimplementar o \textit{solver}. A calibração registrada em cada gravação e o limite de velocidade do aplicativo foram preservados, sem ajuste pelo teste; as 292 conversões de RSSI para distância conferidas diferem do CSV em menos de 0,0005~m. Na caminhada, os erros foram recalculados a partir das marcas de \texttt{route.\allowbreak{}json}.
+
+No subconjunto estático de 527 janelas em que o \textit{replay} publicou uma posição no fim da janela, a média/p90 é de 1,906/2,831~m para o centro, 1,574/2,587~m para a floresta, 1,627/2,816~m para o k-NN e 4,785/6,791~m para o aplicativo. As 24 janelas finais parciais, sem posição correspondente do \textit{replay}, ficam fora dessa comparação, que é separada do resultado completo de 551 janelas. Na caminhada, os seis pontos de partida ocorrem antes da primeira posição publicada, e restam 48 marcas comuns. As médias são 2,414~m para o centro, 2,321~m para a floresta, 2,213~m para o k-NN e 4,491~m para o \textit{replay}; os p90 da floresta e do aplicativo são 3,837 e 6,261~m. Usa-se somente o último estado publicado até cada marca, sem informação futura ou interpolação; a idade máxima das posições usadas é de 982~ms.
+
+Os painéis (b) e (c) da Figura \ref{fig:comparacao} resumem a comparação: nos dois subconjuntos, o \textit{replay} erra cerca de duas a três vezes mais que a floresta e mais que o próprio centro. Nesta sala, e com a calibração registrada nas gravações, aprender diretamente o mapeamento de RSSI para posição funcionou melhor do que converter RSSI em distância e resolver a geometria. Isso não demonstra que a multilateração seja inviável: o resultado depende da calibração do modelo de perda de percurso, não reajustada para o teste, e o \textit{replay} publica posições a 1~Hz, enquanto os modelos usam janelas de 3~s.
+
+\section{Arquitetura e MLOps}
+
+A Figura \ref{fig:arquitetura} mostra os serviços da demonstração e o caminho físico do BluePoint. A demonstração usa o mesmo contrato de quatro \textit{beacons} e as mesmas janelas de 3~s da avaliação \textit{offline}, mas fecha apenas janelas completas, sem a última janela parcial.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.86\textwidth]{figuras/arquitetura-ml.png}
+\caption{Serviços do Docker Compose de aprendizado de máquina (caixas cinza) e caminho físico do ESP32 até a API principal (tracejado).}
+\label{fig:arquitetura}
+\end{figure}
+
+\textbf{Aquisição e MQTT.} O sistema embarcado da demonstração é simulado: o produtor \texttt{ml\_\allowbreak{}demo/\allowbreak{}producer.\allowbreak{}py} publica leituras sintéticas no tópico \texttt{tracker/\allowbreak{}<observador>/\allowbreak{}ml-\allowbreak{}readings} do Mosquitto, com QoS 1. Cada mensagem traz gravação, \textit{beacon}, RSSI, relógio monotônico e horário UTC. Cada execução gera três janelas de 3~s, com duas leituras por \textit{beacon} em torno de medianas fixas, mais uma leitura que fecha a última janela, uma entrega repetida e uma mensagem inválida, para exercitar a idempotência e a fila de erros. O caminho físico existe no restante do BluePoint: o ESP32 coletor do \textit{firmware} publica cada leitura em \texttt{tracker/\allowbreak{}<nó>/\allowbreak{}sightings}, e a API principal grava essas leituras no PostgreSQL; esse caminho foi validado com a placa na disciplina de Sistemas Embarcados.\footnote{Relatório da disciplina, disponível em \url{https://github.com/agvmdsa/tracker-app-ios/blob/master/docs/Projeto_Embarcados_Grupo4.pdf}.} A ponte entre o tópico do coletor físico e o consumidor de ML não foi implementada, porque o coletor não envia o relógio de gravação exigido pelo contrato das janelas.
+
+\textbf{Recepção, persistência e inferência automática.} O consumidor assina \texttt{tracker/\allowbreak{}+/\allowbreak{}ml-\allowbreak{}readings}, valida o \textit{beacon} contra o contrato, a coerência do tópico com o observador e a concordância entre os relógios monotônico e UTC (até 500~ms), grava eventos e leituras no PostgreSQL e só então confirma a mensagem. O processamento é idempotente: um evento repetido com o mesmo conteúdo não gera novo registro, e mensagens inválidas vão para uma tabela própria (\textit{dead letter}), sem derrubar o consumidor. A cada nova leitura, o consumidor fecha as janelas de 3~s já completas, calcula as quatro medianas e grava a previsão, sem intervenção manual; janelas com menos de dois \textit{beacons} ficam registradas como insuficientes. As previsões não recebem incerteza de posição, porque o modelo não tem incerteza calibrada.
+
+\textbf{Orquestração com Airflow.} Duas DAGs no Airflow 3.1.0 chamam a API. \texttt{trackerapp\_\allowbreak{}training\_\allowbreak{}data} executa \texttt{prepare\_\allowbreak{}d1} (ingestão das 67 gravações D1, deduplicação, janelas e separação treino/teste), \texttt{publish\_\allowbreak{}training\_\allowbreak{}readiness} (verifica as partições e se a floresta de referência reproduz exatamente as previsões registradas) e \texttt{compare\_\allowbreak{}models} (busca em grade e comparação registradas no MLflow). \texttt{trackerapp\_\allowbreak{}ml\_\allowbreak{}batch} executa \texttt{check\_\allowbreak{}model}, \texttt{process\_\allowbreak{}windows} (transforma janelas pendentes em previsões) e \texttt{report\_\allowbreak{}operation}. As DAGs não têm agendamento (\texttt{schedule=None}) e são disparadas pelo script de execução da demonstração; a ingestão contínua fica a cargo do consumidor MQTT. A DAG de treino lê o pacote D1 privado, autenticado por \textit{hashes} versionados, e não as leituras que chegam por MQTT, de modo que o retreino com dados novos não está automatizado.
+
+\textbf{Rastreamento com MLflow.} O fluxo D1 registra três experimentos: ``BluePoint D1 - Baseline'' (a referência constante do centro; o k-NN, baseline de aprendizado, fica no experimento de comparação), ``BluePoint D1 - Busca de hiperparâmetros'' (as 12 combinações, com o erro de cada \textit{fold}) e ``BluePoint D1 - Comparação de modelos''. As execuções de \textit{baseline} e de comparação guardam parâmetros e métricas de treino, CV e teste; as da busca guardam o erro de cada \textit{fold}, o desvio e o critério de seleção; todas levam etiquetas com o \textit{hash} do manifesto dos dados. Um quarto experimento, ``TrackerApp-verified-static-demo'', guarda o pacote verificado da floresta de referência, que a API e o consumidor carregam. A comparação salva o modelo de cada família (k-NN, CART, Random Forest e Ridge) em formato \textit{skops}, com assinatura de entrada e saída e versões das dependências. A verificação recarrega os quatro artefatos e prevê as 551 janelas de teste: as métricas dos quatro modelos coincidem com as da execução (tolerância de 10\textsuperscript{$-$12}), e as previsões da floresta coincidem byte a byte com as de referência, conferidas por \textit{hash}.
+
+\textbf{API de inferência.} Uma extensão da API FastAPI importa a aplicação existente sem alterá-la e acrescenta as rotas \texttt{/\allowbreak{}ml/\allowbreak{}predict}, \texttt{/\allowbreak{}ml/\allowbreak{}readings}, \texttt{/\allowbreak{}ml/\allowbreak{}process}, \texttt{/\allowbreak{}ml/\allowbreak{}predictions}, \texttt{/\allowbreak{}ml/\allowbreak{}metrics}, \texttt{/\allowbreak{}ml/\allowbreak{}health} e \texttt{/\allowbreak{}ml/\allowbreak{}training-\allowbreak{}datasets}; as rotas de escrita exigem chave de API. A API baixa do MLflow o pacote verificado da Random Forest, treinada com os dados de 25/11, e reproduz as 551 previsões de referência com diferença máxima de 0~m, o que mede a consistência da serialização e do carregamento, e não o erro de localização. Os modelos da comparação ficam disponíveis no MLflow, mas não há promoção automática.
+
+\textbf{\textit{Dashboard}.} Servido pela API em \texttt{/\allowbreak{}ml/\allowbreak{}dashboard}, o painel atualiza a cada 2~s a saúde do modelo, os eventos persistidos, as janelas previstas, as mensagens inválidas e o erro médio de referência do teste estático (rotulado como métrica \textit{offline}), além do mapa das posições previstas e da tabela de janelas. É possível filtrar por gravação, e as entradas sintéticas e derivadas aparecem distinguidas. Os painéis Grafana e o mapa ao vivo do Projeto 6 acompanham o caminho físico.
+
+\textbf{Conteinerização.} O Docker Compose define os serviços \texttt{postgres}, \texttt{mosquitto}, \texttt{mlflow}, \texttt{model-\allowbreak{}init}, \texttt{api}, \texttt{consumer}, \texttt{producer} e \texttt{airflow}, com imagens de terceiros fixadas pelo \textit{hash} (\textit{digest}) e dependências Python com versões travadas. A execução completa é um único comando em PowerShell, \texttt{.\allowbreak{}/\allowbreak{}applications/\allowbreak{}ml/\allowbreak{}demo.\allowbreak{}ps1 -\allowbreak{}TrainingData -\allowbreak{}InputsDirectory <pasta>}, que autentica o pacote privado de dados, sobe os serviços com \texttt{docker compose up -\allowbreak{}-\allowbreak{}build -\allowbreak{}-\allowbreak{}wait}, executa as duas DAGs e confere as evidências. O script de execução foi escrito para Windows com Docker Desktop e Python 3.12; um \texttt{docker compose up} isolado não basta, porque os serviços dependem do pacote de dados preparado pelo script de execução.
+
+\textbf{Reprodutibilidade dos resultados.} O fluxo estático D1 é reproduzível de ponta a ponta a partir do pacote de dados: o \textit{notebook} \texttt{treino-\allowbreak{}d1.\allowbreak{}ipynb} e a DAG de treino usam a mesma função para a busca, o ajuste e o teste. Os resultados de caminhada, do \textit{beacon} mais forte e do \textit{replay} foram calculados fora do repositório; o repositório guarda em \texttt{notebooks/\allowbreak{}ml/\allowbreak{}data/\allowbreak{}} as métricas de todos os cenários, as previsões da floresta no teste estático e as dos seis métodos na caminhada, com \textit{hashes} conferidos por \texttt{reproduce.\allowbreak{}py}, e o \textit{notebook} de avaliação refaz a partir delas as tabelas e figuras. Os manifestos, as métricas e os registros de verificação de cada execução acompanham o pacote privado de avaliação.
+
+\textbf{Prova integrada.} Na execução de referência, a demonstração gravou 100 eventos únicos em quatro gravações de 25 eventos e gerou 12 previsões. Três gravações sintéticas chegaram por MQTT: duas foram previstas automaticamente pelo consumidor, e a terceira, publicada sem processamento automático, foi transformada em previsões pela DAG de inferência. A quarta gravação, derivada de um vetor de \textit{features} conhecido do teste, entrou pela rota HTTP \texttt{/\allowbreak{}ml/\allowbreak{}readings} e reproduziu a previsão direta desse vetor. Duas mensagens inválidas foram para a fila de erros, e as entregas repetidas, uma em cada gravação publicada por MQTT, não duplicaram registros. As três tarefas da DAG D1 concluíram com sucesso: 67 partições preparadas com a fonte montada somente para leitura, 872 janelas de 41 gravações no treino e 551 de 26 gravações no teste, com os cinco \textit{folds} contidos no treino \cite{trackerapp2026}.
+
+\section{Discussão: comparação com Murata et al. [2019] e Wichmann [2022]}
+
+O BluePoint vai além de Murata et al. [2019] em quatro aspectos metodológicos, sem pretender comparar escala. O primeiro são as referências. Murata et al. medem o sistema completo contra a versão base e contra a versão sem cada módulo, e declaram que o foco da avaliação não é a precisão do algoritmo base; não comparam o erro com uma predição constante, com o \textit{beacon} mais forte ou com outros algoritmos. O BluePoint compara proximidade, multilateração e \textit{fingerprinting} com os mesmos \textit{beacons}, gravações e métrica (Tabela \ref{tab:estatico}), e a multilateração nos subconjuntos comuns de 527 janelas e 48 marcas (Figura \ref{fig:comparacao}). Em salas pequenas, a referência pelo centro é indispensável, pois prever sempre o mesmo ponto já dá menos de 2~m de erro, e a análise de resíduos (Figura \ref{fig:residuos}) mostra o quanto os modelos se aproximam dela.
+
+O segundo ponto é a validação. Murata et al. fixam parâmetros, como 300 partículas, os 10 sinais mais fortes e o limiar de movimento, ou os definem em um ensaio preliminar, sem validação cruzada nem variação entre partições. No BluePoint, os hiperparâmetros são escolhidos em \textit{folds} que mantêm cada gravação inteira, só com dados do primeiro dia, e a dispersão entre \textit{folds} é reportada (Tabela \ref{tab:diagnostico}). O terceiro ponto é a reprodutibilidade com baixo custo. O artigo de Murata et al. não informa a disponibilização dos dados nem do código de avaliação, e sua coleta exige LIDAR, IMU e, para os \textit{fingerprints}, uma cadeira motorizada. O BluePoint usa marcas no chão, publica o código e reproduz de ponta a ponta o fluxo estático em MLflow, Airflow e Docker Compose; os dados brutos ficam num pacote privado autenticado por \textit{hashes}, e os resultados de caminhada e do \textit{replay} são publicados como previsões e métricas agregadas versionadas. O quarto ponto é a transparência: o BluePoint relata onde o modelo não ganha, como a cauda maior que a do centro na caminhada, a perda nas marcas internas e a dependência do sentido da rota (Tabela \ref{tab:caminhada} e Figura \ref{fig:rota}).
+
+Frente às lacunas apontadas por Wichmann [2022], o BluePoint cobre a de comparar algoritmos dentro da mesma tecnologia: compara, com a mesma tecnologia e os mesmos \textit{beacons}, proximidade, multilateração e quatro regressores, e encontra a vantagem do \textit{fingerprinting} sobre o sinal mais forte que a revisão infere de dois estudos distintos (1,566 contra 2,671~m; Tabela \ref{tab:estatico}). O método, a grade de hiperparâmetros e as métricas são descritos por completo e avaliados com partições agrupadas, enquanto, nos estudos revisados, o método muitas vezes não é informado e a precisão costuma ser autodeclarada. A Random Forest teve a menor média na validação, como no estudo Wi-Fi citado pela revisão, mas a diferença para o k-NN fica dentro da variação entre \textit{folds} (Tabela \ref{tab:diagnostico}). As demais lacunas não são cobertas: o trabalho usa um único iPhone, não varia a quantidade nem a posição dos \textit{beacons} e não mede interferência, energia ou latência.
+
+Murata et al. são superiores em escala, em ambiente multiandar e em condições reais, pois coletaram com o \textit{shopping} aberto. Também são superiores na fusão inercial, na calibração entre aparelhos, na precisão do \textit{ground truth} em movimento e na avaliação com usuários. As marcas manuais do BluePoint são baratas e replicáveis, mas menos precisas que o SLAM por LIDAR em caminhadas. Esses pontos orientam os próximos passos.
+
+\section{Limitações e próximos passos}
+
+O recorte D1 usa o mesmo iPhone, sala e pontos físicos, com protocolos e orientações que diferem entre os dias. O teste retrospectivo, já explorado pela equipe, limita as inferências sobre generalização. As referências de caminhada são marcas manuais, sem trajetória contínua. O ensaio Android exploratório não constitui validação entre aparelhos.
+
+Os resultados não validam navegação contínua, precisão uniforme de 1~m nem generalização a outros aparelhos e ambientes. Na infraestrutura, as DAGs são disparadas sob demanda e a demonstração usa um coletor simulado; o painel de ML mostra contagens, o erro de referência e as previsões, mas não compara modelos nem exibe o estado do \textit{broker} e do Airflow, e as métricas operacionais do Projeto 6 continuam no Grafana e no mapa ao vivo. Uma operação contínua exigiria agendamento, a ponte com o coletor físico, o retreino a partir dos dados persistidos e a medição da latência.
+
+Os próximos passos incluem o que Murata et al. [2019] fazem e este trabalho não faz: a fusão do RSSI com sensores inerciais em um filtro de partículas, a calibração do deslocamento de sinal entre aparelhos e a avaliação com usuários em percursos reais. Também ficam pendentes variações experimentais não executadas: repetir o protocolo com vários aparelhos, medir a degradação sob fontes de interferência e variar a quantidade de \textit{beacons} para relacionar custo e precisão. A posição dos \textit{beacons} também merece teste: um estudo citado por Wichmann [2022] recomenda instalá-los perto do centro da sala, e não nos cantos, disposição usada aqui que pode contribuir para o encolhimento das previsões observado na Figura \ref{fig:residuos}. Por fim, AdaBoost e MLP podem completar a comparação de modelos. Novas coletas devem preservar pontos e dias independentes e medir o erro em caminhadas com referência temporal.
+
+\section{Conclusão}
+
+Com os mesmos quatro \textit{beacons} e as mesmas métricas, o \textit{fingerprinting} por regressão superou a proximidade e a multilateração do aplicativo nos pontos fixos: a Random Forest obteve 1,566~m de erro médio, contra 1,906~m da referência pelo centro, 2,671~m do \textit{beacon} mais forte e, no subconjunto comum, 4,785~m da multilateração. O ganho sobre o centro é moderado e desigual no espaço, porque as previsões encolhem para o meio da sala, e não se sustenta nas marcas internas da caminhada. A validação agrupada por gravação, o teste em outro dia e o \textit{pipeline} com MQTT, PostgreSQL, Airflow, MLflow, API e \textit{dashboard} em Docker Compose tornam o fluxo estático reprodutível a partir do pacote de dados, e os resultados de caminhada e do \textit{replay} ficam auditáveis pelas previsões e métricas publicadas. Frente a Murata et al. [2019], o trabalho contribui com referências simples, validação explícita e reprodutibilidade de baixo custo, e cobre a lacuna de comparação de algoritmos na mesma tecnologia apontada por Wichmann [2022]; a escala, a fusão inercial, a calibração entre aparelhos e a avaliação com usuários continuam como próximos passos.
+
+\section{Declaração de uso de IA}
+
+O ChatGPT/Codex e o Claude Code apoiaram a estruturação da análise, a implementação, os testes locais e a revisão e edição do texto, conforme a política de uso de IA do plano da disciplina \cite{cesar2026}. Os dados brutos foram tratados no ambiente local. Os autores são responsáveis pela revisão crítica do conteúdo, pelo tratamento dos dados e pelo trabalho apresentado.
+
+\begin{thebibliography}{}
+\bibitem[Bahl e Padmanabhan 2000]{bahl2000}
+Bahl, P. e Padmanabhan, V. N. (2000). RADAR: an in-building RF-based user location and tracking system. In \textit{Proceedings of IEEE INFOCOM 2000}, volume 2, páginas 775–784.
+
+\bibitem[Breiman 2001]{breiman2001}
+Breiman, L. (2001). Random forests. \textit{Machine Learning}, 45(1):5–32.
+
+\bibitem[CESAR School 2026]{cesar2026}
+CESAR School (2026). Plano de Ensino de Aprendizado de Máquina, 2026.2. Seção Política de uso de I.A. Documento da disciplina consultado em 01/12/2026.
+
+\bibitem[Faragher e Harle 2015]{faragher2015}
+Faragher, R. e Harle, R. (2015). Location fingerprinting with Bluetooth Low Energy beacons. \textit{IEEE Journal on Selected Areas in Communications}, 33(11):2418–2428.
+
+\bibitem[Murata et al. 2019]{murata2019}
+Murata, M., Ahmetovic, D., Sato, D., Takagi, H., Kitani, K. M. e Asakawa, C. (2019). Smartphone-based localization for blind navigation in building-scale indoor environments. \textit{Pervasive and Mobile Computing}, 57:14–32. DOI: 10.1016/j.pmcj.2019.04.003.
+
+\bibitem[TrackerApp 2026]{trackerapp2026}
+TrackerApp (2026). BluePoint (TrackerApp/BlueGuide): código-fonte, \textit{notebooks} e dados agregados. Disponível em \url{https://github.com/agvmdsa/tracker-app-ios}. Acesso em 10/12/2026.
+
+\bibitem[Wichmann 2022]{wichmann2022}
+Wichmann, J. (2022). Indoor positioning systems in hospitals: a scoping review. \textit{Digital Health}, 8:1–20. DOI: 10.1177/20552076221081696.
+
+\bibitem[Wichmann e Leyer 2021]{wichmannleyer2021}
+Wichmann, J. e Leyer, M. (2021). Factors influencing the intention of actors in hospitals to use indoor positioning systems: reasoned action approach. \textit{Journal of Medical Internet Research}, 23(10):e28193. DOI: 10.2196/28193.
+
+\end{thebibliography}
+
+\end{document}

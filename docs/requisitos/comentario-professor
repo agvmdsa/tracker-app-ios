@@ -1,0 +1,28 @@
+Tem uns pontos bancanas em Wichmann que fui pegando pra ver onde dá pra avançar na experimentação.
+[1:13 PM]
+O paper não compara BLE vs Wifi no mesmo ambiente com a mesma métrica. Talvez seja interessante avaliar em um percurso fixo na área da mostra. Aqui poderiam coletem RSSI dos dois e comparar o erro médio em metros.
+O paper cita van Haute et al.: “a complexidade do algoritmo importa mais que a escolha da tecnologia”. Vocês poderiam testar com os mesmos beacons BLE:
+
+Sinal mais forte (proximity)
+Trilateração
+Fingerprinting
+Fingerprinting com kNN ponderado
+
+
+3. O paper comenta que alguns estudos usaram beacons a menos de 10 m (vocês já vão fazer com 5 m), mais do que o necessário. Tentem variar a quantidade (4, 3, 2, 1 beacons) e meçam a relação custo vs precisão.
+
+4. O paper levanta que 10 sistemas nunca foram testados com mais de um aparelho. Convidem visitantes a participarem com seus próprios celulares (modelos e antenas diferentes) e meçam como a precisão varia. Acho que esse é o que vocês já tem em mente como algo a experimentar.
+
+5. Já foi discussão nossa nas orientações, mas poderiam testar interferencia também. Pra não tornar tão difícil o processo, acho que podem posicionar fontes de interferência. Pensei até em ter micro-ondas (pegar da copa), algum roteador (talvez dê pra pegar usando o rj45 que ficam dando sopa na sala), muita gente concentrada (mostra permite). Mas dá pra simplificar colocando objetos metálicos, telas e tals. Aqui vocês conseguem medir a degradação. O paper cita reflexão em telas de computador e interferência em áreas com radiação como limitações pouco exploradas. Pode ser uma contribuição muito boa.
+
+6. Cronometrar quanto tempo pessoas levam para chegar a um destino com e sem o sistema.
+
+7. Coisas que discutimos que já estão mapeadas pra agora ou depois:
+
+Aplicar filtro de Kalman ou de partículas ao RSSI bruto e mostrar o antes e depois.
+Registrar por onde os visitantes passam e quanto tempo ficam em cada posição.
+Detecção de aglomeração em tempo real.
+Definir pontos de referência marcados no chão (ground truth) para calcular o erro real em metros.
+Repetir cada medição pelo menos 20 a 30 vezes.
+Registrar quais dispositivos foram usados.
+

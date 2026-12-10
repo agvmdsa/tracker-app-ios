@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BluePoint · GP16 — Problema</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f8fd;
+    --ice:#eaf2ff;
+    --grid:#d5deeb;
+    --ink:#0f1b2d;
+    --muted:#5b6b80;
+    --brand:#143f8c;
+    --brand-2:#0a1f44;
+    --pill:#1a2226;
+    --accent:#ff6b4a;
+    --steel:#5c6b80;
+    --display:"Archivo Black","Arial Black",Impact,sans-serif;
+    --text:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --pop:Poppins,Inter,system-ui,sans-serif;
+    --max:1160px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);line-height:1.6;overflow-x:hidden}
+  h1,h2,h3,p{margin-top:0}
+  .shell{max-width:var(--max);margin:0 auto;padding:0 24px;position:relative}
+
+  /* papel quadriculado, como na identidade */
+  .paper{
+    background-color:var(--ice);
+    background-image:linear-gradient(var(--grid) 2px,transparent 2px),linear-gradient(90deg,var(--grid) 2px,transparent 2px);
+    background-size:56px 56px;background-position:-1px -1px;
+  }
+  .tag{font-family:var(--pop);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+
+  /* HERO */
+  .hero{position:relative;overflow:hidden;padding:44px 0 90px}
+  .hero-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:70px}
+  .hero-top .tag{font-size:16px;letter-spacing:.02em;text-transform:none}
+  .badge{display:inline-flex;align-items:center;background:var(--pill);color:#fff;border-radius:999px;padding:6px 6px 6px 18px;font-family:var(--pop);font-weight:700;font-size:16px;gap:12px}
+  .badge b{background:var(--brand-2);border-radius:999px;padding:8px 14px;font-family:var(--display);font-weight:400}
+  .wordmark{
+    font-family:var(--display);font-weight:400;color:var(--brand);margin:0;
+    font-size:clamp(46px,13.6vw,168px);line-height:.92;letter-spacing:-.01em;text-transform:uppercase;position:relative;display:inline-block;
+  }
+  .wordmark .s-ring{position:absolute;width:.62em;height:.62em;left:-.28em;top:-.34em;transform:rotate(-8deg)}
+  .wordmark .s-cross{position:absolute;width:.62em;height:.62em;right:-.12em;bottom:-.3em;transform:rotate(14deg)}
+  .label{
+    display:inline-block;background:var(--pill);color:#fff;font-family:var(--pop);font-weight:700;
+    font-size:clamp(22px,3.4vw,40px);line-height:1.1;padding:18px 34px;border-radius:40px;
+    transform:rotate(-4deg);margin:46px 0 0 18%;box-shadow:6px 6px 0 var(--brand-2);
+  }
+  .hero-copy{max-width:620px;margin:50px 0 0;font-size:19px;color:var(--ink)}
+  .hero-copy b{color:var(--brand)}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .chip{border:3px solid var(--brand-2);background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px;color:var(--brand-2)}
+  .chip.hot{background:var(--accent);border-color:var(--brand-2)}
+  .hero .s-spark{position:absolute;width:74px;right:8%;top:120px;transform:rotate(10deg)}
+
+  /* PROBLEMA — tipografia grande, sem cards */
+  .section{padding:96px 0}
+  h2.big{font-family:var(--display);font-weight:400;font-size:clamp(34px,5.4vw,66px);line-height:1;letter-spacing:-.01em;margin:10px 0 0;color:var(--brand-2);text-transform:uppercase}
+  .asks{margin-top:46px;border-bottom:4px solid var(--brand-2)}
+  .ask{display:grid;grid-template-columns:90px 1.25fr 1fr;gap:28px;align-items:center;padding:34px 0;border-top:4px solid var(--brand-2)}
+  .ask-n{font-family:var(--display);font-size:28px;color:transparent;-webkit-text-stroke:2px var(--brand)}
+  .ask-q{font-family:var(--display);font-weight:400;font-size:clamp(36px,6.2vw,84px);line-height:.95;margin:0;color:var(--brand-2);letter-spacing:-.015em}
+  .ask-q i{font-style:normal;color:var(--accent)}
+  .ask p{margin:0;color:var(--muted);font-size:17px}
+  .ask:nth-child(2) .ask-q{color:var(--brand)}
+  .ask:hover .ask-q{transform:translateX(10px)}
+  .ask-q{transition:transform .2s ease}
+  .note{margin-top:30px;max-width:760px;color:var(--muted);font-size:17px}
+
+  /* VISÃO — banda escura com planta */
+  .band{background:var(--brand-2);color:#fff;position:relative;overflow:hidden}
+  .band .grid-bg{position:absolute;inset:0;opacity:.09;background-image:linear-gradient(#fff 2px,transparent 2px),linear-gradient(90deg,#fff 2px,transparent 2px);background-size:56px 56px}
+  .vision{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;position:relative}
+  .vision .tag{color:var(--accent)}
+  .vision h2{font-family:var(--display);font-weight:400;font-size:clamp(30px,4.4vw,54px);line-height:1.04;margin:14px 0 22px;letter-spacing:-.01em}
+  .vision h2 em{font-style:normal;color:#8fb2ff}
+  .vision p{color:rgba(255,255,255,.78);font-size:17px;max-width:520px}
+  .steps{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+  .step{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.22);border-radius:999px;padding:8px 16px 8px 8px;font-weight:800;font-size:14px}
+  .step span{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--brand-2);display:grid;place-items:center;font-family:var(--display);font-size:13px}
+  .plan{width:100%;height:auto;display:block;filter:drop-shadow(8px 8px 0 rgba(0,0,0,.45))}
+  small.src{display:block;margin-top:26px;color:rgba(255,255,255,.55);font-size:13px}
+
+  /* QUEM SE BENEFICIA — adesivos */
+  .heads{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+  .heads p{max-width:360px;color:var(--muted);margin:0}
+  .stickers{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:54px;align-items:start}
+  .sticker{position:relative;border:4px solid var(--brand-2);border-radius:30px;padding:30px 28px 32px;background:#fff;box-shadow:9px 9px 0 var(--brand-2)}
+  .sticker:nth-child(1){transform:rotate(-1.6deg)}
+  .sticker:nth-child(2){transform:translateY(34px) rotate(1.2deg);background:var(--brand);color:#fff}
+  .sticker:nth-child(3){transform:rotate(-.8deg);background:var(--ice)}
+  .sticker .letter{position:absolute;top:-30px;left:24px;width:60px;height:60px;border-radius:50%;background:var(--accent);border:4px solid var(--brand-2);display:grid;place-items:center;font-family:var(--display);font-size:24px;color:var(--brand-2)}
+  .sticker h3{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05;margin:18px 0 12px;text-transform:uppercase}
+  .sticker p{margin:0;color:var(--muted);font-size:16px}
+  .sticker:nth-child(2) p{color:rgba(255,255,255,.85)}
+
+  /* NÚMEROS */
+  .numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:4px solid var(--brand-2);border-bottom:4px solid var(--brand-2)}
+  .num{padding:34px 24px;border-right:4px solid var(--brand-2)}
+  .num:last-child{border-right:0}
+  .num b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(40px,5.4vw,72px);line-height:1;color:var(--brand)}
+  .num:nth-child(even) b{color:var(--accent)}
+  .num span{display:block;margin-top:10px;color:var(--muted);font-size:15px;font-weight:600}
+
+  .cta{text-align:center}
+  .cta h2{margin-bottom:0}
+
+  .footer{padding:30px 0 56px;border-top:4px solid var(--brand-2);color:var(--muted);font-size:13px}
+  .footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-weight:600}
+  .footer b{font-family:var(--display);font-weight:400;color:var(--brand);letter-spacing:.02em}
+
+  @media (max-width:900px){
+    .hero{padding-bottom:60px}
+    .hero-top{margin-bottom:54px}
+    .label{margin-left:6%}
+    .ask{grid-template-columns:56px 1fr;gap:16px}
+    .ask p{grid-column:2}
+    .vision{grid-template-columns:1fr;gap:34px}
+    .stickers{grid-template-columns:1fr;gap:44px}
+    .sticker:nth-child(2){transform:rotate(1deg)}
+    .numbers{grid-template-columns:1fr 1fr}
+    .num:nth-child(2){border-right:0}
+    .num:nth-child(-n+2){border-bottom:4px solid var(--brand-2)}
+    .section{padding:68px 0}
+  }
+  @media (max-width:560px){
+    .shell{padding:0 16px}
+    .hero .s-spark{display:none}
+    .label{padding:14px 24px;margin-left:0}
+    .hero-top .tag{font-size:14px}
+  }
+
+  .phead{position:relative;overflow:hidden;padding:44px 0 80px}
+  .phead h1{font-family:var(--display);font-weight:400;text-transform:uppercase;color:var(--brand);font-size:clamp(36px,7.2vw,92px);line-height:.96;letter-spacing:-.015em;margin:0;max-width:1000px;position:relative}
+  .phead h1 em{font-style:normal;color:var(--brand-2);background:linear-gradient(transparent 62%,rgba(255,107,74,.55) 62%)}
+  .phead .lede{max-width:620px;font-size:19px;margin:34px 0 0}
+  .phead .s-ring{position:absolute;width:110px;right:7%;top:150px;transform:rotate(12deg)}
+
+  /* duas dores */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:0;position:relative;border:4px solid var(--brand-2);border-radius:34px;overflow:hidden;box-shadow:10px 10px 0 var(--brand-2)}
+  .pane{padding:48px 44px 52px;position:relative}
+  .pane.a{background:var(--brand);color:#fff}
+  .pane.b{background:#fff}
+  .pane .n{font-family:var(--display);font-size:clamp(80px,11vw,150px);line-height:.8;color:transparent;-webkit-text-stroke:3px currentColor;opacity:.9;margin-bottom:22px}
+  .pane.a .n{-webkit-text-stroke-color:#fff}
+  .pane.b .n{-webkit-text-stroke-color:var(--brand)}
+  .pane h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(24px,2.8vw,36px);line-height:1.05;margin:0 0 14px}
+  .pane p{margin:0;font-size:17px}
+  .pane.a p{color:rgba(255,255,255,.86)}
+  .pane.b p{color:var(--muted)}
+  .join{position:absolute;left:50%;top:50%;width:84px;transform:translate(-50%,-50%) rotate(12deg);z-index:2}
+
+  /* escada da evolução */
+  .stairs{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-items:end;margin-top:50px}
+  .stair{position:relative;border:4px solid var(--brand-2);border-radius:26px;background:#fff;padding:24px 22px 26px;box-shadow:7px 7px 0 var(--brand-2)}
+  .stair:nth-child(1){min-height:230px}
+  .stair:nth-child(2){min-height:290px;background:var(--ice)}
+  .stair:nth-child(3){min-height:350px}
+  .stair:nth-child(4){min-height:410px;background:var(--brand);color:#fff}
+  .stair b{font-family:var(--display);font-weight:400;font-size:46px;line-height:1;color:var(--accent);display:block;margin-bottom:12px}
+  .stair h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:21px;line-height:1.08;margin:0 0 10px}
+  .stair p{margin:0;font-size:15px;color:var(--muted)}
+  .stair:nth-child(4) p{color:rgba(255,255,255,.85)}
+  .stair:nth-child(4) b{color:#fff}
+  .stairs-cap{display:flex;justify-content:space-between;margin-top:22px;font-family:var(--pop);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+
+  /* evidências */
+  .big3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:44px;position:relative}
+  .fig{padding:8px 34px 8px 0;margin-right:34px;border-right:2px solid rgba(255,255,255,.2)}
+  .fig:last-child{border-right:0;margin-right:0}
+  .fig .tag{color:var(--accent)}
+  .fig b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(54px,7.4vw,104px);line-height:.95;margin:12px 0 10px;letter-spacing:-.02em}
+  .fig:nth-child(2) b{color:#8fb2ff}
+  .fig p{color:rgba(255,255,255,.8);font-size:15px;margin:0}
+  .fig small{display:block;margin-top:10px;color:rgba(255,255,255,.5);font-size:12px}
+  .evid{margin-top:56px;background:#fff;color:var(--ink);border:4px solid #000;border-radius:26px;overflow:hidden;box-shadow:9px 9px 0 rgba(0,0,0,.45);position:relative}
+  .evid table{width:100%;border-collapse:collapse}
+  .evid th{background:var(--ice);font-family:var(--pop);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--brand-2);text-align:left;padding:14px 22px}
+  .evid td{padding:20px 22px;border-top:3px solid var(--brand-2);vertical-align:top;font-size:15px;color:var(--muted)}
+  .evid td:first-child{font-family:var(--display);color:var(--brand-2);text-transform:uppercase;font-size:15px;width:21%}
+  .evid td b{font-family:var(--display);font-weight:400;font-size:26px;line-height:1.05;color:var(--brand);display:block}
+  .evid td:nth-child(2){width:27%}
+  .srcline{margin-top:22px;color:rgba(255,255,255,.55);font-size:13px;position:relative}
+
+  /* ainda a provar */
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:0 44px;margin-top:40px;counter-reset:q}
+  .check{display:grid;grid-template-columns:44px 1fr;gap:18px;align-items:start;padding:24px 0;border-top:3px solid var(--brand-2);font-size:18px;font-weight:600;color:var(--ink)}
+  .check:before{content:"?";counter-increment:q;width:40px;height:40px;border:4px solid var(--brand-2);border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-size:20px;color:var(--brand);background:#fff;box-shadow:3px 3px 0 var(--accent)}
+  .check.last{grid-column:1/-1;border-bottom:3px solid var(--brand-2)}
+  .check.last{background:linear-gradient(90deg,rgba(255,107,74,.14),transparent 60%)}
+  .check small{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:4px}
+
+  /* docs */
+  .docs{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:34px}
+  .doc{display:flex;align-items:center;gap:20px;text-decoration:none;color:var(--ink);background:#fff;border:4px solid var(--brand-2);border-radius:26px;padding:24px;box-shadow:7px 7px 0 var(--brand-2);transition:transform .15s ease,box-shadow .15s ease}
+  .doc:hover{transform:translate(-3px,-3px);box-shadow:10px 10px 0 var(--brand-2)}
+  .doc i{font-style:normal;flex:0 0 64px;height:64px;border-radius:18px;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--display);font-size:15px;border:4px solid var(--brand-2)}
+  .doc:nth-child(2) i{background:var(--accent);color:var(--brand-2)}
+  .doc strong{display:block;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:20px;line-height:1.1}
+  .doc span{color:var(--muted);font-size:14px}
+  @media (max-width:900px){
+    .split{grid-template-columns:1fr}
+    .join{display:none}
+    .stairs{grid-template-columns:1fr 1fr;align-items:stretch}
+    .stair{min-height:0!important}
+    .big3{grid-template-columns:1fr;gap:34px}
+    .fig{border-right:0;margin-right:0;padding-right:0;border-bottom:2px solid rgba(255,255,255,.2);padding-bottom:30px}
+    .fig:last-child{border-bottom:0}
+    .evid{overflow-x:auto}.evid table{min-width:640px}
+    .checks,.docs{grid-template-columns:1fr}
+    .phead .s-ring{display:none}
+  }
+  @media (max-width:560px){.stairs{grid-template-columns:1fr}.pane{padding:36px 26px}}
+</style>
+</head>
+<body>
+<main>
+
+<section class="phead paper">
+  <svg class="s-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="66" cy="66" r="46" fill="#000"/><circle cx="58" cy="58" r="46" fill="#5c6b80" stroke="#000" stroke-width="6"/><circle cx="58" cy="58" r="22" fill="#eaf2ff" stroke="#000" stroke-width="6"/><path d="M26 66 A34 34 0 0 1 36 36" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+  <div class="shell">
+    <div class="hero-top"><span class="tag">Problema</span><span class="badge">BluePoint <b>GP16</b></span></div>
+    <h1>Orientar-se em ambientes fechados <em>ainda pode ser difícil.</em></h1>
+    <p class="lede">O projeto começou com duas dores concretas e evoluiu para uma investigação mais ampla sobre desorientação espacial indoor.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:70px">
+  <div class="shell">
+    <div class="tag" style="margin-bottom:22px">Onde tudo começou</div>
+    <div class="split">
+      <article class="pane a"><div class="n">01</div><h3>Esquecer onde o carro foi estacionado</h3><p>Um dos relatos iniciais do grupo foi a dificuldade recorrente de reencontrar o veículo em estacionamentos grandes, especialmente em ambientes de múltiplos níveis.</p></article>
+      <article class="pane b"><div class="n">02</div><h3>Perder-se dentro de shoppings</h3><p>Outro relato recorrente foi andar em círculos ou ter dificuldade para se reorientar até uma saída, loja ou outro ponto de interesse.</p></article>
+      <svg class="join" viewBox="0 0 130 130" aria-hidden="true"><path d="M51 17h32v34h34v32H83v34H51V83H17V51h34z" fill="#000" transform="translate(8 8)"/><path d="M51 17h32v34h34v32H83v34H51V83H17V51h34z" fill="#5c6b80" stroke="#000" stroke-width="6" stroke-linejoin="round"/><path d="M38 52 L58 52 L58 34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+</section>
+
+<section class="section paper">
+  <div class="shell">
+    <div class="tag">Evolução do recorte</div>
+    <h2 class="big">Da dor específica<br>ao problema amplo.</h2>
+    <div class="stairs">
+      <div class="stair"><b>1</b><h3>Relatos do grupo</h3><p>As duas situações funcionaram como gatilhos, não como prova suficiente de que havia um problema relevante.</p></div>
+      <div class="stair"><b>2</b><h3>Pesquisa de validação</h3><p>Conversas, literatura acadêmica e referências de mercado para verificar se a dificuldade ia além da experiência pessoal.</p></div>
+      <div class="stair"><b>3</b><h3>Desorientação espacial indoor</h3><p>O escopo passou a abranger veículos, lojas, pessoas, serviços, saídas e outros pontos de interesse em grandes ambientes fechados.</p></div>
+      <div class="stair"><b>4</b><h3>Desafio técnico</h3><p>Como o GPS perde confiabilidade em ambientes indoor, o projeto passou a investigar posicionamento com infraestrutura local baseada em Bluetooth.</p></div>
+    </div>
+    <div class="stairs-cap"><span>Caso pontual</span><span>Problema de orientação espacial →</span></div>
+  </div>
+</section>
+
+<section class="section band">
+  <div class="grid-bg"></div>
+  <div class="shell">
+    <div class="tag" style="color:var(--accent)">Evidências da Desk Research</div>
+    <h2 class="big" style="color:#fff">O custo é real,<br>mas pouco medido.</h2>
+    <p style="color:rgba(255,255,255,.75);max-width:600px;margin:20px 0 0;font-size:17px">Quem paga a conta costuma ser quem opera o espaço, e não só quem se perde.</p>
+    <div class="big3">
+      <div class="fig"><span class="tag">Estacionamentos</span><b>33,7%</b><p>dos condutores esquecem onde estacionaram pelo menos uma vez por mês, principalmente em prédios-garagem e shoppings. A busca leva cerca de 13 minutos por ocorrência.</p><small>Nissan UK; Halfords</small></div>
+      <div class="fig"><span class="tag">Hospitais</span><b>31,8<span style="font-size:.4em"> min</span></b><p>por semana, em média, por funcionário ajudando alguém a se localizar: 4,09 abordagens semanais de 6,90 minutos. Mediana de 15 minutos.</p><small>Pesquisa com 301 profissionais nos EUA</small></div>
+      <div class="fig"><span class="tag">Impacto humano</span><b>44%</b><p>relatam incivilidade de usuários frustrados por não se orientar, e quase 46% dizem que ajudar na navegação os distrai de suas tarefas.</p><small>Jamshidi et al., 2025</small></div>
+    </div>
+    <div class="evid">
+      <table>
+        <tr><th>Tema</th><th>Dado</th><th>Contexto</th></tr>
+        <tr><td>Ansiedade espacial</td><td><b>Menos onde é fácil navegar</b></td><td>Estudo com 125 participantes em navegação em realidade virtual concluiu que, quanto mais fácil navegar no ambiente, menor a ansiedade espacial.</td></tr>
+        <tr><td>Precisão necessária</td><td><b>1,5 a 2 m bastam</b></td><td>Um trabalho da IBM aponta cerca de 2 m para orientação passo a passo. Com BLE e sensores inerciais, 1,5 a 1,7 m de erro médio levaram usuários cegos a acertar 93,5% das curvas (Murata et al., 2019).</td></tr>
+        <tr><td>Desafios técnicos</td><td><b>Custo, adoção e sinal</b></td><td>Cobrir 21.000 m² pode exigir 218 beacons; só 9% adotam tecnologia de localização já existente; e o RSSI do BLE é ruidoso, principalmente perto de superfícies refletoras, como uma garagem cheia.</td></tr>
+      </table>
+    </div>
+    <p class="srcline">Fonte: Desk Research — GP16 (Nissan UK; Halfords; Jamshidi et al., 2025, HERD; Nori et al., 2023; Murata et al., 2019).</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="tag">O que ainda precisa ser provado</div>
+    <h2 class="big">Mantemos as<br>incertezas visíveis.</h2>
+    <div class="checks">
+      <div class="check"><span>A prevalência do problema no público investigado.</span></div>
+      <div class="check"><span>Qual das dores gera maior impacto: localizar o veículo ou encontrar destinos dentro do ambiente.</span></div>
+      <div class="check"><span>Quanto tempo, frustração e estresse essas situações geram.</span></div>
+      <div class="check"><span>Se usuários demonstram interesse real em uma solução digital.</span></div>
+      <div class="check last"><span>Se a precisão obtida com BLE/RSSI no protótipo se mantém em outros ambientes e com outros aparelhos.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section paper" style="padding:70px 0 90px">
+  <div class="shell">
+    <div class="tag">Documentação</div>
+    <h2 class="big">Fontes do projeto.</h2>
+    <div class="docs">
+      <a class="doc" href="https://docs.google.com/document/d/1obK_vit-RU2DzaAga4kb6QoexvkZPYOjm5HZKdCUIaQ/edit" rel="noopener" target="_blank"><i>DOC</i><span><strong>Desk Research — GP16</strong><span>Contexto, problema, referências e principais achados.</span></span></a>
+      <a class="doc" href="https://docs.google.com/spreadsheets/d/1Pmc0FrymIFT-1GVx6z2GDqNQsRo13uVOViQJNOD-Exg/edit" rel="noopener" target="_blank"><i>SHT</i><span><strong>Matriz de Pesquisa</strong><span>Fontes, achados, confiança, status e insights.</span></span></a>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="footer"><div class="shell footer-inner"><span><b>BluePoint</b> · CESAR SCHOOL · GP16</span><span>Projeto em desenvolvimento · 2026</span></div></footer>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BluePoint · GP16 — Entregáveis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f8fd;
+    --ice:#eaf2ff;
+    --grid:#d5deeb;
+    --ink:#0f1b2d;
+    --muted:#5b6b80;
+    --brand:#143f8c;
+    --brand-2:#0a1f44;
+    --pill:#1a2226;
+    --accent:#ff6b4a;
+    --steel:#5c6b80;
+    --display:"Archivo Black","Arial Black",Impact,sans-serif;
+    --text:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --pop:Poppins,Inter,system-ui,sans-serif;
+    --max:1160px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);line-height:1.6;overflow-x:hidden}
+  h1,h2,h3,p{margin-top:0}
+  .shell{max-width:var(--max);margin:0 auto;padding:0 24px;position:relative}
+
+  /* papel quadriculado, como na identidade */
+  .paper{
+    background-color:var(--ice);
+    background-image:linear-gradient(var(--grid) 2px,transparent 2px),linear-gradient(90deg,var(--grid) 2px,transparent 2px);
+    background-size:56px 56px;background-position:-1px -1px;
+  }
+  .tag{font-family:var(--pop);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+
+  /* HERO */
+  .hero{position:relative;overflow:hidden;padding:44px 0 90px}
+  .hero-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:70px}
+  .hero-top .tag{font-size:16px;letter-spacing:.02em;text-transform:none}
+  .badge{display:inline-flex;align-items:center;background:var(--pill);color:#fff;border-radius:999px;padding:6px 6px 6px 18px;font-family:var(--pop);font-weight:700;font-size:16px;gap:12px}
+  .badge b{background:var(--brand-2);border-radius:999px;padding:8px 14px;font-family:var(--display);font-weight:400}
+  .wordmark{
+    font-family:var(--display);font-weight:400;color:var(--brand);margin:0;
+    font-size:clamp(46px,13.6vw,168px);line-height:.92;letter-spacing:-.01em;text-transform:uppercase;position:relative;display:inline-block;
+  }
+  .wordmark .s-ring{position:absolute;width:.62em;height:.62em;left:-.28em;top:-.34em;transform:rotate(-8deg)}
+  .wordmark .s-cross{position:absolute;width:.62em;height:.62em;right:-.12em;bottom:-.3em;transform:rotate(14deg)}
+  .label{
+    display:inline-block;background:var(--pill);color:#fff;font-family:var(--pop);font-weight:700;
+    font-size:clamp(22px,3.4vw,40px);line-height:1.1;padding:18px 34px;border-radius:40px;
+    transform:rotate(-4deg);margin:46px 0 0 18%;box-shadow:6px 6px 0 var(--brand-2);
+  }
+  .hero-copy{max-width:620px;margin:50px 0 0;font-size:19px;color:var(--ink)}
+  .hero-copy b{color:var(--brand)}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .chip{border:3px solid var(--brand-2);background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px;color:var(--brand-2)}
+  .chip.hot{background:var(--accent);border-color:var(--brand-2)}
+  .hero .s-spark{position:absolute;width:74px;right:8%;top:120px;transform:rotate(10deg)}
+
+  
+  .badge{display:inline-flex;align-items:center;background:var(--pill);color:#fff;border-radius:999px;padding:6px 6px 6px 18px;font-family:var(--pop);font-weight:700;font-size:16px;gap:12px}
+  .badge b{background:var(--brand-2);border-radius:999px;padding:8px 14px;font-family:var(--display);font-weight:400}
+  .section{padding:96px 0}
+  h2.big{font-family:var(--display);font-weight:400;font-size:clamp(34px,5.4vw,66px);line-height:1;letter-spacing:-.01em;margin:10px 0 0;color:var(--brand-2);text-transform:uppercase}
+  .band{background:var(--brand-2);color:#fff;position:relative;overflow:hidden}
+  .band .grid-bg{position:absolute;inset:0;opacity:.09;background-image:linear-gradient(#fff 2px,transparent 2px),linear-gradient(90deg,#fff 2px,transparent 2px);background-size:56px 56px}
+  .footer{padding:30px 0 56px;border-top:4px solid var(--brand-2);color:var(--muted);font-size:13px}
+  .footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-weight:600}
+  .footer b{font-family:var(--display);font-weight:400;color:var(--brand);letter-spacing:.02em}
+
+  .phead{position:relative;overflow:hidden;padding:44px 0 80px}
+  .hero-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:70px}
+  .hero-top .tag{font-size:16px;letter-spacing:.02em;text-transform:none}
+  .phead h1{font-family:var(--display);font-weight:400;text-transform:uppercase;color:var(--brand);font-size:clamp(36px,7.2vw,92px);line-height:.96;letter-spacing:-.015em;margin:0;max-width:1000px;position:relative}
+  .phead h1 em{font-style:normal;color:var(--brand-2);background:linear-gradient(transparent 62%,rgba(255,107,74,.55) 62%)}
+  .phead .lede{max-width:620px;font-size:19px;margin:34px 0 0}
+  .phead .s-ring{position:absolute;width:110px;right:7%;top:150px;transform:rotate(12deg)}
+
+  /* LINHA DO TEMPO */
+  .tl{position:relative;margin-top:70px;padding-bottom:10px}
+  .tl:before{content:"";position:absolute;left:50%;top:20px;bottom:60px;width:0;border-left:6px solid var(--brand-2);transform:translateX(-3px)}
+  .node{position:relative;display:grid;grid-template-columns:1fr 104px 1fr;align-items:start;margin-bottom:54px}
+  .node:last-child{margin-bottom:0}
+  .mark{grid-column:2;grid-row:1;justify-self:center;position:relative;z-index:2;width:84px;height:84px;border-radius:50%;background:var(--accent);border:5px solid var(--brand-2);box-shadow:5px 5px 0 var(--brand-2);display:grid;place-items:center;font-family:var(--display);font-size:30px;color:var(--brand-2)}
+  .node:nth-child(even) .mark{background:var(--brand);color:#fff}
+  .stage{grid-row:1;position:relative;background:#fff;border:4px solid var(--brand-2);border-radius:28px;padding:26px 26px 28px;box-shadow:9px 9px 0 var(--brand-2);margin-top:6px}
+  .node:nth-child(odd) .stage{grid-column:1;transform:rotate(-1deg);margin-right:18px}
+  .node:nth-child(even) .stage{grid-column:3;transform:rotate(1deg);margin-left:18px;background:var(--ice)}
+  .stage:before{content:"";position:absolute;top:34px;width:30px;border-top:5px solid var(--brand-2)}
+  .node:nth-child(odd) .stage:before{right:-38px}
+  .node:nth-child(even) .stage:before{left:-38px}
+  .stage .tag{display:block;margin-bottom:6px}
+  .stage h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(22px,2.6vw,32px);line-height:1.05;margin:0 0 18px;color:var(--brand-2)}
+  .links{display:grid;gap:12px}
+  .lk{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--brand-2);background:#fff;border:3px solid var(--brand-2);border-radius:18px;padding:8px 14px 8px 8px;font-weight:800;font-size:15px;line-height:1.25;box-shadow:4px 4px 0 var(--brand-2);transition:transform .15s ease,box-shadow .15s ease}
+  .lk:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--brand-2)}
+  .lk i{font-style:normal;flex:0 0 auto;min-width:62px;text-align:center;background:var(--brand);color:#fff;border:3px solid var(--brand-2);border-radius:12px;padding:6px 8px;font-family:var(--display);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+  .lk i.sheet{background:#1f8a5b}
+  .lk i.slides{background:var(--accent);color:var(--brand-2)}
+  .lk i.pdf{background:var(--brand-2)}
+  .lk i.map{background:#8fb2ff;color:var(--brand-2)}
+  .lk i.diag{background:var(--steel)}
+  .lk i.git{background:#1a2226}
+  .lk span{flex:1}
+
+  /* pendente */
+  .stage.wip{border-style:dashed;background:repeating-linear-gradient(135deg,#fff 0 14px,#fff4f0 14px 28px)}
+  .pending{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:var(--accent);color:var(--brand-2);border:3px solid var(--brand-2);border-radius:999px;padding:6px 14px;font-family:var(--pop);font-weight:700;font-size:13px;line-height:1.3}
+  .pending:before{content:"";flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:var(--brand-2)}
+  .node.wip-node .mark{background:#fff;border-style:dashed}
+
+  /* próximas */
+  .node.next .mark{background:#fff;border-style:dashed;color:var(--brand);box-shadow:none}
+  .node.next .stage{border-style:dashed;box-shadow:none;background:transparent}
+  .node.next .stage:before{border-top-style:dashed}
+  .node.next p{margin:0;font-size:17px;color:var(--ink);font-weight:600}
+  .node.next .chipsoon{display:inline-block;margin-bottom:12px;border:3px dashed var(--brand-2);border-radius:999px;padding:4px 12px;font-family:var(--pop);font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--brand-2)}
+
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
+  .legend span{border:3px solid var(--brand-2);background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px;color:var(--brand-2)}
+  .legend span.hot{background:var(--accent)}
+
+  @media (max-width:900px){
+    .section{padding:68px 0}
+    .hero-top{margin-bottom:54px}
+    .phead .s-ring{display:none}
+    .tl{margin-top:50px}
+    .tl:before{left:36px;top:20px;bottom:60px}
+    .node{grid-template-columns:72px 1fr;column-gap:20px;margin-bottom:46px}
+    .mark{grid-column:1;width:72px;height:72px;font-size:26px;justify-self:start}
+    .node:nth-child(odd) .stage,.node:nth-child(even) .stage{grid-column:2;margin:6px 8px 0 0}
+    .node:nth-child(odd) .stage{transform:rotate(-.6deg)}
+    .node:nth-child(even) .stage{transform:rotate(.6deg)}
+    .node:nth-child(odd) .stage:before,.node:nth-child(even) .stage:before{left:-30px;right:auto;width:22px}
+  }
+  @media (max-width:560px){
+    .shell{padding:0 16px}
+    .tl:before{left:28px}
+    .node{grid-template-columns:56px 1fr;column-gap:16px}
+    .mark{width:56px;height:56px;font-size:20px;border-width:4px;box-shadow:3px 3px 0 var(--brand-2)}
+    .node:nth-child(odd) .stage,.node:nth-child(even) .stage{padding:20px 16px 22px;box-shadow:6px 6px 0 var(--brand-2);margin-right:6px}
+    .node.next .stage{box-shadow:none}
+    .node:nth-child(odd) .stage:before,.node:nth-child(even) .stage:before{left:-24px;width:16px;top:26px}
+    .lk{font-size:14px}
+    .lk i{min-width:54px}
+  }
+</style>
+</head>
+<body>
+<main>
+
+<section class="phead paper">
+  <svg class="s-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="66" cy="66" r="46" fill="#000"/><circle cx="58" cy="58" r="46" fill="#5c6b80" stroke="#000" stroke-width="6"/><circle cx="58" cy="58" r="22" fill="#eaf2ff" stroke="#000" stroke-width="6"/><path d="M26 66 A34 34 0 0 1 36 36" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+  <div class="shell">
+    <div class="hero-top"><span class="tag">Entregáveis</span><span class="badge">BluePoint <b>GP16</b></span></div>
+    <h1>Índice documental <em>do projeto.</em></h1>
+    <p class="lede">A página concentra os artefatos produzidos em cada etapa.</p>
+    <div class="legend"><span>Doc</span><span>Sheet</span><span>Slides</span><span>PDF</span><span>Mapa</span><span class="hot">A caminho</span></div>
+  </div>
+</section>
+
+<section class="section paper" style="padding-top:20px">
+  <div class="shell">
+    <div class="tl">
+  <div class="node"><div class="mark">01</div><article class="stage"><span class="tag">Etapa 01</span><h3>Desk Research</h3><div class="links"><a class="lk" href="https://docs.google.com/document/d/1obK_vit-RU2DzaAga4kb6QoexvkZPYOjm5HZKdCUIaQ/edit" rel="noopener" target="_blank"><i class="doc">Doc</i><span>Desk Research — GP16 ↗</span></a><a class="lk" href="https://docs.google.com/spreadsheets/d/1Pmc0FrymIFT-1GVx6z2GDqNQsRo13uVOViQJNOD-Exg/edit" rel="noopener" target="_blank"><i class="sheet">Sheet</i><span>Matriz de Pesquisa ↗</span></a></div></article></div>
+  <div class="node"><div class="mark">02</div><article class="stage"><span class="tag">Etapa 02</span><h3>Pesquisa com usuários</h3><div class="links"><a class="lk" href="https://docs.google.com/document/d/1SulXo-qtOQRmy2w--8Xy6Gf1dmW_6j-q2MvUWzrz7FE/edit" rel="noopener" target="_blank"><i class="doc">Doc</i><span>Elaboração de Questionários ↗</span></a></div></article></div>
+  <div class="node"><div class="mark">03</div><article class="stage"><span class="tag">Etapa 03</span><h3>Análise de similares</h3><div class="links"><a class="lk" href="https://docs.google.com/spreadsheets/d/1dMPpZCx8WgywBke8KbsMTD2xl07OaAeNgcjLm5CY9M8/edit?usp=sharing" rel="noopener" target="_blank"><i class="sheet">Sheet</i><span>Matriz de Benchmarking ↗</span></a></div></article></div>
+  <div class="node"><div class="mark">04</div><article class="stage"><span class="tag">Etapa 04</span><h3>Ideação e planejamento</h3><div class="links"><a class="lk" href="https://docs.google.com/document/d/1qoPHeyN-KIgbzMKI_kYAWBZMfGBbXgrWuKfolhBdMPo/edit" rel="noopener" target="_blank"><i class="doc">Doc</i><span>Ideação, Proposição e Planejamento ↗</span></a><a class="lk" href="https://docs.google.com/presentation/d/1xAXFgYGkrzDqh2ZsdMDd2WVjPOWiBPOF/edit" rel="noopener" target="_blank"><i class="slides">Slides</i><span>Proposta do Projeto — Grupo 16 ↗</span></a></div></article></div>
+  <div class="node"><div class="mark">05</div><article class="stage"><span class="tag">Etapa 05</span><h3>Protótipo e arquitetura</h3><div class="links"><a class="lk" href="https://github.com/agvmdsa/tracker-app-ios/blob/master/docs/Projeto_Embarcados_Grupo4.pdf" rel="noopener" target="_blank"><i class="pdf">PDF</i><span>Relatório de Sistemas Embarcados (PDF) ↗</span></a><a class="lk" href="https://github.com/agvmdsa/tracker-app-ios/blob/master/docs/Projeto_ML_Grupo4.pdf" rel="noopener" target="_blank"><i class="pdf">PDF</i><span>Artigo de Aprendizado de Máquina (PDF) ↗</span></a><a class="lk" href="https://github.com/agvmdsa/tracker-app-ios/blob/master/schematics/arquitetura/arquitetura.jpg" rel="noopener" target="_blank"><i class="diag">Diagrama</i><span>Diagrama de arquitetura ↗</span></a><a class="lk" href="https://passionate-patience-production-152d24b5.up.railway.app" rel="noopener" target="_blank"><i class="map">Mapa</i><span>Mapa ao vivo ↗</span></a><a class="lk" href="https://github.com/agvmdsa/tracker-app-ios" rel="noopener" target="_blank"><i class="git">GitHub</i><span>Repositório do projeto ↗</span></a></div></article></div>
+  <div class="node next"><div class="mark">+</div><article class="stage"><span class="chipsoon">A caminho</span><h3>Próximas entregas</h3><p>Resultados de precisão · testes de campo adicionais · resultados da pesquisa com usuários · apresentação final.</p></article></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="footer"><div class="shell footer-inner"><span><b>BluePoint</b> · CESAR SCHOOL · GP16</span><span>Projeto em desenvolvimento · 2026</span></div></footer>
+</body>
+</html>

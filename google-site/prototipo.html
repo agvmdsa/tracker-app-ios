@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BluePoint · GP16 — Protótipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f8fd;
+    --ice:#eaf2ff;
+    --grid:#d5deeb;
+    --ink:#0f1b2d;
+    --muted:#5b6b80;
+    --brand:#143f8c;
+    --brand-2:#0a1f44;
+    --pill:#1a2226;
+    --accent:#ff6b4a;
+    --steel:#5c6b80;
+    --display:"Archivo Black","Arial Black",Impact,sans-serif;
+    --text:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --pop:Poppins,Inter,system-ui,sans-serif;
+    --max:1160px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);line-height:1.6;overflow-x:hidden}
+  h1,h2,h3,p{margin-top:0}
+  .shell{max-width:var(--max);margin:0 auto;padding:0 24px;position:relative}
+
+  .paper{
+    background-color:var(--ice);
+    background-image:linear-gradient(var(--grid) 2px,transparent 2px),linear-gradient(90deg,var(--grid) 2px,transparent 2px);
+    background-size:56px 56px;background-position:-1px -1px;
+  }
+  .tag{font-family:var(--pop);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+  .hero-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:70px}
+  .hero-top .tag{font-size:16px;letter-spacing:.02em;text-transform:none}
+  .badge{display:inline-flex;align-items:center;background:var(--pill);color:#fff;border-radius:999px;padding:6px 6px 6px 18px;font-family:var(--pop);font-weight:700;font-size:16px;gap:12px}
+  .badge b{background:var(--brand-2);border-radius:999px;padding:8px 14px;font-family:var(--display);font-weight:400}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .chip{border:3px solid var(--brand-2);background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px;color:var(--brand-2)}
+  .chip.hot{background:var(--accent)}
+
+  .section{padding:96px 0}
+  h2.big{font-family:var(--display);font-weight:400;font-size:clamp(34px,5.4vw,66px);line-height:1;letter-spacing:-.01em;margin:10px 0 0;color:var(--brand-2);text-transform:uppercase}
+  .intro{max-width:640px;color:var(--muted);font-size:17px;margin:20px 0 0}
+
+  .band{background:var(--brand-2);color:#fff;position:relative;overflow:hidden}
+  .band .grid-bg{position:absolute;inset:0;opacity:.09;background-image:linear-gradient(#fff 2px,transparent 2px),linear-gradient(90deg,#fff 2px,transparent 2px);background-size:56px 56px}
+  .band .tag{color:var(--accent)}
+  .band h2.big{color:#fff}
+
+  .footer{padding:30px 0 56px;border-top:4px solid var(--brand-2);color:var(--muted);font-size:13px}
+  .footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-weight:600}
+  .footer b{font-family:var(--display);font-weight:400;color:var(--brand);letter-spacing:.02em}
+
+  /* cabeçalho */
+  .phead{position:relative;overflow:hidden;padding:44px 0 80px}
+  .phead h1{font-family:var(--display);font-weight:400;text-transform:uppercase;color:var(--brand);font-size:clamp(34px,6.6vw,86px);line-height:.96;letter-spacing:-.015em;margin:0;max-width:1000px;position:relative}
+  .phead h1 em{font-style:normal;color:var(--brand-2);background:linear-gradient(transparent 62%,rgba(255,107,74,.55) 62%)}
+  .phead .lede{max-width:660px;font-size:19px;margin:34px 0 0}
+  .phead .s-spark{position:absolute;width:74px;right:8%;top:150px;transform:rotate(10deg)}
+
+  /* fluxo: linha de metrô */
+  .line{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;position:relative;margin-top:56px}
+  .line:before{content:"";position:absolute;left:28px;right:10%;top:26px;height:4px;background:var(--brand-2)}
+  .st{position:relative}
+  .dot{position:relative;z-index:1;width:56px;height:56px;border-radius:50%;border:4px solid var(--brand-2);background:#fff;display:grid;place-items:center;font-family:var(--display);font-size:20px;color:var(--brand);box-shadow:4px 4px 0 var(--brand-2)}
+  .st:nth-child(1) .dot{background:var(--accent);color:var(--brand-2)}
+  .st:nth-child(5) .dot{background:var(--brand);color:#fff}
+  .st h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:20px;line-height:1.1;margin:18px 0 8px;color:var(--brand-2)}
+  .st p{margin:0;font-size:15px;color:var(--muted)}
+
+  /* observador vs âncora */
+  .split{display:grid;grid-template-columns:1fr 1fr;position:relative;border:4px solid var(--brand-2);border-radius:34px;overflow:hidden;box-shadow:10px 10px 0 var(--brand-2);margin-top:44px}
+  .pane{padding:44px 44px 48px;position:relative}
+  .pane.a{background:var(--brand);color:#fff}
+  .pane.b{background:#fff}
+  .pane .n{font-family:var(--display);font-size:clamp(56px,8vw,112px);line-height:.85;color:transparent;-webkit-text-stroke:3px currentColor;margin-bottom:22px}
+  .pane.a .n{-webkit-text-stroke-color:#fff}
+  .pane.b .n{-webkit-text-stroke-color:var(--brand)}
+  .pane h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(24px,2.8vw,36px);line-height:1.05;margin:0 0 14px}
+  .pane p{margin:0;font-size:17px}
+  .pane.a p{color:rgba(255,255,255,.86)}
+  .pane.b p{color:var(--muted)}
+  .calc-h{margin:64px 0 0;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(22px,2.6vw,30px);color:var(--brand-2)}
+  .calc{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:26px}
+  .cs{position:relative;background:#fff;border:4px solid var(--brand-2);border-radius:20px;padding:20px 18px 22px;box-shadow:6px 6px 0 var(--brand-2);font-size:15px;color:var(--muted)}
+  .cs:nth-child(odd){transform:rotate(-1deg)}
+  .cs:nth-child(even){transform:rotate(1deg);background:var(--ice)}
+  .cs b{display:block;font-family:var(--display);font-weight:400;font-size:30px;line-height:1;color:var(--accent);margin-bottom:8px}
+  .cs:not(:last-child):after{content:"→";position:absolute;right:-24px;top:50%;margin-top:-14px;font-family:var(--display);font-size:22px;color:var(--brand-2)}
+
+  /* UWB */
+  .uwb{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;position:relative}
+  .uwb h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(32px,4.8vw,60px);line-height:1;margin:14px 0 22px;letter-spacing:-.01em}
+  .uwb h2 em{font-style:normal;color:#8fb2ff}
+  .uwb p{color:rgba(255,255,255,.8);font-size:18px;max-width:540px;margin:0}
+  .uwb-art{width:100%;height:auto;display:block;filter:drop-shadow(8px 8px 0 rgba(0,0,0,.45))}
+
+  /* coleta */
+  .coleta{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+  .coleta p{font-size:18px;color:var(--ink);margin:0 0 24px;max-width:520px}
+  .coleta .sens{display:flex;flex-wrap:wrap;gap:10px}
+  .coleta .quote{font-family:var(--display);text-transform:uppercase;font-size:clamp(20px,2.2vw,26px);line-height:1.15;color:var(--brand);border-left:8px solid var(--accent);padding-left:20px;margin:0 0 26px}
+
+  /* testes */
+  .numbers{display:grid;grid-template-columns:repeat(4,1fr);border:4px solid var(--brand-2);background:#fff;margin-top:44px;box-shadow:9px 9px 0 var(--brand-2)}
+  .num{padding:30px 24px;border-right:4px solid var(--brand-2)}
+  .num:last-child{border-right:0}
+  .num b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(46px,6vw,84px);line-height:1;color:var(--brand)}
+  .num:nth-child(even) b{color:var(--accent)}
+  .num span{display:block;margin-top:10px;color:var(--muted);font-size:15px;font-weight:600}
+  .tbl{margin-top:56px;background:#fff;border:4px solid var(--brand-2);border-radius:26px;overflow:hidden;box-shadow:9px 9px 0 var(--brand-2)}
+  .tbl table{width:100%;border-collapse:collapse}
+  .tbl th{background:var(--brand-2);font-family:var(--pop);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-align:left;padding:14px 22px}
+  .tbl td{padding:22px;border-top:3px solid var(--brand-2);vertical-align:top;font-size:15px;color:var(--muted)}
+  .tbl tr:first-child td{border-top:0}
+  .tbl td:first-child{width:22%;font-family:var(--display);color:var(--brand-2);text-transform:uppercase;font-size:15px}
+  .tbl td:first-child small{display:block;margin-top:6px;font-family:var(--text);font-weight:600;text-transform:none;color:var(--brand);font-size:13px}
+  .tbl td b{display:block;font-family:var(--display);font-weight:400;font-size:20px;line-height:1.1;color:var(--brand);margin-bottom:8px}
+  .hops{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px}
+  .hop{background:var(--brand);color:#fff;border:3px solid var(--brand-2);border-radius:999px;padding:3px 12px;font-family:var(--pop);font-weight:700;font-size:12px;letter-spacing:.04em}
+  .hop:last-child{background:var(--accent);color:var(--brand-2)}
+  .arr{font-family:var(--display);color:var(--brand-2);font-size:14px}
+
+  /* inovação: abas CSS-only */
+  .tabs{position:relative;margin-top:10px}
+  .tabs>input{position:absolute;opacity:0;pointer-events:none}
+  .tabbar{display:flex;gap:16px;flex-wrap:wrap;margin-top:34px}
+  .tabbar label{cursor:pointer;border:4px solid var(--brand-2);border-radius:999px;padding:12px 24px;font-family:var(--display);text-transform:uppercase;font-size:15px;line-height:1.1;background:#fff;color:var(--brand-2);box-shadow:5px 5px 0 var(--brand-2);transition:transform .12s ease,box-shadow .12s ease}
+  #t1:checked ~ .tabbar label[for="t1"],#t2:checked ~ .tabbar label[for="t2"]{background:var(--brand);color:#fff;transform:translate(3px,3px);box-shadow:2px 2px 0 var(--brand-2)}
+  #t1:focus-visible ~ .tabbar label[for="t1"],#t2:focus-visible ~ .tabbar label[for="t2"]{outline:4px solid var(--accent);outline-offset:3px}
+  .panel{display:none;margin-top:38px}
+  #t1:checked ~ .panels .p1,#t2:checked ~ .panels .p2{display:block}
+  .panel .lead{max-width:680px;font-size:17px;color:var(--muted);margin:0 0 6px}
+  .defs{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+  .def{padding:22px 0 26px;border-top:4px solid var(--brand-2)}
+  .def h4{margin:0 0 8px;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:20px;line-height:1.1;color:var(--brand)}
+  .def p{margin:0;font-size:16px;color:var(--muted)}
+  .def p b{color:var(--ink)}
+
+  /* roadmap */
+  .road{display:grid;grid-template-columns:repeat(3,1fr);margin-top:46px;position:relative}
+  .rc{padding:6px 32px 6px 0;margin-right:32px;border-right:2px solid rgba(255,255,255,.2)}
+  .rc:last-child{border-right:0;margin-right:0}
+  .rc h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(30px,4vw,52px);line-height:1;margin:0 0 22px;color:transparent;-webkit-text-stroke:2px #fff;letter-spacing:-.01em}
+  .rc:nth-child(2) h3{-webkit-text-stroke-color:#8fb2ff}
+  .rc:nth-child(3) h3{-webkit-text-stroke-color:var(--accent)}
+  .ri{position:relative;padding:0 0 18px 42px;margin:0 0 18px;border-bottom:2px solid rgba(255,255,255,.14);color:rgba(255,255,255,.85);font-size:16px}
+  .ri:last-child{border-bottom:0;margin-bottom:0}
+  .ri:before{content:"";position:absolute;left:0;top:4px;width:26px;height:26px;border:3px solid #fff;border-radius:8px;box-shadow:3px 3px 0 var(--accent)}
+
+  /* links */
+  .docs{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:34px}
+  .doc{display:flex;align-items:center;gap:20px;text-decoration:none;color:var(--ink);background:#fff;border:4px solid var(--brand-2);border-radius:26px;padding:24px;box-shadow:7px 7px 0 var(--brand-2);transition:transform .15s ease,box-shadow .15s ease}
+  .doc:hover{transform:translate(-3px,-3px);box-shadow:10px 10px 0 var(--brand-2)}
+  .doc i{font-style:normal;flex:0 0 64px;height:64px;border-radius:18px;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--display);font-size:15px;border:4px solid var(--brand-2)}
+  .doc:nth-child(2) i{background:var(--accent);color:var(--brand-2)}
+  .doc:nth-child(3) i{background:var(--navy,#0a1f44)}
+  .doc strong{display:block;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:20px;line-height:1.1}
+  .doc span{color:var(--muted);font-size:14px}
+
+  @media (max-width:900px){
+    .section{padding:68px 0}
+    .phead .s-spark{display:none}
+    .line{grid-template-columns:1fr;gap:26px}
+    .line:before{left:26px;right:auto;top:10px;bottom:30px;width:4px;height:auto}
+    .st{display:grid;grid-template-columns:56px 1fr;column-gap:18px;align-items:start}
+    .st h3{margin:4px 0 6px}
+    .st p{grid-column:2}
+    .split{grid-template-columns:1fr}
+    .calc{grid-template-columns:1fr 1fr}
+    .cs:nth-child(2):after{content:"";}
+    .cs:not(:last-child):after{display:none}
+    .uwb,.coleta{grid-template-columns:1fr;gap:34px}
+    .numbers{grid-template-columns:1fr 1fr}
+    .num:nth-child(2){border-right:0}
+    .num:nth-child(-n+2){border-bottom:4px solid var(--brand-2)}
+    .tbl{overflow-x:auto}.tbl table{min-width:640px}
+    .defs{grid-template-columns:1fr}
+    .road{grid-template-columns:1fr;gap:40px}
+    .rc{border-right:0;margin-right:0;padding-right:0}
+    .docs{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .shell{padding:0 16px}
+    .hero-top .tag{font-size:14px}
+    .calc{grid-template-columns:1fr}
+    .pane{padding:34px 26px}
+    .tabbar label{padding:10px 18px;font-size:13px}
+    .numbers{grid-template-columns:1fr}
+    .num{border-right:0;border-bottom:4px solid var(--brand-2)}
+    .num:last-child{border-bottom:0}
+  }
+</style>
+</head>
+<body>
+<main>
+
+<!-- CABEÇALHO -->
+<section class="phead paper">
+  <svg class="s-spark" viewBox="0 0 80 80" aria-hidden="true"><path d="M46 6 L53 33 L80 40 L53 47 L46 74 L39 47 L12 40 L39 33Z" fill="#000" transform="translate(5 5)"/><path d="M40 4 L47 31 L74 38 L47 45 L40 72 L33 45 L6 38 L33 31Z" fill="#ff6b4a" stroke="#000" stroke-width="5" stroke-linejoin="round"/></svg>
+  <div class="shell">
+    <div class="hero-top"><span class="tag">Protótipo</span><span class="badge">BluePoint <b>GP16</b></span></div>
+    <h1>BluePoint: localização indoor <em>com BLE, no celular.</em></h1>
+    <p class="lede">Beacons ESP32 fixos na sala, um celular que calcula onde está a partir do sinal deles, uma API que guarda tudo e um mapa ao vivo. Esta página resume o que o protótipo faz, como foi testado e o que há de novo nele.</p>
+    <div class="chips">
+      <span class="chip hot">iOS + Android</span>
+      <span class="chip">ESP32 BLE</span>
+      <span class="chip">UWB entre celulares</span>
+      <span class="chip">ML (fingerprinting)</span>
+    </div>
+  </div>
+</section>
+
+<!-- FLUXO -->
+<section class="section" style="padding-top:80px">
+  <div class="shell">
+    <div class="tag">O que o protótipo faz</div>
+    <h2 class="big">Do sinal Bluetooth<br>à posição no mapa.</h2>
+    <div class="line">
+      <div class="st"><div class="dot">1</div><h3>Beacons</h3><p>ESP32 fixos anunciam um ID de 8 caracteres hex, 10 vezes por segundo.</p></div>
+      <div class="st"><div class="dot">2</div><h3>Celular</h3><p>Escaneia e mede o RSSI de cada beacon.</p></div>
+      <div class="st"><div class="dot">3</div><h3>Posição</h3><p>Mediana do RSSI → distância → multilateração (x, y).</p></div>
+      <div class="st"><div class="dot">4</div><h3>API</h3><p>FastAPI + PostgreSQL recebem leituras e posições.</p></div>
+      <div class="st"><div class="dot">5</div><h3>Painéis</h3><p>Mapa ao vivo (Next.js) e Grafana.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- OBSERVADOR VS ÂNCORA -->
+<section class="section paper">
+  <div class="shell">
+    <div class="tag">Posicionamento</div>
+    <h2 class="big">Observador<br>e âncora.</h2>
+    <p class="intro">Cada celular escolhe um papel.</p>
+    <div class="split">
+      <article class="pane a"><div class="n">OBS</div><h3>Observador</h3><p>Escaneia as âncoras e calcula a própria posição. A tela desenha beacons, anéis de distância e o celular com sua incerteza, ao vivo.</p></article>
+      <article class="pane b"><div class="n">ÂNC</div><h3>Âncora</h3><p>Fica parado e se anuncia.</p></article>
+    </div>
+    <h3 class="calc-h">Como o app calcula</h3>
+    <div class="calc">
+      <div class="cs"><b>1</b>Mediana do RSSI dos últimos 3 s por beacon</div>
+      <div class="cs"><b>2</b>Modelo log-distância calibrado com duas leituras (“RSSI no centro” e “RSSI encostado”)</div>
+      <div class="cs"><b>3</b>Mínimos quadrados ponderados por 1/d² com Gauss-Newton, para N ≥ 3 beacons</div>
+      <div class="cs"><b>4</b>Limite de velocidade (2 km/h por padrão) para suavizar o movimento</div>
+    </div>
+  </div>
+</section>
+
+<!-- UWB -->
+<section class="section band">
+  <div class="grid-bg"></div>
+  <div class="shell uwb">
+    <div>
+      <div class="tag">Rastreio entre celulares</div>
+      <h2>Estilo AirTag, <em>com UWB.</em></h2>
+      <p>Dois iPhones se encontram por Bluetooth, trocam tokens e medem distância e direção por Ultra-Wideband (NearbyInteraction), com fallback de câmera em modelos mais novos.</p>
+    </div>
+    <svg class="uwb-art" viewBox="0 0 340 260" role="img" aria-label="Dois celulares medindo distância e direção por UWB">
+      <g fill="none" stroke="#8fb2ff" stroke-width="4" opacity=".55"><circle cx="86" cy="130" r="46"/><circle cx="86" cy="130" r="78"/></g>
+      <path d="M126 130H214" stroke="#ff6b4a" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round" fill="none"/>
+      <g stroke="#000" stroke-width="6" stroke-linejoin="round">
+        <rect x="248" y="52" width="64" height="130" rx="14" fill="#000" stroke="none" transform="translate(7 7)"/>
+        <rect x="248" y="52" width="64" height="130" rx="14" fill="#eaf2ff"/>
+        <rect x="54" y="66" width="64" height="130" rx="14" fill="#000" stroke="none" transform="translate(7 7)"/>
+        <rect x="54" y="66" width="64" height="130" rx="14" fill="#143f8c"/>
+      </g>
+      <circle cx="280" cy="117" r="14" fill="#ff6b4a" stroke="#000" stroke-width="5"/>
+      <circle cx="86" cy="131" r="14" fill="#eaf2ff" stroke="#000" stroke-width="5"/>
+    </svg>
+  </div>
+</section>
+
+<!-- COLETA -->
+<section class="section">
+  <div class="shell">
+    <div class="coleta">
+      <div>
+        <div class="tag">Coleta de dados</div>
+        <h2 class="big">Fingerprinting<br>rotulado.</h2>
+      </div>
+      <div>
+        <p class="quote">Cada anúncio recebido, num ponto com x/y conhecido.</p>
+        <p>O app grava, por tempo fixo, cada anúncio recebido num ponto com x/y conhecido, junto de sensores (giroscópio, barômetro, atividade). Os arquivos são enviados à API e alimentam o treino de ML.</p>
+        <div class="sens"><span class="chip hot">Giroscópio</span><span class="chip">Barômetro</span><span class="chip">Atividade</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTES -->
+<section class="section paper">
+  <div class="shell">
+    <div class="tag">Testes realizados</div>
+    <h2 class="big">Automatizados, de ponta<br>a ponta e em campo.</h2>
+    <div class="numbers">
+      <div class="num"><b>181</b><span>testes do firmware ESP32 (18 suítes, Unity)</span></div>
+      <div class="num"><b>241</b><span>testes do app iOS (XCTest)</span></div>
+      <div class="num"><b>210</b><span>testes do app Android (JUnit)</span></div>
+      <div class="num"><b>41</b><span>testes da extensão de ML (pytest)</span></div>
+    </div>
+    <div class="tbl">
+      <table>
+        <tr><th>Tipo</th><th>O que foi validado</th></tr>
+        <tr><td>Automatizados<small>Mesmos cenários nos dois apps</small></td><td>Multilateração (medidas exatas, inconsistentes, degeneradas), calibração, janela de RSSI, limite de velocidade, gravador de fingerprint e fila de upload. Testes de contrato garantem que iOS e Android escrevem o mesmo CSV/JSON e enviam o mesmo payload para a API. O CI roda os testes a cada mudança.</td></tr>
+        <tr><td>Ponta a ponta</td><td><div class="hops"><span class="hop">ESP32</span><span class="arr">→</span><span class="hop">MQTT</span><span class="arr">→</span><span class="hop">API</span><span class="arr">→</span><span class="hop">PostgreSQL</span></div>Validado com broker Mosquitto real: leituras publicadas viraram linhas no banco, com a distância calculada pelo servidor. Os painéis do Grafana e o mapa ao vivo foram validados contra um PostgreSQL real e em produção (Railway).</td></tr>
+        <tr><td>IPv6<small>Pilha dupla com fallback</small></td><td>O firmware tenta MQTT por IPv6 e, se não conectar em 5 s, volta sozinho para IPv4. Cinco testes cobrem essa lógica e o broker aceitou conexão IPv6. A conexão fim a fim por IPv6 depende de uma rede Wi-Fi com IPv6, que ainda não estava disponível.</td></tr>
+        <tr><td>Em campo<small>Bancada de 4 beacons</small></td><td>67 gravações rotuladas na sala (872 janelas de treino em 25/11 e 551 de teste em 26/11), mais caminhadas com os beacons em seis rotas e 54 marcas.</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- INOVAÇÃO -->
+<section class="section">
+  <div class="shell">
+    <div class="tag">Inovação</div>
+    <h2 class="big">O que o protótipo traz<br>de diferente.</h2>
+    <div class="tabs">
+      <input type="radio" name="inov" id="t1" checked>
+      <input type="radio" name="inov" id="t2">
+      <div class="tabbar">
+        <label for="t1">No posicionamento</label>
+        <label for="t2">Na coleta e validação</label>
+      </div>
+      <div class="panels">
+        <div class="panel p1">
+          <p class="lead">O que o usuário usa.</p>
+          <div class="defs">
+            <div class="def"><h4>Calibração com duas leituras</h4><p>“RSSI no centro” e “RSSI encostado” fixam o RSSI a 1 m e o expoente de perda de caminho, sem equipamento de medição.</p></div>
+            <div class="def"><h4>Multilateração robusta</h4><p>Mínimos quadrados ponderados por 1/d², independente da ordem das âncoras, com tratamento de beacon claramente mais próximo e passo reduzido quando o erro piora.</p></div>
+            <div class="def"><h4>ID de beacon que atravessa plataformas</h4><p>O ID vai no nome local do anúncio, o único campo que iOS e Android conseguem transmitir, e sobrevive à rotação de endereço BLE.</p></div>
+            <div class="def"><h4>Mesma lógica em Swift e Kotlin</h4><p>Testes de cenário e de contrato idênticos garantem que os dois apps calculam e gravam igual.</p></div>
+            <div class="def"><h4>Distância calculada no servidor</h4><p>A API ignora a distância do cliente e recalcula pelo RSSI, mantendo um único modelo para todos os dispositivos.</p></div>
+          </div>
+        </div>
+        <div class="panel p2">
+          <p class="lead">Feito para medir o erro e treinar o ML. Estas ferramentas existem para saber <b>o quanto o posicionamento erra</b>. Para comparar a posição estimada com a real é preciso um gabarito confiável, e foi isso que elas resolveram.</p>
+          <div class="defs">
+            <div class="def"><h4>Captura de âncoras e pontos por realidade aumentada (iOS)</h4><p>Em vez de medir com trena, a pessoa vai até o beacon e toca em “Marcar posição aqui”; uma única sessão de AR mantém todas as posições na mesma origem. Assim as coordenadas de referência, contra as quais o erro do modelo é calculado, saem rápidas e consistentes.</p></div>
+            <div class="def"><h4>Coletor de fingerprint rotulado</h4><p>Grava por tempo fixo cada anúncio recebido num ponto com x/y conhecido, com sensores (orientação, barômetro, atividade), para que todo ponto tenha a mesma quantidade de dados.</p></div>
+            <div class="def"><h4>Metadados por gravação</h4><p>Cada arquivo guarda a janela de tempo, a calibração usada, a posição dos beacons e o modelo do aparelho, o que permite refazer o cálculo depois e comparar celulares.</p></div>
+            <div class="def"><h4>Upload que retoma de onde parou</h4><p>Envia o CSV em lotes de 1.000 linhas à API, sem duplicar linhas se a conexão cair.</p></div>
+            <div class="def"><h4>Replay offline</h4><p>Recalcula uma gravação com o mesmo motor do app, para comparar a posição que o app mostraria com o gabarito.</p></div>
+            <div class="def"><h4>Pipeline de ML reproduzível</h4><p>Airflow e MLflow comparam quatro modelos e a referência pelo centro, com busca de hiperparâmetros por validação cruzada por gravação.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- O QUE FALTA -->
+<section class="section band">
+  <div class="grid-bg"></div>
+  <div class="shell">
+    <div class="tag">Próximos passos</div>
+    <h2 class="big">O que ainda falta.</h2>
+    <div class="road">
+      <div class="rc"><h3>Validar</h3><div class="ri">Validar o fluxo de posicionamento, o handshake BLE e o UWB em mais aparelhos reais.</div></div>
+      <div class="rc"><h3>Calibrar</h3><div class="ri">Calibrar cada beacon separadamente, pois placas que leem alguns dB diferentes puxam a posição.</div></div>
+      <div class="rc"><h3>Expandir</h3><div class="ri">Coletar fingerprint andando, com waypoints temporizados.</div><div class="ri">Captura de âncoras por AR no Android e validação entre ambientes e aparelhos.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- LINKS -->
+<section class="section paper" style="padding:70px 0 90px">
+  <div class="shell">
+    <div class="tag">Ao vivo</div>
+    <h2 class="big">Mapa e API.</h2>
+    <div class="docs">
+      <a class="doc" href="https://passionate-patience-production-152d24b5.up.railway.app" target="_blank" rel="noopener"><i>MAP</i><span><strong>Mapa ao vivo ↗</strong><span>Posições recebidas por SSE</span></span></a>
+      <a class="doc" href="https://tracker-app-ios-production.up.railway.app/health" target="_blank" rel="noopener"><i>API</i><span><strong>API em produção ↗</strong><span>/health, /fixes/recent, /fixes/stream</span></span></a>
+      <a class="doc" href="https://github.com/agvmdsa/tracker-app-ios" target="_blank" rel="noopener"><i>GIT</i><span><strong>Código no GitHub ↗</strong><span>Apps, firmware, API, ML e documentação</span></span></a>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="footer"><div class="shell footer-inner"><span><b>BluePoint</b> · CESAR SCHOOL · GP16</span><span>Projeto em desenvolvimento · 2026</span></div></footer>
+</body>
+</html>

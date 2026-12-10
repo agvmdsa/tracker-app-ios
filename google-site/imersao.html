@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BluePoint · GP16 — Imersão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f8fd;--ice:#eaf2ff;--grid:#d5deeb;--ink:#0f1b2d;--muted:#5b6b80;
+    --brand:#143f8c;--brand-2:#0a1f44;--pill:#1a2226;--accent:#ff6b4a;--steel:#5c6b80;
+    --display:"Archivo Black","Arial Black",Impact,sans-serif;
+    --text:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --pop:Poppins,Inter,system-ui,sans-serif;
+    --max:1160px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);line-height:1.6;overflow-x:hidden}
+  h1,h2,h3,p{margin-top:0}
+  .shell{max-width:var(--max);margin:0 auto;padding:0 24px;position:relative}
+  .paper{
+    background-color:var(--ice);
+    background-image:linear-gradient(var(--grid) 2px,transparent 2px),linear-gradient(90deg,var(--grid) 2px,transparent 2px);
+    background-size:56px 56px;background-position:-1px -1px;
+  }
+  .tag{font-family:var(--pop);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+  .badge{display:inline-flex;align-items:center;background:var(--pill);color:#fff;border-radius:999px;padding:6px 6px 6px 18px;font-family:var(--pop);font-weight:700;font-size:16px;gap:12px}
+  .badge b{background:var(--brand-2);border-radius:999px;padding:8px 14px;font-family:var(--display);font-weight:400}
+  .hero-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:60px}
+  .hero-top .tag{font-size:16px;letter-spacing:.02em;text-transform:none}
+  .section{padding:96px 0}
+  h2.big{font-family:var(--display);font-weight:400;font-size:clamp(34px,5.4vw,66px);line-height:1;letter-spacing:-.01em;margin:10px 0 0;color:var(--brand-2);text-transform:uppercase}
+  .band{background:var(--brand-2);color:#fff;position:relative;overflow:hidden}
+  .band .grid-bg{position:absolute;inset:0;opacity:.09;background-image:linear-gradient(#fff 2px,transparent 2px),linear-gradient(90deg,#fff 2px,transparent 2px);background-size:56px 56px}
+  .band .tag{color:var(--accent)}
+  .footer{padding:30px 0 56px;border-top:4px solid var(--brand-2);color:var(--muted);font-size:13px}
+  .footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-weight:600}
+  .footer b{font-family:var(--display);font-weight:400;color:var(--brand);letter-spacing:.02em}
+
+  /* cabeçalho */
+  .phead{position:relative;overflow:hidden;padding:44px 0 80px}
+  .phead h1{font-family:var(--display);font-weight:400;text-transform:uppercase;color:var(--brand);font-size:clamp(34px,6.4vw,84px);line-height:.98;letter-spacing:-.015em;margin:0;max-width:1000px}
+  .phead h1 em{font-style:normal;color:var(--brand-2);background:linear-gradient(transparent 62%,rgba(255,107,74,.55) 62%)}
+  .phead .lede{max-width:640px;font-size:19px;margin:32px 0 0}
+  .phead .s-spark{position:absolute;width:74px;right:8%;top:140px;transform:rotate(10deg)}
+
+  /* pergunta de pesquisa: citação em banda */
+  .rq{position:relative;padding-left:clamp(0px,7vw,110px)}
+  .rq-mark{position:absolute;left:-6px;top:-34px;font-family:var(--display);font-size:clamp(120px,18vw,240px);line-height:1;color:var(--accent);opacity:.95}
+  .rq blockquote{margin:18px 0 0;font-family:var(--display);font-weight:400;font-size:clamp(22px,3.5vw,44px);line-height:1.12;letter-spacing:-.01em;position:relative}
+  .rq blockquote em{font-style:normal;color:#8fb2ff}
+  .rq .src{display:block;margin-top:26px;color:rgba(255,255,255,.55);font-size:13px;position:relative}
+
+  /* hipóteses: escada */
+  .ladder{margin-top:46px;border-bottom:4px solid var(--brand-2)}
+  .rung{display:grid;grid-template-columns:minmax(150px,230px) 1fr 1.25fr;gap:28px;align-items:center;padding:26px 0;border-top:4px solid var(--brand-2)}
+  .rung-n{font-family:var(--display);font-size:clamp(64px,10vw,132px);line-height:.85;color:transparent;-webkit-text-stroke:3px var(--brand);margin-left:-4px}
+  .rung:nth-child(even) .rung-n{-webkit-text-stroke-color:var(--accent)}
+  .rung h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(20px,2.4vw,30px);line-height:1.05;margin:0;color:var(--brand-2)}
+  .rung p{margin:0;color:var(--muted);font-size:17px}
+
+  /* público */
+  .audience{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:56px;align-items:start}
+  .chipbig{position:relative;border:4px solid var(--brand-2);border-radius:44px;padding:44px 34px 34px;background:#fff;box-shadow:10px 10px 0 var(--brand-2)}
+  .chipbig:nth-child(1){transform:rotate(-1.4deg)}
+  .chipbig:nth-child(2){transform:translateY(30px) rotate(1.2deg);background:var(--brand);color:#fff}
+  .chipbig .letter{position:absolute;top:-34px;left:28px;width:68px;height:68px;border-radius:50%;background:var(--accent);border:4px solid var(--brand-2);display:grid;place-items:center;font-family:var(--display);font-size:28px;color:var(--brand-2)}
+  .chipbig .grp{font-family:var(--pop);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+  .chipbig:nth-child(2) .grp{color:var(--accent)}
+  .chipbig h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(30px,4vw,46px);line-height:1;margin:6px 0 14px}
+  .chipbig p{margin:0;font-size:17px;color:var(--muted)}
+  .chipbig:nth-child(2) p{color:rgba(255,255,255,.88)}
+  .strip{margin-top:76px;display:grid;grid-template-columns:auto 1fr;gap:0;border:4px solid var(--brand-2);border-radius:20px;overflow:hidden;background:#fff;box-shadow:8px 8px 0 var(--brand-2)}
+  .strip-h{background:var(--brand-2);color:#fff;padding:26px 30px;display:flex;flex-direction:column;justify-content:center;max-width:340px}
+  .strip-h .tag{color:var(--accent)}
+  .strip-h h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(20px,2.4vw,28px);line-height:1.05;margin:8px 0 0}
+  .strip p{margin:0;padding:26px 30px;font-size:17px;color:var(--muted);align-self:center}
+  .aud-intro{font-family:var(--display);text-transform:uppercase;font-size:clamp(18px,2vw,24px);color:var(--brand);margin:16px 0 0}
+
+  /* questionário: passo a passo */
+  .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:56px;position:relative;counter-reset:st}
+  .flow:before{content:"";position:absolute;left:8%;right:8%;top:34px;border-top:6px dashed var(--brand-2);z-index:0}
+  .fstep{position:relative;z-index:1;padding:0 26px;text-align:left}
+  .fstep:first-child{padding-left:0}.fstep:last-child{padding-right:0}
+  .fdot{width:68px;height:68px;border-radius:50%;background:var(--accent);border:4px solid var(--brand-2);box-shadow:5px 5px 0 var(--brand-2);display:grid;place-items:center;font-family:var(--display);font-size:26px;color:var(--brand-2);margin-bottom:22px}
+  .fstep:nth-child(2) .fdot{background:var(--brand);color:#fff}
+  .fstep:nth-child(3) .fdot{background:var(--ice)}
+  .fstep h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(22px,2.6vw,32px);line-height:1.05;margin:0 0 12px;color:var(--brand-2)}
+  .fstep p{margin:0;color:var(--muted);font-size:16px}
+  .fstep .arr{display:none}
+
+  /* similares: abas CSS-only */
+  .sim-intro{position:relative;max-width:760px;margin:20px 0 0;color:rgba(255,255,255,.78);font-size:17px}
+  .bench{position:relative;margin-top:40px}
+  .bt{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  .btabs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+  .btabs label{cursor:pointer;background:rgba(255,255,255,.08);color:#fff;border:3px solid #fff;border-radius:999px;padding:9px 20px;font-family:var(--display);font-size:14px;text-transform:uppercase;letter-spacing:.02em;transition:transform .15s ease,background .15s ease;box-shadow:4px 4px 0 rgba(0,0,0,.45)}
+  .btabs label:hover{background:rgba(255,255,255,.2)}
+  .bpanel{display:none}
+  #bt-nossa:checked ~ .btabs label[for="bt-nossa"]{background:var(--accent);color:var(--brand-2);transform:translate(-2px,-2px) rotate(-1deg)}
+  #bt-nossa:checked ~ .bpanels .p-nossa{display:block}
+  #bt-nossa:focus-visible ~ .btabs label[for="bt-nossa"]{outline:3px dashed #fff;outline-offset:3px}
+  #bt-sdk:checked ~ .btabs label[for="bt-sdk"]{background:var(--accent);color:var(--brand-2);transform:translate(-2px,-2px) rotate(-1deg)}
+  #bt-sdk:checked ~ .bpanels .p-sdk{display:block}
+  #bt-sdk:focus-visible ~ .btabs label[for="bt-sdk"]{outline:3px dashed #fff;outline-offset:3px}
+  #bt-rtls:checked ~ .btabs label[for="bt-rtls"]{background:var(--accent);color:var(--brand-2);transform:translate(-2px,-2px) rotate(-1deg)}
+  #bt-rtls:checked ~ .bpanels .p-rtls{display:block}
+  #bt-rtls:focus-visible ~ .btabs label[for="bt-rtls"]{outline:3px dashed #fff;outline-offset:3px}
+  #bt-estacionamento:checked ~ .btabs label[for="bt-estacionamento"]{background:var(--accent);color:var(--brand-2);transform:translate(-2px,-2px) rotate(-1deg)}
+  #bt-estacionamento:checked ~ .bpanels .p-estacionamento{display:block}
+  #bt-estacionamento:focus-visible ~ .btabs label[for="bt-estacionamento"]{outline:3px dashed #fff;outline-offset:3px}
+  #bt-gratuitos:checked ~ .btabs label[for="bt-gratuitos"]{background:var(--accent);color:var(--brand-2);transform:translate(-2px,-2px) rotate(-1deg)}
+  #bt-gratuitos:checked ~ .bpanels .p-gratuitos{display:block}
+  #bt-gratuitos:focus-visible ~ .btabs label[for="bt-gratuitos"]{outline:3px dashed #fff;outline-offset:3px}
+  .mx{background:#fff;color:var(--ink);border:4px solid #000;border-radius:26px;overflow-x:auto;box-shadow:9px 9px 0 rgba(0,0,0,.45)}
+  .mx table{width:100%;border-collapse:collapse;min-width:640px}
+  .mx thead th{background:var(--ice);font-family:var(--pop);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--brand-2);text-align:left;padding:14px 20px;vertical-align:bottom}
+  .mx td,.mx tbody th{padding:16px 20px;border-top:3px solid var(--brand-2);vertical-align:top;text-align:left}
+  .mx td{font-size:15px;color:var(--muted)}
+  .mx tbody th{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:14px;color:var(--brand-2);background:#f5f8fd;white-space:nowrap}
+  #bt-nossa:checked ~ .bpanels .p-nossa td:last-child{color:var(--brand-2);font-weight:800;background:rgba(255,107,74,.12)}
+
+  /* docs */
+  .docs{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:34px}
+  .dl{display:flex;align-items:center;gap:20px;text-decoration:none;color:var(--ink);background:#fff;border:4px solid var(--brand-2);border-radius:26px;padding:22px;box-shadow:7px 7px 0 var(--brand-2);transition:transform .15s ease,box-shadow .15s ease}
+  .dl:hover{transform:translate(-3px,-3px);box-shadow:10px 10px 0 var(--brand-2)}
+  .dl:nth-child(even){background:var(--ice)}
+  .di{flex:0 0 64px;height:64px;border-radius:18px;background:var(--brand);color:#fff;display:grid;place-items:center;border:4px solid var(--brand-2)}
+  .dl:nth-child(2) .di,.dl:nth-child(4) .di{background:var(--accent);color:var(--brand-2)}
+  .di svg{width:28px;height:28px;display:block;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .dn{display:flex;flex-direction:column}
+  .dn strong{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:19px;line-height:1.1;margin-bottom:4px}
+  .dn span{color:var(--muted);font-size:14px}
+
+  @media (max-width:900px){
+    .section{padding:68px 0}
+    .phead .s-spark{display:none}
+    .rung{grid-template-columns:minmax(110px,150px) 1fr;gap:10px 20px}
+    .rung p{grid-column:2}
+    .audience{grid-template-columns:1fr;gap:50px}
+    .chipbig:nth-child(2){transform:rotate(1deg)}
+    .strip{grid-template-columns:1fr;margin-top:50px}
+    .strip-h{max-width:none}
+    .flow{grid-template-columns:1fr;gap:34px;margin-top:40px}
+    .flow:before{left:33px;right:auto;top:34px;bottom:34px;border-top:0;border-left:6px dashed var(--brand-2)}
+    .fstep,.fstep:first-child,.fstep:last-child{padding:0 0 0 96px;min-height:68px}
+    .fdot{position:absolute;left:0;top:0;margin:0}
+    .docs{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .shell{padding:0 16px}
+    .rung{grid-template-columns:1fr}
+    .rung p{grid-column:1}
+    .rung-n{font-size:76px}
+    .rq{padding-left:0}
+    .rq-mark{position:static;display:block;height:70px;font-size:130px;line-height:1}
+    .btabs label{padding:8px 14px;font-size:12px}
+    .chipbig{padding:42px 24px 28px}
+    .dl{padding:16px;gap:14px}
+  }
+</style>
+</head>
+<body>
+<main>
+
+<section class="phead paper">
+  <svg class="s-spark" viewBox="0 0 80 80" aria-hidden="true"><path d="M46 6 L53 33 L80 40 L53 47 L46 74 L39 47 L12 40 L39 33Z" fill="#000" transform="translate(5 5)"/><path d="M40 4 L47 31 L74 38 L47 45 L40 72 L33 45 L6 38 L33 31Z" fill="#ff6b4a" stroke="#000" stroke-width="5" stroke-linejoin="round"/></svg>
+  <div class="shell">
+    <div class="hero-top"><span class="tag">Imersão</span><span class="badge">BluePoint <b>GP16</b></span></div>
+    <h1>Pesquisa para entender a dor <em>antes de fechar a solução.</em></h1>
+    <p class="lede">Desk research, hipóteses, plano de pesquisa, questionário e análise de similares formam a base de validação do projeto.</p>
+  </div>
+</section>
+
+<section class="section band">
+  <div class="grid-bg"></div>
+  <div class="shell">
+    <div class="tag">Pergunta de pesquisa</div>
+    <div class="rq">
+      <span class="rq-mark" aria-hidden="true">&ldquo;</span>
+      <blockquote>Entre pessoas que frequentam grandes espaços comerciais e institucionais da região, qual problema de orientação espacial é mais frequente e qual causa maior impacto: <em>localizar um veículo estacionado</em> ou <em>encontrar pessoas, lojas e serviços</em> dentro de ambientes fechados?</blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="tag">Hipóteses</div>
+    <h2 class="big">Cinco dimensões<br>orientam a coleta.</h2>
+    <div class="ladder">
+      <div class="rung"><span class="rung-n">H1</span><h3>Existência e prevalência</h3><p>Uma parcela significativa dos usuários já vivenciou dificuldades de orientação espacial nos contextos investigados.</p></div>
+      <div class="rung"><span class="rung-n">H2</span><h3>Frequência</h3><p>Os episódios de dificuldade para localizar veículos e para encontrar destinos indoor podem ocorrer com frequências diferentes.</p></div>
+      <div class="rung"><span class="rung-n">H3</span><h3>Intensidade</h3><p>Os problemas podem produzir níveis distintos de incômodo, frustração, tempo perdido e impacto prático.</p></div>
+      <div class="rung"><span class="rung-n">H4</span><h3>Soluções existentes</h3><p>Ferramentas atuais podem ser pouco utilizadas, insuficientes ou substituídas por estratégias manuais.</p></div>
+      <div class="rung"><span class="rung-n">H5</span><h3>Disposição para solução</h3><p>Maior frequência e impacto podem estar associados a maior interesse em uma solução digital.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section paper">
+  <div class="shell">
+    <div class="tag">Público</div>
+    <h2 class="big">Maiores de 18 anos,<br>em dois perfis.</h2>
+    <div class="audience">
+      <article class="chipbig"><div class="letter">A</div><span class="grp">Grupo A</span><h3>Motoristas</h3><p>Motoristas que dirigem regularmente e usam estacionamentos grandes, fechados ou de múltiplos andares.</p></article>
+      <article class="chipbig"><div class="letter">B</div><span class="grp">Grupo B</span><h3>Visitantes</h3><p>Usuários que frequentam grandes ambientes fechados, como shoppings, hospitais, aeroportos, universidades e centros comerciais.</p></article>
+    </div>
+    <div class="strip">
+      <div class="strip-h"><span class="tag">Amostragem</span><h3>Exploratória, não probabilística.</h3></div>
+      <p>A estratégia combina quotas e conveniência, com preocupação em incluir diferentes faixas etárias e gêneros. O objetivo é mapear percepções, frequência e intensidade do problema, não estimar a população com inferência probabilística.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="tag">Questionário</div>
+    <h2 class="big">Clareza, neutralidade<br>e prevenção de erros.</h2>
+    <div class="flow">
+      <div class="fstep"><div class="fdot">1</div><h3>Perguntas majoritariamente fechadas</h3><p>Escalas, faixas e categorias foram usadas para fenômenos com classes de resposta conhecidas; o campo qualitativo final permanece opcional.</p></div>
+      <div class="fstep"><div class="fdot">2</div><h3>Redação controlada</h3><p>O plano evita jargão, duplo negativo e faixas sobrepostas, além de usar filtros para impedir perguntas que não se aplicam ao perfil do respondente.</p></div>
+      <div class="fstep"><div class="fdot">3</div><h3>Pré-teste</h3><p>Um pequeno grupo realizou o questionário pensando em voz alta. O processo identificou e corrigiu, por exemplo, uma sobreposição entre faixas de tempo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section band">
+  <div class="grid-bg"></div>
+  <div class="shell">
+    <div class="tag">Análise de similares</div>
+    <h2 class="big" style="color:#fff">Comparar solução,<br>maturidade e lógica técnica.</h2>
+    <p class="sim-intro">A metodologia definida separa concorrentes diretos, concorrentes indiretos e referências analógicas. A análise deve observar funcionalidades, nível de maturidade e, quando possível, entrada de dados, fontes externas, processamento, estrutura de dados e feedback da interface.</p>
+<div class="bench">
+<input class="bt" type="radio" name="bench" id="bt-nossa" aria-label="Nossa solução" checked>
+<input class="bt" type="radio" name="bench" id="bt-sdk" aria-label="SDK B2B">
+<input class="bt" type="radio" name="bench" id="bt-rtls" aria-label="RTLS">
+<input class="bt" type="radio" name="bench" id="bt-estacionamento" aria-label="Estacionamento">
+<input class="bt" type="radio" name="bench" id="bt-gratuitos" aria-label="Gratuitos">
+<div class="btabs"><label for="bt-nossa">Nossa solução</label><label for="bt-sdk">SDK B2B</label><label for="bt-rtls">RTLS</label><label for="bt-estacionamento">Estacionamento</label><label for="bt-gratuitos">Gratuitos</label></div>
+<div class="bpanels">
+<div class="bpanel p-nossa"><div class="mx"><table>
+      <thead><tr><th>Onde entramos</th><th>Grupo 1 (SDK indoor)</th><th>Grupo 2 (RTLS)</th><th>Grupo 3 (estacionamento)</th><th>Grupo 4 (gratuitos)</th><th>Nós</th></tr></thead>
+      <tbody>
+        <tr><th>Paga</th><td>venue / hospital</td><td>hospital</td><td>operador</td><td>ninguém</td><td>hospital; operador de estacionamento</td></tr>
+        <tr><th>Canal</th><td>SDK no app do cliente</td><td>infraestrutura dedicada</td><td>obra</td><td>app pré-instalado</td><td>módulo no app do cliente</td></tr>
+        <tr><th>O que localiza</th><td>a pessoa</td><td>o ativo</td><td>o carro</td><td>o carro</td><td>a pessoa</td></tr>
+        <tr><th>Precisão</th><td>2–5 m</td><td>fina</td><td>vaga</td><td>pino GPS</td><td>~10–30 cm (Premium)</td></tr>
+        <tr><th>Navega dentro do prédio</th><td>sim</td><td>não</td><td>não</td><td>não</td><td>sim</td></tr>
+        <tr><th>Exige pareamento</th><td>depende</td><td>–</td><td>–</td><td>–</td><td>não</td></tr>
+        <tr><th>Porte de cliente</th><td>grandes redes</td><td>grandes redes</td><td>grandes operadores</td><td>–</td><td>médio porte</td></tr>
+        <tr><th>Custo de implantação</th><td>alto</td><td>muito alto</td><td>muito alto</td><td>zero</td><td>baixo (Básico) a médio (Premium)</td></tr>
+      </tbody>
+    </table></div></div>
+<div class="bpanel p-sdk"><div class="mx"><table>
+      <thead><tr><th>SDK B2B</th><th>Pointr</th><th>Situm</th><th>MappedIn</th></tr></thead>
+      <tbody>
+        <tr><th>Quem paga</th><td>venue</td><td>venue / gestor de instalação</td><td>venue (forte em shopping)</td></tr>
+        <tr><th>Canal até o usuário</th><td>SDK embarcado no app do cliente</td><td>SDK embarcado no app do cliente</td><td>SDK + mapa web</td></tr>
+        <tr><th>Camada de precisão</th><td>meso</td><td>meso</td><td>meso (mapa-primeiro)</td></tr>
+        <tr><th>Tecnologia</th><td>BLE + fusão de sensores</td><td>Wi-Fi + BLE + PDR</td><td>mapa/dados + posicionamento</td></tr>
+        <tr><th>Entrega dado ao operador</th><td>sim</td><td>sim</td><td>sim</td></tr>
+        <tr><th>Foco em estacionamento</th><td>não é o núcleo</td><td>não é o núcleo</td><td>não é o núcleo</td></tr>
+        <tr><th>Custo de implantação</th><td>alto</td><td>alto</td><td>médio-alto</td></tr>
+      </tbody>
+    </table></div></div>
+<div class="bpanel p-rtls"><div class="mx"><table>
+      <thead><tr><th>RTLS de ativos</th><th>Sonitor</th><th>Outros a levantar</th></tr></thead>
+      <tbody>
+        <tr><th>Quem paga</th><td>hospital</td><td>CenTrak, Kontakt.io, Quuppa, Zebra MotionWorks, AiRISTA</td></tr>
+        <tr><th>O que localiza</th><td>ativo, equipe, paciente</td><td>idem</td></tr>
+        <tr><th>Camada de precisão</th><td>fina (nível de sala; ultrassom como diferencial, com BLE/Wi-Fi)</td><td>zona a fina</td></tr>
+        <tr><th>Canal</th><td>infraestrutura dedicada + etiqueta</td><td>idem</td></tr>
+        <tr><th>Custo de implantação</th><td>muito alto</td><td>alto a muito alto</td></tr>
+      </tbody>
+    </table></div></div>
+<div class="bpanel p-estacionamento"><div class="mx"><table>
+      <thead><tr><th>Guia e ocupação de estacionamento</th><th>Indect / Nedap / Park Assist / Cleverciti</th><th>Automação de estacionamento no Brasil</th></tr></thead>
+      <tbody>
+        <tr><th>Quem paga</th><td>operador de estacionamento</td><td>operador / shopping</td></tr>
+        <tr><th>O que resolve</th><td>ocupação por vaga, guiagem por totem e luz</td><td>cancela, pagamento, LPR</td></tr>
+        <tr><th>Tecnologia</th><td>sensor por vaga (ultrassom, magnético) ou câmera com leitura de placa</td><td>LPR, cancela, tarifação</td></tr>
+        <tr><th>Achar o carro</th><td>alguns oferecem, via placa em totem</td><td>via app de pagamento, quando existe</td></tr>
+        <tr><th>Custo de implantação</th><td>muito alto — hardware por vaga ou câmera por fileira</td><td>já instalado</td></tr>
+      </tbody>
+    </table></div></div>
+<div class="bpanel p-gratuitos"><div class="mx"><table>
+      <thead><tr><th>Substitutos gratuitos</th><th>Google Maps</th><th>Apple Maps</th><th>AirTag / Find My</th></tr></thead>
+      <tbody>
+        <tr><th>Custo para o usuário</th><td>zero</td><td>zero</td><td>~R$ 250 por etiqueta</td></tr>
+        <tr><th>Salva a vaga</th><td>sim, na desconexão do Bluetooth</td><td>sim</td><td>sim, por proximidade</td></tr>
+        <tr><th>Funciona em garagem subterrânea</th><td>não é confiável, depende de posição GPS na desconexão</td><td>não é confiável, depende de posição GPS na desconexão</td><td>depende da rede Find My, esparsa no subsolo</td></tr>
+        <tr><th>Registra andar</th><td>não</td><td>não</td><td>não</td></tr>
+        <tr><th>Precisão</th><td>pino GPS, quando há</td><td>pino GPS, quando há</td><td>UWB na aproximação final, se houver referência</td></tr>
+        <tr><th>Entrega dado ao operador</th><td>não</td><td>não</td><td>não</td></tr>
+      </tbody>
+    </table></div></div>
+</div>
+</div>
+  </div>
+</section>
+
+<section class="section paper" style="padding:80px 0 96px">
+  <div class="shell">
+    <div class="tag">Documentação</div>
+    <h2 class="big">Materiais da imersão</h2>
+    <div class="docs">
+
+<a class="dl" href="https://docs.google.com/document/d/1obK_vit-RU2DzaAga4kb6QoexvkZPYOjm5HZKdCUIaQ/edit" rel="noopener" target="_blank">
+  <span class="di">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+  </span>
+  <div class="dn">
+    <strong>Desk Research — GP16</strong>
+    <span>Levantamento inicial e referências.</span>
+  </div>
+</a>
+
+<a class="dl" href="https://docs.google.com/spreadsheets/d/1Pmc0FrymIFT-1GVx6z2GDqNQsRo13uVOViQJNOD-Exg/edit" rel="noopener" target="_blank">
+  <span class="di">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>
+  </span>
+  <div class="dn">
+    <strong>Matriz de Pesquisa</strong>
+    <span>Fontes e evidências organizadas.</span>
+  </div>
+</a>
+
+<a class="dl" href="https://docs.google.com/document/d/1SulXo-qtOQRmy2w--8Xy6Gf1dmW_6j-q2MvUWzrz7FE/edit" rel="noopener" target="_blank">
+  <span class="di">
+    <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+  </span>
+  <div class="dn">
+    <strong>Elaboração de Questionários</strong>
+    <span>Pergunta, hipóteses, amostragem e pré-teste.</span>
+  </div>
+</a>
+
+<a class="dl" href="https://docs.google.com/spreadsheets/d/1dMPpZCx8WgywBke8KbsMTD2xl07OaAeNgcjLm5CY9M8/edit?gid=825368547#gid=825368547" rel="noopener" target="_blank">
+  <span class="di">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>
+  </span>
+  <div class="dn">
+    <strong>Matriz de Benchmarking</strong>
+    <span>Comparativo de soluções similares.</span>
+  </div>
+</a>
+
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="footer"><div class="shell footer-inner"><span><b>BluePoint</b> · CESAR SCHOOL · GP16</span><span>Projeto em desenvolvimento · 2026</span></div></footer>
+</body>
+</html>

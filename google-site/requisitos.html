@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BluePoint · GP16 — Requisitos técnicos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f8fd;
+    --ice:#eaf2ff;
+    --grid:#d5deeb;
+    --ink:#0f1b2d;
+    --muted:#5b6b80;
+    --brand:#143f8c;
+    --brand-2:#0a1f44;
+    --pill:#1a2226;
+    --accent:#ff6b4a;
+    --steel:#5c6b80;
+    --display:"Archivo Black","Arial Black",Impact,sans-serif;
+    --text:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --pop:Poppins,Inter,system-ui,sans-serif;
+    --max:1160px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);line-height:1.6;overflow-x:hidden}
+  h1,h2,h3,p{margin-top:0}
+  .shell{max-width:var(--max);margin:0 auto;padding:0 24px;position:relative}
+
+  /* papel quadriculado, como na identidade */
+  .paper{
+    background-color:var(--ice);
+    background-image:linear-gradient(var(--grid) 2px,transparent 2px),linear-gradient(90deg,var(--grid) 2px,transparent 2px);
+    background-size:56px 56px;background-position:-1px -1px;
+  }
+  .tag{font-family:var(--pop);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+
+  /* HERO */
+  .hero{position:relative;overflow:hidden;padding:44px 0 90px}
+  .hero-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:70px}
+  .hero-top .tag{font-size:16px;letter-spacing:.02em;text-transform:none}
+  .badge{display:inline-flex;align-items:center;background:var(--pill);color:#fff;border-radius:999px;padding:6px 6px 6px 18px;font-family:var(--pop);font-weight:700;font-size:16px;gap:12px}
+  .badge b{background:var(--brand-2);border-radius:999px;padding:8px 14px;font-family:var(--display);font-weight:400}
+  .wordmark{
+    font-family:"Gasoek One","Archivo Black","Arial Black",Impact,sans-serif;font-weight:400;color:var(--brand);margin:0;
+    font-size:clamp(46px,13.6vw,168px);line-height:.92;letter-spacing:-.01em;text-transform:uppercase;position:relative;display:inline-block;
+  }
+  .wordmark .s-ring{position:absolute;width:.62em;height:.62em;left:-.28em;top:-.34em;transform:rotate(-8deg)}
+  .wordmark .s-cross{position:absolute;width:.62em;height:.62em;right:-.12em;bottom:-.3em;transform:rotate(14deg)}
+  .label{
+    display:inline-block;background:var(--pill);color:#fff;font-family:var(--pop);font-weight:700;
+    font-size:clamp(22px,3.4vw,40px);line-height:1.1;padding:18px 34px;border-radius:40px;
+    transform:rotate(-4deg);margin:46px 0 0 18%;box-shadow:6px 6px 0 var(--brand-2);
+  }
+  .hero-copy{max-width:620px;margin:50px 0 0;font-size:19px;color:var(--ink)}
+  .hero-copy b{color:var(--brand)}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .chip{border:3px solid var(--brand-2);background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px;color:var(--brand-2)}
+  .chip.hot{background:var(--accent);border-color:var(--brand-2)}
+  .hero .s-spark{position:absolute;width:74px;right:8%;top:120px;transform:rotate(10deg)}
+
+  /* PROBLEMA — tipografia grande, sem cards */
+  .section{padding:96px 0}
+  h2.big{font-family:var(--display);font-weight:400;font-size:clamp(34px,5.4vw,66px);line-height:1;letter-spacing:-.01em;margin:10px 0 0;color:var(--brand-2);text-transform:uppercase}
+  .asks{margin-top:46px;border-bottom:4px solid var(--brand-2)}
+  .ask{display:grid;grid-template-columns:90px 1.25fr 1fr;gap:28px;align-items:center;padding:34px 0;border-top:4px solid var(--brand-2)}
+  .ask-n{font-family:var(--display);font-size:28px;color:transparent;-webkit-text-stroke:2px var(--brand)}
+  .ask-q{font-family:var(--display);font-weight:400;font-size:clamp(36px,6.2vw,84px);line-height:.95;margin:0;color:var(--brand-2);letter-spacing:-.015em}
+  .ask-q i{font-style:normal;color:var(--accent)}
+  .ask p{margin:0;color:var(--muted);font-size:17px}
+  .ask:nth-child(2) .ask-q{color:var(--brand)}
+  .ask:hover .ask-q{transform:translateX(10px)}
+  .ask-q{transition:transform .2s ease}
+  .note{margin-top:30px;max-width:760px;color:var(--muted);font-size:17px}
+
+  /* VISÃO — banda escura com planta */
+  .band{background:var(--brand-2);color:#fff;position:relative;overflow:hidden}
+  .band .grid-bg{position:absolute;inset:0;opacity:.09;background-image:linear-gradient(#fff 2px,transparent 2px),linear-gradient(90deg,#fff 2px,transparent 2px);background-size:56px 56px}
+  .vision{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;position:relative}
+  .vision .tag{color:var(--accent)}
+  .vision h2{font-family:var(--display);font-weight:400;font-size:clamp(30px,4.4vw,54px);line-height:1.04;margin:14px 0 22px;letter-spacing:-.01em}
+  .vision h2 em{font-style:normal;color:#8fb2ff}
+  .vision p{color:rgba(255,255,255,.78);font-size:17px;max-width:520px}
+  .steps{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+  .step{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.22);border-radius:999px;padding:8px 16px 8px 8px;font-weight:800;font-size:14px}
+  .step span{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--brand-2);display:grid;place-items:center;font-family:var(--display);font-size:13px}
+  .plan{width:100%;height:auto;display:block;filter:drop-shadow(8px 8px 0 rgba(0,0,0,.45))}
+  small.src{display:block;margin-top:26px;color:rgba(255,255,255,.55);font-size:13px}
+
+  /* QUEM SE BENEFICIA — adesivos */
+  .heads{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+  .heads p{max-width:360px;color:var(--muted);margin:0}
+  .stickers{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:54px;align-items:start}
+  .sticker{position:relative;border:4px solid var(--brand-2);border-radius:30px;padding:30px 28px 32px;background:#fff;box-shadow:9px 9px 0 var(--brand-2)}
+  .sticker:nth-child(1){transform:rotate(-1.6deg)}
+  .sticker:nth-child(2){transform:translateY(34px) rotate(1.2deg);background:var(--brand);color:#fff}
+  .sticker:nth-child(3){transform:rotate(-.8deg);background:var(--ice)}
+  .sticker .letter{position:absolute;top:-30px;left:24px;width:60px;height:60px;border-radius:50%;background:var(--accent);border:4px solid var(--brand-2);display:grid;place-items:center;font-family:var(--display);font-size:24px;color:var(--brand-2)}
+  .sticker h3{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05;margin:18px 0 12px;text-transform:uppercase}
+  .sticker p{margin:0;color:var(--muted);font-size:16px}
+  .sticker:nth-child(2) p{color:rgba(255,255,255,.85)}
+
+  /* NÚMEROS */
+  .numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:4px solid var(--brand-2);border-bottom:4px solid var(--brand-2)}
+  .num{padding:34px 24px;border-right:4px solid var(--brand-2)}
+  .num:last-child{border-right:0}
+  .num b small{font-family:var(--text);font-weight:800;font-size:.26em;letter-spacing:.02em;margin-left:.35em;color:var(--muted);text-transform:none}
+  .num b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(40px,5.4vw,72px);line-height:1;color:var(--brand)}
+  .num:nth-child(even) b{color:var(--accent)}
+  .num span{display:block;margin-top:10px;color:var(--muted);font-size:15px;font-weight:600}
+
+  .cta{text-align:center}
+  .cta h2{margin-bottom:0}
+
+  .footer{padding:30px 0 56px;border-top:4px solid var(--brand-2);color:var(--muted);font-size:13px}
+  .footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-weight:600}
+  .footer b{font-family:var(--display);font-weight:400;color:var(--brand);letter-spacing:.02em}
+
+  @media (max-width:900px){
+    .hero{padding-bottom:60px}
+    .hero-top{margin-bottom:54px}
+    .label{margin-left:6%}
+    .ask{grid-template-columns:56px 1fr;gap:16px}
+    .ask p{grid-column:2}
+    .vision{grid-template-columns:1fr;gap:34px}
+    .stickers{grid-template-columns:1fr;gap:44px}
+    .sticker:nth-child(2){transform:rotate(1deg)}
+    .numbers{grid-template-columns:1fr 1fr}
+    .num:nth-child(2){border-right:0}
+    .num:nth-child(-n+2){border-bottom:4px solid var(--brand-2)}
+    .section{padding:68px 0}
+  }
+  @media (max-width:560px){
+    .shell{padding:0 16px}
+    .hero .s-spark{display:none}
+    .label{padding:14px 24px;margin-left:0}
+    .hero-top .tag{font-size:14px}
+  }
+
+  .rhead{position:relative;overflow:hidden;padding:44px 0 80px}
+  .rhead h1{font-family:var(--display);font-weight:400;text-transform:uppercase;color:var(--brand);font-size:clamp(34px,6.4vw,84px);line-height:.98;letter-spacing:-.015em;margin:0;max-width:1000px}
+  .rhead h1 em{font-style:normal;color:var(--brand-2);background:linear-gradient(transparent 62%,rgba(255,107,74,.55) 62%)}
+  .rhead .lede{max-width:640px;font-size:19px;margin:30px 0 0}
+  .rhead .chips{margin-top:26px}
+  .sec{padding:84px 0}
+  .sub{max-width:640px;color:var(--muted);font-size:17px;margin:14px 0 0}
+  .band .sub{color:rgba(255,255,255,.75)}
+  .band h2.big{color:#fff}
+  /* camadas */
+  .layers{margin-top:40px;display:grid;gap:0;border-top:4px solid var(--brand-2)}
+  .layer{display:grid;grid-template-columns:90px 230px 1fr;gap:24px;align-items:start;padding:26px 0;border-bottom:4px solid var(--brand-2)}
+  .layer .n{font-family:var(--display);font-size:34px;color:transparent;-webkit-text-stroke:2px var(--brand)}
+  .layer h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:24px;line-height:1.05;margin:0;color:var(--brand-2)}
+  .layer ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+  .layer li{border:3px solid var(--brand-2);background:#fff;border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px;color:var(--brand-2)}
+  .layer:nth-child(even) li{background:var(--ice)}
+  /* arquitetura */
+  .arqsvg{width:100%;height:auto;display:block;margin-top:36px;background:#fff;border:4px solid #000;border-radius:26px;padding:14px;box-shadow:9px 9px 0 rgba(0,0,0,.45)}
+  .arqsvg .sh{fill:#0a1f44}
+  .arqsvg .t{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:17px;text-anchor:middle}
+  .arqsvg .s{font-family:Inter,system-ui,sans-serif;font-weight:500;font-size:13px;text-anchor:middle}
+  .arqsvg .lb{font-family:Poppins,Inter,sans-serif;font-weight:700;font-size:17px;letter-spacing:.14em}
+  .arqsvg .ar{fill:none;stroke:#0a1f44;stroke-width:3;stroke-linejoin:round}
+  .arqsvg .da{stroke-dasharray:7 6;stroke-width:2.5}
+  .arqsvg .pl{font-family:Poppins,Inter,sans-serif;font-weight:700;font-size:13px;fill:#fff;text-anchor:middle}
+  .arqsvg .lb{letter-spacing:.04em}
+  .mlfig{margin:36px 0 0}
+  /* spec tabela */
+  .spec{width:100%;border-collapse:separate;border-spacing:0;border:4px solid var(--brand-2);border-radius:24px;overflow:hidden;background:#fff;box-shadow:8px 8px 0 var(--brand-2);margin-top:36px}
+  .spec th{background:var(--ice);font-family:var(--pop);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--brand-2);text-align:left;padding:14px 20px;width:26%}
+  .spec td{padding:14px 20px;font-size:15px;color:var(--ink);border-top:3px solid var(--brand-2);vertical-align:top}
+  .spec th+td{border-left:3px solid var(--brand-2)}
+  .spec tr:not(:first-child) th{background:#fff;font-family:var(--display);font-weight:400;font-size:13px;color:var(--brand);vertical-align:top;border-top:3px solid var(--brand-2)}
+  .spec tr:nth-child(even) td,.spec tr:nth-child(even) th{background:#f5f8fd}
+  code,.code{font-family:ui-monospace,Menlo,Consolas,monospace}
+  td code{background:var(--ice);border:2px solid var(--brand-2);border-radius:8px;padding:1px 6px;font-size:13px}
+  .twoc{display:grid;grid-template-columns:1.25fr .75fr;gap:44px;align-items:start}
+  .stack{display:grid;gap:18px;margin-top:36px}
+  .note2{border:4px solid var(--brand-2);border-radius:22px;background:#fff;padding:22px 24px;box-shadow:6px 6px 0 var(--brand-2)}
+  .note2 h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:18px;margin:0 0 8px;color:var(--brand)}
+  .note2 p{margin:0;font-size:15px;color:var(--muted)}
+  /* cálculo */
+  .calc{display:grid;grid-template-columns:1.35fr .65fr;gap:46px;align-items:start;margin-top:36px}
+  .steps{margin:0;padding:0;list-style:none;counter-reset:s}
+  .steps>li{counter-increment:s;position:relative;padding:0 0 22px 64px;margin-bottom:22px;border-bottom:3px solid var(--brand-2)}
+  .steps>li:last-child{border:0;margin:0}
+  .steps>li:before{content:counter(s);position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;background:var(--accent);border:4px solid var(--brand-2);display:grid;place-items:center;font-family:var(--display);color:var(--brand-2)}
+  .steps h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:20px;margin:0 0 6px;color:var(--brand-2)}
+  .steps p{margin:0 0 8px;color:var(--muted);font-size:15px}
+  .steps .code{display:block;background:var(--brand-2);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;overflow-x:auto}
+  .plan{width:100%;filter:drop-shadow(8px 8px 0 rgba(10,31,68,.35));position:sticky;top:20px}
+  .par{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:40px;border-top:4px solid var(--brand-2);border-bottom:4px solid var(--brand-2)}
+  .par div{padding:22px 20px;border-right:4px solid var(--brand-2)}
+  .par div:last-child{border:0}
+  .par b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(26px,3.4vw,42px);line-height:1;color:var(--brand)}
+  .par div:nth-child(even) b{color:var(--accent)}
+  .par span{display:block;margin-top:8px;font-size:14px;font-weight:600;color:var(--muted)}
+  /* api */
+  .ep{display:grid;gap:12px;margin-top:36px}
+  .row{display:grid;grid-template-columns:90px 230px 1fr 130px;gap:18px;align-items:center;border:4px solid #fff;border-radius:18px;padding:14px 20px;background:rgba(255,255,255,.07)}
+  .m{font-family:var(--display);font-size:13px;border-radius:10px;padding:6px 0;text-align:center;border:3px solid #fff}
+  .m.post{background:var(--accent);color:var(--brand-2);border-color:var(--accent)}
+  .m.get{background:#8fb2ff;color:var(--brand-2);border-color:#8fb2ff}
+  .row code{color:#fff;font-size:15px;font-weight:700}
+  .row span{color:rgba(255,255,255,.82);font-size:14px}
+  .row em{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:right;color:#8fb2ff}
+  .json{margin-top:26px;background:#000;border-radius:18px;padding:18px 22px;color:#fff;font-size:14px;line-height:1.6;overflow-x:auto}
+  .json i{font-style:normal;color:var(--accent)}
+  /* deploy */
+  .dk{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:36px}
+  .dkc{border:4px solid var(--brand-2);border-radius:26px;background:#fff;padding:26px 28px;box-shadow:8px 8px 0 var(--brand-2)}
+  .dkc.b{background:var(--brand);color:#fff}
+  .dkc h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:24px;margin:0 0 12px}
+  .dkc pre{margin:0 0 16px;background:#000;color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;overflow-x:auto}
+  .svcs{display:flex;flex-wrap:wrap;gap:8px}
+  .svcs span{border:3px solid var(--brand-2);background:var(--ice);color:var(--brand-2);border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px}
+  .dkc.b .svcs span{border-color:#fff;background:rgba(255,255,255,.12);color:#fff}
+  .svcs b{color:var(--accent);margin-left:6px}
+  /* chips */
+  .tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+  .tags span{border:3px solid var(--brand-2);background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:13.5px;color:var(--brand-2)}
+  .band .tags span{border-color:#fff;background:rgba(255,255,255,.1);color:#fff}
+  /* limites */
+  .lim{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+  .lim div{border:4px solid var(--brand-2);border-radius:22px;padding:22px 22px 24px;background:#fff;box-shadow:6px 6px 0 var(--brand-2)}
+  .lim div:nth-child(3n+2){background:var(--ice)}
+  .lim b{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--accent);border:3px solid var(--brand-2);font-family:var(--display);margin-bottom:12px}
+  .lim p{margin:0;font-size:15px;color:var(--ink);font-weight:600}
+  @media (max-width:900px){
+    .layer{grid-template-columns:60px 1fr}.layer ul{grid-column:1/-1}
+    .twoc,.calc,.dk{grid-template-columns:1fr}.plan{position:static;max-width:340px}
+    .par{grid-template-columns:1fr 1fr}.par div:nth-child(2){border-right:0}.par div:nth-child(-n+2){border-bottom:4px solid var(--brand-2)}
+    .row{grid-template-columns:80px 1fr}.row span,.row em{grid-column:1/-1;text-align:left}
+    .lim{grid-template-columns:1fr}.sec{padding:60px 0}
+    .spec th{width:34%}
+  }
+</style>
+</head>
+<body>
+<main>
+
+<section class="rhead paper"><div class="shell">
+  <div class="hero-top"><span class="tag">Requisitos técnicos</span><span class="badge">BluePoint <b>GP16</b></span></div>
+  <h1>O que o BluePoint <em>precisa para funcionar.</em></h1>
+  <p class="lede">Do sinal Bluetooth ao mapa ao vivo: hardware, cálculo de posição, comunicação, implantação e aprendizado de máquina, com os valores usados no protótipo.</p>
+  <div class="chips"><span class="chip hot">ESP32 · BLE</span><span class="chip">iOS 17+ · Android 12L+</span><span class="chip">FastAPI · PostgreSQL 16</span><span class="chip">Docker Compose</span><span class="chip">MLflow · Airflow</span></div>
+</div></section>
+
+<section class="sec"><div class="shell">
+  <div class="tag">Visão geral</div><h2 class="big">Quatro camadas.</h2>
+  <div class="layers">
+    <div class="layer"><span class="n">01</span><h3>Borda<br>(na sala)</h3><ul><li>Beacons ESP32 fixos</li><li>Anúncio BLE com ID de 8 hex</li><li>Coletor ESP32 (Wi-Fi + MQTT)</li></ul></div>
+    <div class="layer"><span class="n">02</span><h3>Aplicativos</h3><ul><li>iOS (SwiftUI)</li><li>Android (Kotlin)</li><li>Mediana do RSSI</li><li>Multilateração</li><li>Coleta de fingerprint</li><li>UWB entre celulares</li></ul></div>
+    <div class="layer"><span class="n">03</span><h3>Servidor</h3><ul><li>API FastAPI</li><li>PostgreSQL 16</li><li>Mosquitto (MQTT)</li><li>Mapa ao vivo (Next.js)</li><li>Grafana 11</li></ul></div>
+    <div class="layer"><span class="n">04</span><h3>Aprendizado<br>de máquina</h3><ul><li>Airflow 3.1</li><li>MLflow</li><li>Random Forest · k-NN · CART · Ridge</li><li>API /ml e dashboard</li></ul></div>
+  </div>
+</div></section>
+
+<section class="sec band"><div class="grid-bg"></div><div class="shell" style="position:relative">
+  <div class="tag" style="color:var(--accent)">Arquitetura</div><h2 class="big">Do beacon ao dashboard.</h2>
+  <p class="sub">Duas pilhas separadas. Na operacional, o celular calcula a posição e envia por HTTPS, e o coletor ESP32 envia o RSSI por MQTT. A demo de ML roda à parte, em Docker, e prevê a posição no servidor.</p>
+  <svg class="arqsvg" viewBox="0 0 1000 440" role="img" aria-label="Arquitetura de ponta a ponta"><defs><marker id="rq8-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0a1f44"/></marker></defs><rect x="0" y="0" width="310" height="250" rx="14" fill="#fff" fill-opacity=".85" stroke="#143f8c" stroke-width="3" stroke-dasharray="12 8"/><text x="14" y="23" class="lb" fill="#143f8c">NA SALA</text><rect x="322" y="0" width="678" height="250" rx="14" fill="#fff" fill-opacity=".85" stroke="#0a1f44" stroke-width="3" stroke-dasharray="12 8"/><text x="336" y="23" class="lb" fill="#0a1f44">OPERACIONAL · NUVEM</text><rect x="0" y="270" width="1000" height="170" rx="14" fill="#fff" fill-opacity=".85" stroke="#143f8c" stroke-width="3" stroke-dasharray="12 8"/><text x="14" y="293" class="lb" fill="#143f8c">DEMO DE ML · DOCKER COMPOSE LOCAL</text><rect x="8" y="84" width="90" height="120" rx="9" class="sh"/><rect x="4" y="80" width="90" height="120" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="49.0" y="125.0" class="t" fill="#0a1f44">Beacons</text><text x="49.0" y="145.0" class="s" fill="#0a1f44">4 × ESP32</text><text x="49.0" y="165.0" class="s" fill="#0a1f44">anunciam ID</text><path d="M94 140 H132 V72 H158" class="ar" marker-end="url(#rq8-ah)"/><path d="M132 140 V192 H158" class="ar" marker-end="url(#rq8-ah)"/><rect x="95.0" y="129" width="36" height="22" rx="11" fill="#ff6b4a" stroke="#0a1f44" stroke-width="2"/><text x="113" y="145" class="pl">BLE</text><rect x="164" y="44" width="140" height="66" rx="9" class="sh"/><rect x="160" y="40" width="140" height="66" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="230.0" y="68.0" class="t" fill="#0a1f44">Celular</text><text x="230.0" y="88.0" class="s" fill="#0a1f44">iOS / Android</text><rect x="168.0" y="95" width="124" height="22" rx="11" fill="#ff6b4a" stroke="#0a1f44" stroke-width="2"/><text x="230" y="111" class="pl">calcula local</text><rect x="164" y="164" width="140" height="66" rx="9" class="sh"/><rect x="160" y="160" width="140" height="66" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="230.0" y="188.0" class="t" fill="#0a1f44">Coletor</text><text x="230.0" y="208.0" class="s" fill="#0a1f44">ESP32 · RSSI bruto</text><path d="M300 72 H556" class="ar" marker-end="url(#rq8-ah)"/><rect x="396.0" y="61" width="64" height="22" rx="11" fill="#ff6b4a" stroke="#0a1f44" stroke-width="2"/><text x="428" y="77" class="pl">HTTPS</text><text x="428" y="98" class="s" fill="#0a1f44">chave X-API-Key</text><path d="M300 192 H368" class="ar" marker-end="url(#rq8-ah)"/><rect x="308.0" y="181" width="52" height="22" rx="11" fill="#ff6b4a" stroke="#0a1f44" stroke-width="2"/><text x="334" y="197" class="pl">MQTT</text><rect x="374" y="166" width="120" height="60" rx="9" class="sh"/><rect x="370" y="162" width="120" height="60" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="430.0" y="198.0" class="t" fill="#0a1f44">Mosquitto</text><path d="M490 192 H558" class="ar" marker-end="url(#rq8-ah)"/><rect x="564" y="54" width="134" height="172" rx="9" class="sh"/><rect x="560" y="50" width="134" height="172" rx="9" fill="#dde4ee" stroke="#0a1f44" stroke-width="3"/><text x="627.0" y="121.0" class="t" fill="#0a1f44">API FastAPI</text><text x="627.0" y="141.0" class="s" fill="#0a1f44">+ consumidor</text><text x="627.0" y="161.0" class="s" fill="#0a1f44">MQTT interno</text><path d="M694 136 H736" class="ar" marker-end="url(#rq8-ah)"/><rect x="742" y="104" width="110" height="72" rx="9" class="sh"/><rect x="738" y="100" width="110" height="72" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="793.0" y="142.0" class="t" fill="#0a1f44">PostgreSQL</text><path d="M848 136 H862 V78 H876" class="ar" marker-end="url(#rq8-ah)"/><path d="M862 136 V190 H876" class="ar" marker-end="url(#rq8-ah)"/><rect x="882" y="44" width="112" height="76" rx="9" class="sh"/><rect x="878" y="40" width="112" height="76" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="934.0" y="73.0" class="t" fill="#0a1f44">Mapa</text><text x="934.0" y="93.0" class="s" fill="#0a1f44">ao vivo · SSE</text><rect x="882" y="156" width="112" height="76" rx="9" class="sh"/><rect x="878" y="152" width="112" height="76" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="934.0" y="196.0" class="t" fill="#0a1f44">Grafana</text><rect x="16" y="318" width="136" height="58" rx="9" class="sh"/><rect x="12" y="314" width="136" height="58" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="80.0" y="338.0" class="t" fill="#fff">Produtor</text><text x="80.0" y="358.0" class="s" fill="#fff">simulado</text><rect x="184" y="318" width="136" height="58" rx="9" class="sh"/><rect x="180" y="314" width="136" height="58" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="248.0" y="338.0" class="t" fill="#fff">Mosquitto</text><text x="248.0" y="358.0" class="s" fill="#fff">broker MQTT</text><rect x="352" y="318" width="136" height="58" rx="9" class="sh"/><rect x="348" y="314" width="136" height="58" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="416.0" y="338.0" class="t" fill="#fff">Consumidor</text><text x="416.0" y="358.0" class="s" fill="#fff">janelas de 3 s</text><rect x="520" y="318" width="136" height="58" rx="9" class="sh"/><rect x="516" y="314" width="136" height="58" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="584.0" y="338.0" class="t" fill="#fff">PostgreSQL</text><text x="584.0" y="358.0" class="s" fill="#fff">leituras</text><rect x="688" y="318" width="136" height="58" rx="9" class="sh"/><rect x="684" y="314" width="136" height="58" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="752.0" y="338.0" class="t" fill="#fff">Random Forest</text><text x="752.0" y="358.0" class="s" fill="#fff">modelo do MLflow</text><rect x="856" y="318" width="136" height="58" rx="9" class="sh"/><rect x="852" y="314" width="136" height="58" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="920.0" y="338.0" class="t" fill="#fff">API /ml</text><text x="920.0" y="358.0" class="s" fill="#fff">+ dashboard</text><path d="M148 343 H178" class="ar" marker-end="url(#rq8-ah)"/><path d="M316 343 H346" class="ar" marker-end="url(#rq8-ah)"/><path d="M484 343 H514" class="ar" marker-end="url(#rq8-ah)"/><path d="M652 343 H682" class="ar" marker-end="url(#rq8-ah)"/><path d="M820 343 H850" class="ar" marker-end="url(#rq8-ah)"/><rect x="660.0" y="303" width="184" height="22" rx="11" fill="#ff6b4a" stroke="#0a1f44" stroke-width="2"/><text x="752" y="319" class="pl">previsão no servidor</text><rect x="16" y="396" width="290" height="38" rx="9" class="sh"/><rect x="12" y="392" width="290" height="38" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="157.0" y="417.0" class="t" fill="#0a1f44">67 gravações rotuladas</text><rect x="338" y="396" width="310" height="38" rx="9" class="sh"/><rect x="334" y="392" width="310" height="38" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="489.0" y="417.0" class="t" fill="#0a1f44">Airflow · DAGs treino e lote</text><rect x="680" y="396" width="314" height="38" rx="9" class="sh"/><rect x="676" y="392" width="314" height="38" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="833.0" y="417.0" class="t" fill="#0a1f44">MLflow · experimentos e modelo</text><path d="M302 411 H332" class="ar" marker-end="url(#rq8-ah)"/><path d="M644 411 H674" class="ar" marker-end="url(#rq8-ah)"/><path d="M752 392 V374" class="ar da" marker-end="url(#rq8-ah)"/></svg>
+</div></section>
+
+<section class="sec paper"><div class="shell">
+  <div class="tag">Hardware e firmware</div><h2 class="big">ESP32, beacon ou coletor.</h2>
+  <table class="spec">
+    <tr><th>Item</th><td><b>Especificação</b></td></tr>
+    <tr><th>Plataforma</th><td>Placa <code>esp32dev</code>, PlatformIO e Arduino, C++17</td></tr>
+    <tr><th>Papéis</th><td><b>Beacon</b> anuncia o ID; <b>coletor</b> mede o RSSI e publica por MQTT ou HTTP</td></tr>
+    <tr><th>Anúncio BLE</th><td>Pacote de 31 bytes (limite do anúncio legado), intervalo de 100 ms (10 por segundo), potência 0 dBm</td></tr>
+    <tr><th>ID do beacon</th><td>8 caracteres hexadecimais (ex.: <code>9F3C1A02</code>), gravado na placa pela serial</td></tr>
+    <tr><th>Rede do coletor</th><td>Wi-Fi e MQTT. Tenta <b>IPv6 primeiro</b> e, se não conectar em <b>5 s</b>, volta sozinho para IPv4</td></tr>
+    <tr><th>Memória</th><td>25,8% da RAM e 51,3% da flash. Partição <code>huge_app</code>, pois o TLS do cliente HTTPS não cabe nos 1,25 MB padrão</td></tr>
+    <tr><th>Configuração</th><td>Credenciais de Wi-Fi e MQTT em <code>include/config.h</code>, fora do Git</td></tr>
+    <tr><th>Testes</th><td>181 testes Unity em 18 suítes, rodando no computador, sem placa (<code>make test</code>)</td></tr>
+  </table>
+</div></section>
+
+<section class="sec"><div class="shell">
+  <div class="tag">Cálculo de posição</div><h2 class="big">Do RSSI ao (x, y).</h2>
+  <div class="calc">
+    <ol class="steps">
+      <li><h3>Mediana do RSSI</h3><p>Para cada beacon, a mediana das leituras dos últimos 3 s. Uma leitura isolada não move o resultado, e um beacon ouvido 30 vezes não pesa mais que um ouvido 3. Leituras com RSSI 127 (indisponível) são descartadas.</p></li>
+      <li><h3>RSSI para distância</h3><p>Modelo log-distância de perda de percurso.</p><span class="code">d = d0 · 10^((RSSI0 − RSSI) / (10 · n))</span></li>
+      <li><h3>Calibração com duas leituras</h3><p>“RSSI no centro” vale a distância média das âncoras ao centro (1,77 m num quadrado de 2,5 m). “RSSI encostado” vale 0,1 m. Os padrões (−70 e −30 dBm) dão cerca de −62 dBm a 1 m e n ≈ 3,2. Se n sair de [1, 6], só o centro calibra, com n = 2.</p></li>
+      <li><h3>Multilateração</h3><p>Mínimos quadrados ponderados por 1/d², partindo da solução linear e refinados por Gauss-Newton. Exige 3 ou mais âncoras e não colineares. O resultado não depende da ordem das âncoras.</p></li>
+      <li><h3>Perto de um beacon</h3><p>Se um beacon está a menos de 0,5 m e o seguinte a mais do dobro, o celular é posicionado sobre ele. O solver reduz o passo à metade quando o erro piora.</p></li>
+      <li><h3>Limite de velocidade</h3><p>A posição mostrada anda em direção a cada nova estimativa no máximo à velocidade configurada (2 km/h por padrão, de 0,5 a 20).</p></li>
+    </ol>
+    <svg viewBox="0 0 340 340" class="plan" role="img" aria-label="Planta com 4 beacons e o celular no centro"><rect x="10" y="10" width="320" height="320" rx="18" fill="#eaf2ff" stroke="#000" stroke-width="6"/><g stroke="#d5deeb" stroke-width="2"><path d="M10 74H330M10 138H330M10 202H330M10 266H330M74 10V330M138 10V330M202 10V330M266 10V330"/></g><g stroke="#143f8c" stroke-width="4" stroke-dasharray="3 10" stroke-linecap="round"><path d="M170 170L60 60M170 170L280 60M170 170L60 280M170 170L280 280"/></g><g fill="none" stroke="#143f8c" stroke-width="3" opacity=".35"><circle cx="170" cy="170" r="52"/><circle cx="170" cy="170" r="96"/></g><g stroke="#000" stroke-width="5"><rect x="42" y="42" width="36" height="36" rx="8" fill="#143f8c"/><rect x="262" y="42" width="36" height="36" rx="8" fill="#143f8c"/><rect x="42" y="262" width="36" height="36" rx="8" fill="#143f8c"/><rect x="262" y="262" width="36" height="36" rx="8" fill="#143f8c"/></g><circle cx="176" cy="176" r="24" fill="#000"/><circle cx="170" cy="170" r="24" fill="#ff6b4a" stroke="#000" stroke-width="6"/><circle cx="170" cy="170" r="8" fill="#fff"/></svg>
+  </div>
+  <div class="par">
+    <div><b>3 s</b><span>janela de mediana</span></div>
+    <div><b>1 s</b><span>ciclo de cálculo e envio</span></div>
+    <div><b>≥ 3</b><span>âncoras para a posição</span></div>
+    <div><b>1,5–2 m</b><span>precisão desejada (Desk Research)</span></div>
+  </div>
+</div></section>
+
+<section class="sec band"><div class="grid-bg"></div><div class="shell" style="position:relative">
+  <div class="tag" style="color:var(--accent)">Comunicação e API</div><h2 class="big">Contrato de dados.</h2>
+  <p class="sub">Os campos JSON usam camelCase, igual ao encoder padrão do Swift. API, apps e firmware seguem o mesmo contrato.</p>
+  <div class="ep">
+    <div class="row"><span class="m post">POST</span><code>/sightings</code><span>Leitura por âncora: observador, âncora, RSSI e horário. A distância enviada é ignorada.</span><em>X-API-Key</em></div>
+    <div class="row"><span class="m post">POST</span><code>/fixes</code><span>Posição calculada pelo aplicativo, com o número de âncoras.</span><em>X-API-Key</em></div>
+    <div class="row"><span class="m post">POST</span><code>/fingerprints</code><span>Leituras rotuladas, com a posição real, para treino. Em lotes de 1.000 linhas.</span><em>X-API-Key</em></div>
+    <div class="row"><span class="m get">GET</span><code>/fixes/recent</code><span>Posições recentes, usadas pelo mapa.</span><em>Aberto</em></div>
+    <div class="row"><span class="m get">GET</span><code>/fixes/stream</code><span>Posições em tempo real por SSE (Server-Sent Events).</span><em>Aberto</em></div>
+    <div class="row"><span class="m get">GET</span><code>/health</code><span>Verificação de saúde do serviço.</span><em>Aberto</em></div>
+  </div>
+  <div class="json code"><span style="opacity:.55">// exemplo ilustrativo de /sightings</span><br>{ <i>"observerID"</i>: "9F3C1A01", <i>"anchorID"</i>: "9F3C1A02", <i>"rssi"</i>: -62, <i>"seenAt"</i>: "2026-11-26T14:03:05.120Z" }</div>
+  <div class="tags"><span>Distância calculada só no servidor (path_loss.py)</span><span>MQTT: tracker/&lt;nó&gt;/sightings</span><span>Mosquitto :1883</span><span>API_KEY obrigatória</span></div>
+</div></section>
+
+<section class="sec paper"><div class="shell">
+  <div class="tag">Implantação</div><h2 class="big">Docker, versões fixadas.</h2>
+  <div class="dk">
+    <div class="dkc"><h3>API e painéis</h3><pre>cd applications/api
+docker compose up --build</pre><div class="svcs"><span>PostgreSQL 16<b>:5432</b></span><span>Mosquitto 2.0<b>:1883</b></span><span>API FastAPI<b>:8000</b></span><span>Mapa Next.js<b>:3001</b></span><span>Grafana 11.2<b>:3000</b></span></div></div>
+    <div class="dkc b"><h3>Demo de ML</h3><pre>cd applications/ml
+./demo.ps1 -TrainingData -KeepRunning</pre><div class="svcs"><span>MLflow<b>:25000</b></span><span>API + /ml<b>:28000</b></span><span>Airflow 3.1.0<b>:28080</b></span><span>PostgreSQL 16</span><span>Mosquitto 2.0</span><span>Consumidor e produtor MQTT</span></div></div>
+  </div>
+  <div class="tags"><span>Python 3.12 com dependências travadas</span><span>Imagens fixadas por hash</span><span>Docker Desktop (Windows) + PowerShell</span><span>Pacote privado bluepoint-insumos-avaliacao.zip</span><span>Nuvem: Railway (API, Postgres, Grafana, mapa)</span></div>
+</div></section>
+
+<section class="sec"><div class="shell">
+  <div class="tag">Aprendizado de máquina</div><h2 class="big">Do dado rotulado à previsão.</h2>
+  <svg class="arqsvg mlfig" viewBox="0 0 1000 440" role="img" aria-label="Do dado rotulado à previsão"><defs><marker id="rq9-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0a1f44"/></marker></defs><rect x="160" y="2" width="838" height="436" rx="14" fill="#fff" fill-opacity=".85" stroke="#0a1f44" stroke-width="3" stroke-dasharray="12 8"/><text x="176" y="27" class="lb" fill="#0a1f44">DOCKER</text><text x="0" y="27" class="lb" fill="#143f8c">01 — ENTRADA</text><rect x="5" y="45" width="130" height="74" rx="9" class="sh"/><rect x="0" y="40" width="130" height="74" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="65.0" y="64" class="t" fill="#0a1f44">Produtor</text><text x="65.0" y="83" class="t" fill="#0a1f44">simulado</text><text x="65.0" y="103" class="s" fill="#0a1f44">ou coletor ESP32</text><rect x="195" y="45" width="200" height="74" rx="9" class="sh"/><rect x="190" y="40" width="200" height="74" rx="9" fill="#e6defa" stroke="#5b3fb0" stroke-width="3"/><text x="290.0" y="64" class="t" fill="#0a1f44">MQTT / Mosquitto</text><text x="290.0" y="84" class="s" fill="#0a1f44">tracker/+/ml-readings</text><rect x="425" y="45" width="230" height="74" rx="9" class="sh"/><rect x="420" y="40" width="230" height="74" rx="9" fill="#dde4ee" stroke="#0a1f44" stroke-width="3"/><text x="535.0" y="64" class="t" fill="#0a1f44">Consumidor</text><text x="535.0" y="84" class="s" fill="#0a1f44">valida; repetido ignorado</text><text x="535.0" y="101" class="s" fill="#0a1f44">inválida vai p/ dead letter</text><rect x="685" y="45" width="302" height="74" rx="9" class="sh"/><rect x="680" y="40" width="302" height="74" rx="9" fill="#eaf2ff" stroke="#143f8c" stroke-width="3"/><text x="831.0" y="64" class="t" fill="#0a1f44">PostgreSQL</text><text x="831.0" y="84" class="s" fill="#0a1f44">janelas de 3 s</text><text x="831.0" y="101" class="s" fill="#0a1f44">mediana de RSSI por beacon</text><path d="M130 77 H188" class="ar" marker-end="url(#rq9-ah)"/><path d="M390 77 H418" class="ar" marker-end="url(#rq9-ah)"/><path d="M650 77 H678" class="ar" marker-end="url(#rq9-ah)"/><path d="M830 114 V132 H174 V363 H188" class="ar" marker-end="url(#rq9-ah)"/><text x="190" y="154" class="lb" fill="#143f8c">02 — TREINAMENTO</text><rect x="195" y="169" width="156" height="84" rx="9" class="sh"/><rect x="190" y="164" width="156" height="84" rx="9" fill="#fff" stroke="#143f8c" stroke-width="3" stroke-dasharray="8 5"/><text x="268.0" y="188" class="t" fill="#0a1f44">Dataset D1</text><text x="268.0" y="208" class="s" fill="#0a1f44">67 gravações</text><text x="268.0" y="225" class="s" fill="#0a1f44">rotuladas · arquivos</text><rect x="379" y="169" width="156" height="84" rx="9" class="sh"/><rect x="374" y="164" width="156" height="84" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="452.0" y="188" class="t" fill="#fff">Airflow</text><text x="452.0" y="208" class="s" fill="#fff">DAG de treino</text><text x="452.0" y="225" class="s" fill="#fff">prepara partições</text><rect x="563" y="169" width="200" height="84" rx="9" class="sh"/><rect x="558" y="164" width="200" height="84" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="658.0" y="188" class="t" fill="#fff">Treinamento</text><text x="658.0" y="208" class="s" fill="#fff">KNN · CART · RF · Ridge</text><text x="658.0" y="225" class="s" fill="#fff">Grid Search, 5 folds</text><text x="658.0" y="242" class="s" fill="#fff">(por gravação)</text><rect x="791" y="169" width="196" height="84" rx="9" class="sh"/><rect x="786" y="164" width="196" height="84" rx="9" fill="#143f8c" stroke="#0a1f44" stroke-width="3"/><text x="884.0" y="188" class="t" fill="#fff">MLflow</text><text x="884.0" y="208" class="s" fill="#fff">Experimentos e artefatos</text><text x="884.0" y="225" class="s" fill="#fff">não promove modelo novo</text><path d="M346 206 H372" class="ar da" marker-end="url(#rq9-ah)"/><path d="M530 206 H556" class="ar" marker-end="url(#rq9-ah)"/><path d="M758 206 H784" class="ar" marker-end="url(#rq9-ah)"/><text x="190" y="302" class="lb" fill="#c2391c">03 — INFERÊNCIA</text><rect x="195" y="319" width="182" height="104" rx="9" class="sh"/><rect x="190" y="314" width="182" height="104" rx="9" fill="#ffe3dc" stroke="#c2391c" stroke-width="3"/><text x="281.0" y="338" class="t" fill="#0a1f44">Pipeline de</text><text x="281.0" y="357" class="t" fill="#0a1f44">inferência</text><text x="281.0" y="377" class="s" fill="#0a1f44">Janelas de 3 s</text><text x="281.0" y="394" class="s" fill="#0a1f44">DAG trackerapp_ml_batch</text><rect x="405" y="319" width="180" height="104" rx="9" class="sh"/><rect x="400" y="314" width="180" height="104" rx="9" fill="#ffe3dc" stroke="#c2391c" stroke-width="3"/><text x="490.0" y="338" class="t" fill="#0a1f44">Random Forest</text><text x="490.0" y="358" class="s" fill="#0a1f44">modelo de referência</text><text x="490.0" y="375" class="s" fill="#0a1f44">pacote verificado</text><rect x="613" y="319" width="160" height="104" rx="9" class="sh"/><rect x="608" y="314" width="160" height="104" rx="9" fill="#dde4ee" stroke="#0a1f44" stroke-width="3"/><text x="688.0" y="338" class="t" fill="#0a1f44">API /ml</text><text x="688.0" y="358" class="s" fill="#0a1f44">FastAPI</text><text x="688.0" y="375" class="s" fill="#0a1f44">coordenadas estimadas</text><rect x="801" y="319" width="186" height="104" rx="9" class="sh"/><rect x="796" y="314" width="186" height="104" rx="9" fill="#ffe3dc" stroke="#c2391c" stroke-width="3"/><text x="889.0" y="338" class="t" fill="#0a1f44">Dashboard ML</text><text x="889.0" y="358" class="s" fill="#0a1f44">Visualização das</text><text x="889.0" y="375" class="s" fill="#0a1f44">previsões</text><path d="M372 366 H398" class="ar" marker-end="url(#rq9-ah)"/><path d="M580 366 H606" class="ar" marker-end="url(#rq9-ah)"/><path d="M768 366 H794" class="ar" marker-end="url(#rq9-ah)"/><path d="M884 248 V282 H490 V312" class="ar da" marker-end="url(#rq9-ah)"/><text x="687" y="274" class="s" fill="#0a1f44" text-anchor="middle" style="font-weight:700">modelo verificado</text></svg>
+  <table class="spec">
+    <tr><th>Item</th><td><b>Especificação</b></td></tr>
+    <tr><th>Entrada</th><td>Mediana do RSSI de 4 beacons por janela de 3 s (contrato de 4 colunas). Saída: posição (x, y) em metros. Na demo, as leituras vêm de um produtor MQTT simulado, no tópico <code>tracker/+/ml-readings</code></td></tr>
+    <tr><th>Dados</th><td>67 gravações rotuladas (CSV e JSON). Treino de 25/11: 41 gravações, 872 janelas. Teste de 26/11: 26 gravações, 551 janelas</td></tr>
+    <tr><th>Validação</th><td>Validação cruzada em 5 folds de <b>gravações completas</b>, para janelas consecutivas nunca ficarem dos dois lados</td></tr>
+    <tr><th>Modelos</th><td>Random Forest, k-NN, CART e Ridge, comparados com a referência pelo centro das âncoras</td></tr>
+    <tr><th>Busca</th><td>k-NN: k ∈ {3, 5, 11, 21}. CART: profundidade e folha ∈ {(4,5), (8,5), (8,20)}. Random Forest: 48 árvores, profundidade 10, 2 atributos por divisão, folha ∈ {5, 20}. Ridge: α ∈ {0,1; 10; 100}</td></tr>
+    <tr><th>MLflow</th><td>Registra o pacote Random Forest já verificado (sem novo treino) com assinatura, dependências e métricas, e guarda os experimentos do treino. O treino lê arquivos das gravações, não o banco, e não promove modelo novo. A API /ml confere os hashes e reproduz as 551 previsões de referência com diferença máxima de 0 m</td></tr>
+    <tr><th>Ingestão MQTT</th><td>O consumidor valida beacon e relógio, grava eventos de forma idempotente (mesmo identificador não duplica) e manda mensagens inválidas para a dead letter</td></tr>
+    <tr><th>Airflow</th><td>DAG <code>trackerapp_training_data</code> (preparo e busca) e DAG <code>trackerapp_ml_batch</code> (<code>check_model</code>, <code>process_windows</code>, <code>report_operation</code>)</td></tr>
+  </table>
+</div></section>
+
+<section class="sec band"><div class="grid-bg"></div><div class="shell" style="position:relative">
+  <div class="tag" style="color:var(--accent)">Coleta de dados</div><h2 class="big">Fingerprint rotulado.</h2>
+  <p class="sub">Os apps gravam por tempo fixo, em pontos com posição conhecida. iOS e Android escrevem o mesmo formato.</p>
+  <div class="par" style="border-color:#fff;margin-top:34px"><div style="border-color:#fff"><b style="color:#8fb2ff">1–60 min</b><span style="color:rgba(255,255,255,.75)">duração da gravação</span></div><div style="border-color:#fff"><b>1.000</b><span style="color:rgba(255,255,255,.75)">linhas por lote de envio</span></div><div style="border-color:#fff"><b style="color:#8fb2ff">30 s</b><span style="color:rgba(255,255,255,.75)">espera inicial, dobrando</span></div><div><b>10</b><span style="color:rgba(255,255,255,.75)">tentativas de reenvio</span></div></div>
+  <div class="tags"><span>Uma linha por anúncio recebido, sem amostragem</span><span>CSV + JSON de metadados (versão 2)</span><span>RSSI, beacon, ID do aparelho, modelo e sistema</span><span>Orientação, barômetro e atividade</span><span>Rótulo: sessão, ponto, x, y (1–16 caracteres)</span><span>Cópia das posições dos beacons e da calibração</span></div>
+</div></section>
+
+<section class="sec paper"><div class="shell">
+  <div class="tag">Plataformas e qualidade</div><h2 class="big">Dois apps, uma lógica.</h2>
+  <table class="spec">
+    <tr><th>Item</th><td><b>Especificação</b></td></tr>
+    <tr><th>iOS</th><td>iOS 17.0 ou superior, SwiftUI, CoreBluetooth, NearbyInteraction (UWB) e ARKit. Concorrência estrita completa</td></tr>
+    <tr><th>Android</th><td>Kotlin, minSdk 32 (Android 12L), Gradle com vários módulos (<code>core:model</code>, <code>core:positioning</code>, <code>core:dataset</code>), Hilt e WorkManager para o upload</td></tr>
+    <tr><th>Testes</th><td>181 firmware (Unity) · 241 iOS (XCTest) · 210 Android (JUnit) · 41 ML (pytest)</td></tr>
+    <tr><th>Integração contínua</th><td>Workflows para iOS e Android a cada mudança. Android: spotless, lint, testes unitários e build</td></tr>
+    <tr><th>Contrato</th><td>Testes de contrato garantem que os dois apps gravam o mesmo CSV/JSON e enviam o mesmo payload</td></tr>
+  </table>
+</div></section>
+
+<section class="sec"><div class="shell">
+  <div class="tag">Restrições conhecidas</div><h2 class="big">O que limita hoje.</h2>
+  <div class="lim">
+    <div><b>1</b><p>O app precisa estar em primeiro plano para escanear: o iOS não escaneia BLE em segundo plano sem o modo específico.</p></div>
+    <div><b>2</b><p>O iOS define sozinho o ciclo do escaneamento. Nem todo anúncio dos beacons chega ao app.</p></div>
+    <div><b>3</b><p>A calibração é uma só para todos os beacons. Placas que leem alguns dB diferentes puxam a posição.</p></div>
+    <div><b>4</b><p>O UWB exige dois aparelhos com UWB. Foi verificado manualmente no iOS e ainda não em hardware Android.</p></div>
+    <div><b>5</b><p>A captura de posições por realidade aumentada existe só no iOS. No Android as âncoras são digitadas.</p></div>
+    <div><b>6</b><p>A conexão IPv6 de ponta a ponta depende de uma rede Wi-Fi com IPv6, que não esteve disponível nos testes.</p></div>
+  </div>
+</div></section>
+
+</main>
+<footer class="footer"><div class="shell footer-inner"><span><b>BluePoint</b> · CESAR SCHOOL · GP16</span><span>Projeto em desenvolvimento · 2026</span></div></footer>
+</body>
+</html>
