@@ -1,0 +1,22 @@
+# Base D2 (Pixel 6a, sala 10 x 5 m). Uso, a partir de applications/ml:
+#   docker compose -f compose.yaml -f compose.d2.yaml up --build -d
+# Os brutos D2 (TRACKERAPP_D2_DIR, padrão: Fingerprints/Fingerprints na raiz do repositório)
+# são montados somente para leitura; o dataset preparado fica em .local/d2 (ignorado pelo Git).
+services:
+  api:
+    environment:
+      D2_INPUT_ROOT: /d2-readonly
+      D2_OUTPUT_ROOT: /d2-output
+      D2_MODEL_REFERENCE_FILE: /state/d2_model_reference.json
+    volumes:
+      - type: bind
+        source: ${TRACKERAPP_D2_DIR:-../../Fingerprints/Fingerprints}
+        target: /d2-readonly
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./.local/d2
+        target: /d2-output
+        bind:
+          create_host_path: true

@@ -25,8 +25,15 @@ Db = Annotated[Session, Depends(get_db)]
 
 @app.on_event("startup")
 def load_static_model():
+    from ml_demo import d2_service
+
     create_tables()
-    app.state.predictor = Predictor()
+    d2_predictor = None
+    try:
+        d2_predictor = d2_service.load_active()
+    except Exception as exc:  # O D1 continua servindo mesmo sem o campeão D2.
+        app.state.d2_error = str(exc)[:300]
+    app.state.predictor = d2_service.PredictorRouter(Predictor(), d2_predictor)
 
 
 class FeatureRequest(BaseModel):
@@ -207,3 +214,87 @@ def run_training_experiments(dataset_id: str):
     from ml_demo.experiments import record_experiments
 
     return training_call(record_experiments, dataset_id)
+
+
+# --------------------------------------------------------------------------- D2
+
+
+class D2ActivateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    dataset_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$")
+
+
+class D2ReplayRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    recordings: list[str] | None = Field(default=None, max_length=50)
+
+
+@app.post("/ml/d2/datasets", dependencies=[Depends(require_api_key)])
+def prepare_d2_dataset(request: TrainingDatasetRequest):
+    from ml_demo import d2_service
+
+    return training_call(d2_service.prepare, request.dataset_id)
+
+
+@app.post("/ml/d2/datasets/{dataset_id}/experiments", dependencies=[Depends(require_api_key)])
+def run_d2_experiments(dataset_id: str):
+    from ml_demo import d2_service
+
+    return training_call(d2_service.record_experiments, dataset_id)
+
+
+@app.post("/ml/d2/activate", dependencies=[Depends(require_api_key)])
+def activate_d2(request: D2ActivateRequest):
+    from ml_demo import d2_service
+
+    reference = training_call(d2_service.activate, request.dataset_id)
+    app.state.predictor.d2 = training_call(d2_service.load_active)
+    return {**reference, "model_id": app.state.predictor.d2.model_id}
+
+
+@app.post("/ml/d2/replay", dependencies=[Depends(require_api_key)])
+def replay_d2(request: D2ReplayRequest):
+    from ml_demo import d2_service
+
+    return training_call(d2_service.publish_replay, request.recordings)
+
+
+@app.post("/ml/d2/predict", dependencies=[Depends(require_api_key)])
+def predict_d2(request: FeatureRequest):
+    predictor = app.state.predictor.d2
+    if predictor is None:
+        raise HTTPException(503, "Nenhum campeão D2 implantado; execute a DAG trackerapp_d2_pipeline")
+    try:
+        predictions = predictor.predict(request.rows)
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {"predictions": predictions, "model_id": predictor.model_id, "model_source_uri": predictor.source_uri, "units": "metres (sala D2, origem no beacon Amarelo)"}
+
+
+@app.get("/ml/d2/summary")
+def d2_summary():
+    from ml_demo import d2_service
+
+    try:
+        experiments = d2_service.latest_experiments()
+    except FileNotFoundError:
+        experiments = None
+    predictor = app.state.predictor.d2
+    return {
+        "active_model_id": predictor.model_id if predictor else None,
+        "active_model_uri": predictor.source_uri if predictor else None,
+        "load_error": getattr(app.state, "d2_error", None),
+        "experiments": experiments,
+    }
+
+
+@app.get("/ml/d2/live")
+def d2_live(db: Db):
+    from ml_demo import d2_service
+
+    return training_call(d2_service.live_evaluation, db)
+
+
+@app.get("/ml/d2/dashboard", response_class=HTMLResponse)
+def d2_dashboard():
+    return (ROOT / "dashboard_d2.html").read_text(encoding="utf-8")

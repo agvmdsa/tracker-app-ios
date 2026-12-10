@@ -6,5 +6,5 @@ RUN pip install --no-cache-dir -r requirements-linux.lock.txt
 COPY applications/api/app /workspace/applications/api/app
 COPY applications/ml/ml_demo ./ml_demo
 COPY applications/ml/assets ./assets
-COPY applications/ml/dashboard.html .
+COPY applications/ml/dashboard.html applications/ml/dashboard_d2.html ./
 CMD ["uvicorn", "ml_demo.api:app", "--host", "0.0.0.0", "--port", "8000"]

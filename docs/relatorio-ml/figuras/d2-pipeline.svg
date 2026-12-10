@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+    <style>
+      .box{fill:#fff;stroke:#333;stroke-width:1.3}
+      .svc{fill:#eaf2fc;stroke:#257de0;stroke-width:1.3}
+      .data{fill:#fff4ec;stroke:#f47230;stroke-width:1.3}
+      .t{font-weight:bold}
+      .s{font-size:11px;fill:#444}
+      .l{stroke:#333;stroke-width:1.3;fill:none;marker-end:url(#a)}
+      .d{stroke:#333;stroke-width:1.1;fill:none;stroke-dasharray:5 4;marker-end:url(#a)}
+      .lab{font-size:11px;fill:#333}
+    </style>
+  </defs>
+  <rect x="5" y="5" width="890" height="370" fill="none" stroke="#999" stroke-dasharray="4 4" rx="8"/>
+  <text x="20" y="26" class="s">docker compose -f compose.yaml -f compose.d2.yaml up --build</text>
+
+  <!-- aquisição -->
+  <rect class="data" x="20" y="50" width="160" height="62" rx="6"/>
+  <text x="100" y="73" text-anchor="middle" class="t">D2 bruto (CSV/JSON)</text>
+  <text x="100" y="90" text-anchor="middle" class="s">Pixel 6a · 50 posições</text>
+  <text x="100" y="104" text-anchor="middle" class="s">montado só leitura</text>
+
+  <rect class="box" x="20" y="150" width="160" height="62" rx="6"/>
+  <text x="100" y="173" text-anchor="middle" class="t">Embarcado simulado</text>
+  <text x="100" y="190" text-anchor="middle" class="s">replay das 10 posições</text>
+  <text x="100" y="204" text-anchor="middle" class="s">do holdout (ESP32/app)</text>
+
+  <rect class="svc" x="230" y="150" width="130" height="62" rx="6"/>
+  <text x="295" y="178" text-anchor="middle" class="t">Mosquitto</text>
+  <text x="295" y="196" text-anchor="middle" class="s">MQTT QoS 1</text>
+
+  <rect class="svc" x="230" y="250" width="130" height="62" rx="6"/>
+  <text x="295" y="276" text-anchor="middle" class="t">Consumidor</text>
+  <text x="295" y="294" text-anchor="middle" class="s">valida, fila de erros</text>
+
+  <rect class="svc" x="410" y="250" width="140" height="62" rx="6"/>
+  <text x="480" y="276" text-anchor="middle" class="t">PostgreSQL</text>
+  <text x="480" y="294" text-anchor="middle" class="s">eventos · previsões</text>
+
+  <!-- orquestração -->
+  <rect class="svc" x="410" y="50" width="140" height="62" rx="6"/>
+  <text x="480" y="73" text-anchor="middle" class="t">Airflow</text>
+  <text x="480" y="90" text-anchor="middle" class="s">DAG trackerapp_</text>
+  <text x="480" y="104" text-anchor="middle" class="s">d2_pipeline</text>
+
+  <rect class="svc" x="600" y="150" width="140" height="62" rx="6"/>
+  <text x="670" y="173" text-anchor="middle" class="t">API FastAPI</text>
+  <text x="670" y="190" text-anchor="middle" class="s">/ml/d2/* · roteador</text>
+  <text x="670" y="204" text-anchor="middle" class="s">D1 padrão, d2-* → D2</text>
+
+  <rect class="svc" x="600" y="50" width="140" height="62" rx="6"/>
+  <text x="670" y="73" text-anchor="middle" class="t">MLflow</text>
+  <text x="670" y="90" text-anchor="middle" class="s">4 experimentos</text>
+  <text x="670" y="104" text-anchor="middle" class="s">registro @champion</text>
+
+  <rect class="svc" x="600" y="250" width="140" height="62" rx="6"/>
+  <text x="670" y="276" text-anchor="middle" class="t">Dashboard D2</text>
+  <text x="670" y="294" text-anchor="middle" class="s">/ml/d2/dashboard</text>
+
+  <rect class="data" x="780" y="150" width="105" height="62" rx="6"/>
+  <text x="832" y="173" text-anchor="middle" class="t">.local/d2</text>
+  <text x="832" y="190" text-anchor="middle" class="s">janelas +</text>
+  <text x="832" y="204" text-anchor="middle" class="s">manifesto</text>
+
+  <!-- fluxos -->
+  <path class="l" d="M100,112 V150"/>
+  <path class="l" d="M180,181 H230"/>
+  <text x="186" y="174" class="lab">publica</text>
+  <path class="l" d="M295,212 V250"/>
+  <path class="l" d="M360,281 H410"/>
+  <path class="l" d="M550,281 H600"/>
+  <path class="l" d="M600,195 C560,195 540,230 520,250"/>
+  <text x="520" y="225" class="lab">5 lote</text>
+  <path class="l" d="M550,92 C580,92 600,130 625,150"/>
+  <text x="560" y="124" class="lab" text-anchor="end">1–6 HTTP</text>
+  <path class="l" d="M670,150 V112"/>
+  <text x="676" y="136" class="lab">2 registra · 3 carrega</text>
+  <path class="l" d="M740,181 H780"/>
+  <text x="742" y="174" class="lab">1 prepara</text>
+  <path class="d" d="M180,62 H200 V40 H860 V150"/>
+  <text x="430" y="35" class="lab">leitura dos brutos (ingestão, só leitura)</text>
+  <path class="d" d="M600,165 C500,112 250,112 150,150"/>
+  <text x="380" y="118" class="lab">4 replay</text>
+  <path class="l" d="M670,212 V250"/>
+
+  <text x="20" y="345" class="s">DAG: 1 prepare_d2 → 2 run_experiments → 3 deploy_champion → 4 replay_holdout → 5 process_windows → 6 evaluate_live</text>
+  <text x="20" y="362" class="s">O modelo D1 congelado continua servindo /ml/predict e as gravações sintéticas; as gravações d2-* só são previstas depois da implantação do campeão D2.</text>
+</svg>

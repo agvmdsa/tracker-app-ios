@@ -1,7 +1,10 @@
 Relatórios técnicos do BluePoint.
 
 - **[Projeto_Embarcados_Grupo4.pdf](Projeto_Embarcados_Grupo4.pdf)** — o relatório entregue.
-- **[Projeto_ML_Grupo4.pdf](Projeto_ML_Grupo4.pdf)** — artigo de Aprendizado de Máquina no template SBC da disciplina.
+- **[Projeto_ML_Grupo4.pdf](Projeto_ML_Grupo4.pdf)** — artigo de Aprendizado de Máquina no template SBC da disciplina,
+  sobre a base D2. Fonte em `relatorio-ml/relatorio.html` (mesma folha `relatorio/sbc.css`); figuras em
+  `relatorio-ml/figuras/`, geradas pelos notebooks `notebooks/ml/*-d2.ipynb`. Gere com
+  `python3 docs/relatorio-ml/build.py`.
 - `relatorio/relatorio.html` — fonte do texto; `relatorio/sbc.css` — formatação no padrão SBC
   (A4, Times 12 pt); `relatorio/figuras/` — figuras.
 

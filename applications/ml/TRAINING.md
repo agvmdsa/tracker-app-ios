@@ -120,3 +120,32 @@ Testes focais (sem Docker):
 Ao concluir a revisão, remova somente o diretório temporário criado em
 `$privateRoot` depois de conferir seu caminho. Preserve o ZIP original. Não envie
 o pacote privado, dados derivados com identidades ou modelos ao GitHub.
+
+## Base D2
+
+A D2 tem 50 gravações estáticas de 60 s (Pixel 6a, Android 16, 09/12/2026), uma por posição de uma
+grade de 1 m numa sala de 10 × 5 m, com os mesmos quatro beacons do contrato. Os brutos não são
+versionados: por padrão vêm de `Fingerprints/Fingerprints` na raiz do repositório (ou de
+`D2_INPUT_ROOT`; no Compose, `TRACKERAPP_D2_DIR`, montado somente para leitura).
+
+- `ml_demo/d2.py`: leitura, limpeza, janelas (mesmo contrato do serving), divisões, modelos e
+  `run_analysis`, o protocolo completo usado pelos notebooks e pela DAG.
+- `ml_demo/d2_extras.py`: algoritmos com os mesmos beacons, quantidade de beacons, Kalman,
+  tamanho da janela, holdouts repetidos e comparação entre aparelhos.
+- `ml_demo/d2_service.py`: preparo com manifesto, experimentos no MLflow, registro do campeão
+  (`bluepoint-d2-posicao@champion`), roteador D1/D2, replay MQTT e avaliação ao vivo; também
+  é uma CLI (`python -m ml_demo.d2_service all`, com MLflow SQLite em `.local/mlflow-d2`).
+- `dags/trackerapp_d2_pipeline.py`: prepare → experimentos → implantação → replay MQTT do
+  holdout → processamento em lote → avaliação ao vivo.
+
+Validação: holdout espacial de 10 posições (2 por faixa de 2 m em x, semente 20261209), busca
+com GroupKFold(5) por posição só no treino, Leave-One-Position-Out e holdout temporal (últimos
+20 s). O campeão é o de menor erro de CV; o servido é o ajustado nas 40 posições de treino, para
+que o replay do holdout continue fora da amostra. O reajuste em 50 posições fica no registro com
+o alias `refit-50-posicoes`.
+
+```sh
+docker compose -f compose.yaml -f compose.d2.yaml up --build -d   # depois, DAG trackerapp_d2_pipeline
+python verify_d2_local.py                                          # mesma sequência em processo, sem Docker
+python -m unittest test_d2 -v
+```

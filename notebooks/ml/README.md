@@ -1,5 +1,15 @@
 # Notebooks de Aprendizado de Máquina do BluePoint
 
+**Base D2** (Pixel 6a, sala 10 × 5 m, 50 posições; brutos em `Fingerprints/Fingerprints` ou `TRACKERAPP_D2_DIR`):
+
+- [EDA D2](eda-d2.ipynb) inventaria e limpa a base, descreve o RSSI e traz oito visualizações (planta, distribuições, RSSI × distância, mapas por beacon, ausências, ruído e agregação, correlação e deriva, orientação) e o preparo das janelas.
+- [Treino D2](treino-d2.ipynb) define métricas e validação agrupada (holdout espacial, GroupKFold, Leave-One-Position-Out, holdout temporal), compara os mesmos modelos da D1 — centro, beacon mais forte e Ridge (baseline) com k-NN, árvore e Random Forest, otimizados por Grid/Random Search, e analisa sobreajuste, estabilidade e generalização.
+- [Experimentos extras D2](experimentos-extras-d2.ipynb) compara algoritmos com os mesmos beacons (proximidade, trilateração, fingerprinting, k-NN ponderado), varia a quantidade de beacons, aplica Kalman ao RSSI bruto, testa o tamanho da janela e compara iPhone (D1) × Pixel (D2).
+
+Os três usam `applications/ml/ml_demo/d2.py` e `d2_extras.py` (o mesmo código da API e da DAG `trackerapp_d2_pipeline`) e gravam as figuras do artigo em `docs/relatorio-ml/figuras/`. Para executar: instale `requirements.txt` e rode os notebooks na ordem acima (o treino leva cerca de 5 minutos).
+
+**Base D1:**
+
 - [EDA D1](eda-d1.ipynb) lê a aquisição aprovada, descreve RSSI, cobertura e duplicatas e examina a base antes e depois do preparo das janelas.
 - [Treino D1](treino-d1.ipynb) refaz a busca agrupada em cinco folds e compara quatro modelos com o centro de treino. A mesma função analítica é usada pela DAG que registra os experimentos no MLflow.
 - [Explicabilidade D1](explicabilidade-d1.ipynb) explica com SHAP como os quatro modelos usam o RSSI de cada beacon: importância global, efeito do RSSI, coerência com a posição dos beacons, o que diferencia os maiores erros e a janela de maior erro explicada passo a passo.

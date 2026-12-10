@@ -21,7 +21,10 @@ O BluePoint estima coordenadas de posição interna com o RSSI de quatro beacons
 recebe eventos de um coletor simulado por MQTT, grava no PostgreSQL, processa janelas e
 disponibiliza previsões pela API e pelo dashboard.
 
-- [Artigo de ML no template SBC](docs/Projeto_ML_Grupo4.pdf)
+- [Artigo de ML no template SBC](docs/Projeto_ML_Grupo4.pdf) (base D2; fonte em `docs/relatorio-ml/`)
+- [EDA da base D2](notebooks/ml/eda-d2.ipynb)
+- [Modelagem e validação na D2: baseline, Grid/Random Search, cinco modelos, LOPO](notebooks/ml/treino-d2.ipynb)
+- [Experimentos extras na D2: algoritmos, quantidade de beacons, Kalman, aparelhos](notebooks/ml/experimentos-extras-d2.ipynb)
 - [EDA da base D1](notebooks/ml/eda-d1.ipynb)
 - [Treino, busca de hiperparâmetros e comparação dos modelos](notebooks/ml/treino-d1.ipynb)
 - [Explicabilidade dos modelos com SHAP](notebooks/ml/explicabilidade-d1.ipynb)
@@ -40,6 +43,21 @@ O comando autentica o pacote de inferência, sobe os serviços, executa as duas 
 as janelas, as previsões e os experimentos no MLflow. A DAG D1 separa treino e teste, faz a
 busca em cinco folds por gravação e compara quatro modelos e a referência pelo centro.
 O modelo em uso na API continua sendo a Random Forest de referência.
+
+### Base D2 (Pixel 6a, sala 10 × 5 m)
+
+Os brutos D2 (pares CSV/JSON) não são versionados; por padrão são lidos de `Fingerprints/Fingerprints`
+na raiz do clone (ou de `TRACKERAPP_D2_DIR`). Com o pacote de serving já preparado (`.local/bootstrap/serving`,
+ver [API.md](applications/ml/API.md)), um único comando sobe tudo, a partir de `applications/ml`:
+
+```sh
+docker compose -f compose.yaml -f compose.d2.yaml up --build -d
+```
+
+No Airflow, dispare a DAG `trackerapp_d2_pipeline`: ela prepara a D2, registra os experimentos no
+MLflow (baseline, otimização, comparação e extras), implanta o campeão, reproduz por MQTT as posições
+de teste e avalia as previsões. O painel D2 fica em <http://127.0.0.1:28000/ml/d2/dashboard>.
+Sem Docker, `python verify_d2_local.py` (em `applications/ml`) executa a mesma sequência em processo.
 
 Com a demo rodando, abra o [dashboard](http://127.0.0.1:28000/ml/dashboard),
 o [MLflow](http://127.0.0.1:25000) e o [Airflow](http://127.0.0.1:28080).
