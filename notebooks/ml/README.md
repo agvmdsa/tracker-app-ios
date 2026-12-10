@@ -2,6 +2,7 @@
 
 - [EDA D1](eda-d1.ipynb) lê a aquisição aprovada, descreve RSSI, cobertura e duplicatas e examina a base antes e depois do preparo das janelas.
 - [Treino D1](treino-d1.ipynb) refaz a busca agrupada em cinco folds e compara quatro modelos com o centro de treino. A mesma função analítica é usada pela DAG que registra os experimentos no MLflow.
+- [Explicabilidade D1](explicabilidade-d1.ipynb) explica com SHAP como os quatro modelos usam o RSSI de cada beacon: importância global, efeito do RSSI, coerência com a posição dos beacons, o que diferencia os maiores erros e a janela de maior erro explicada passo a passo.
 - [Avaliação das coletas](avaliacao-trackerapp-coletas-validadas.ipynb) reproduz as tabelas e figuras dos resultados estáticos e de caminhada já calculados.
 
 Use Python 3.12. Extraia o [pacote privado](../../applications/ml/TRAINING.md#pacote-de-avaliação) e rode na raiz do repositório:
@@ -12,12 +13,13 @@ python -m venv .venv-notebook
 $env:TRACKERAPP_ACQUISITION_DIR = 'C:\caminho\pacote-extraido\acquisition'
 .\.venv-notebook\Scripts\python.exe notebooks/ml/reproduce.py --notebook eda
 .\.venv-notebook\Scripts\python.exe notebooks/ml/reproduce.py --notebook treino
+.\.venv-notebook\Scripts\python.exe notebooks/ml/reproduce.py --notebook xai
 .\.venv-notebook\Scripts\python.exe notebooks/ml/reproduce.py
 .\.venv-notebook\Scripts\python.exe notebooks/ml/reproduce.py --check-only
 ```
 
-No Jupyter, selecione o ambiente instalado e execute todas as células. A EDA e o treino usam
-o mesmo leitor autenticado da DAG. As três cópias salvas incluem saídas agregadas.
+No Jupyter, selecione o ambiente instalado e execute todas as células. A EDA, o treino e a
+explicabilidade usam o mesmo leitor autenticado da DAG. As quatro cópias salvas incluem saídas agregadas.
 O executor valida os resultados antes de gravar o notebook. Use `--check-only` para
 conferir as saídas salvas. O notebook de avaliação histórica usa apenas CSVs e o manifesto
 versionados em `data/`.

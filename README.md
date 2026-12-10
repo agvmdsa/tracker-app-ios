@@ -25,6 +25,7 @@ disponibiliza previsões pela API e pelo dashboard.
 - [Artigo de ML no template SBC](docs/Projeto_ML_Grupo4.pdf)
 - [EDA da base D1](notebooks/ml/eda-d1.ipynb)
 - [Treino, busca de hiperparâmetros e comparação dos modelos](notebooks/ml/treino-d1.ipynb)
+- [Explicabilidade dos modelos com SHAP](notebooks/ml/explicabilidade-d1.ipynb)
 - [Resultados estáticos e de caminhada](notebooks/ml/avaliacao-trackerapp-coletas-validadas.ipynb)
 
 Para reproduzir no Windows, use Docker Desktop com contêineres Linux, Docker Compose,
