@@ -51,7 +51,7 @@ O [guia dos notebooks](notebooks/ml/README.md) descreve a execução independent
 ### Equipe do Grupo 4
 
 - Anderson Gabriel ([@agvmdsa](https://github.com/agvmdsa))
-- Debora Souza
+- Debora Souza ([@DeboraCASouza](https://github.com/DeboraCASouza))
 - Filipe Macedo ([@filipe-ms](https://github.com/filipe-ms))
 - Pedro Gusmao
 - Camila Cirne ([@camilacirne](https://github.com/camilacirne))
