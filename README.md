@@ -23,6 +23,7 @@ disponibiliza previsões pela API e pelo dashboard.
 
 - [Google Sites do projeto BluePoint](https://sites.google.com/cesar.school/gp16-localizao-indoor/home)
 - [Artigo de ML no template SBC](docs/Projeto_ML_Grupo4.pdf)
+- [Arquitetura, avaliação e roteiro de demonstração](docs/ENTREGA-ML.md)
 - [EDA da base D1](notebooks/ml/eda-d1.ipynb)
 - [Treino, busca de hiperparâmetros e comparação dos modelos](notebooks/ml/treino-d1.ipynb)
 - [Resultados estáticos e de caminhada](notebooks/ml/avaliacao-trackerapp-coletas-validadas.ipynb)

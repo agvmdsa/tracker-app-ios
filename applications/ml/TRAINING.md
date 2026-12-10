@@ -94,9 +94,12 @@ treino, a dispersão entre folds e as métricas do teste no [notebook de treino]
 
 No MLflow, abra os experimentos **BluePoint D1 - Baseline**,
 **BluePoint D1 - Busca de hiperparâmetros** e **BluePoint D1 - Comparação de modelos**.
-Eles contêm uma referência, 12 candidatos com os cinco folds e os quatro modelos
-salvos após a comparação no teste. A execução da Random Forest inclui o
-artefato `comparison.json`. O modelo servido pela API vem do experimento de
+Eles contêm a referência pelo centro, 12 candidatos com os cinco folds e quatro
+modelos comparados. A baseline e os quatro modelos são salvos no MLflow. A run da
+Random Forest inclui `comparison.json` e `evaluation.png`, com a distribuição
+acumulada do erro euclidiano e histogramas dos resíduos assinados por eixo. As
+execuções são identificadas também pela versão do relatório, para que reexecutar
+um dataset gere os novos artefatos sem reaproveitar runs anteriores ao relatório. O modelo servido pela API vem do experimento de
 implantação da referência congelada.
 
 A avaliação histórica completa inclui outros cenários. Este bootstrap reproduz
