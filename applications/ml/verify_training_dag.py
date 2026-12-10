@@ -14,7 +14,7 @@ import mlflow
 import numpy as np
 import pandas as pd
 from ml_demo.d1_reader import arrays
-from ml_demo.experiments import EXPERIMENTS, GRIDS, metrics
+from ml_demo.experiments import EXPERIMENTS, GRIDS, REPORT_VERSION, metrics
 from ml_demo.training_data import REFERENCE, load_prepared, sha
 from mlflow.tracking import MlflowClient
 
@@ -43,6 +43,7 @@ def verify_experiments(report, identifier, manifest_sha, holdout):
         report["dataset_id"] != identifier
         or report["manifest_sha256"] != manifest_sha
         or report["holdout_used_for_selection"]
+        or report.get("report_version") != REPORT_VERSION
         or report["serving_updated"]
         or report["train_windows"] != REFERENCE["expected_train_windows"]
         or report["holdout_windows"] != REFERENCE["expected_holdout_windows"]
@@ -60,12 +61,15 @@ def verify_experiments(report, identifier, manifest_sha, holdout):
         "grid_search": sum(map(len, GRIDS.values())),
         "comparison": len(GRIDS),
     }
-    comparison_runs = {}
+    model_runs = {}
     for stage, count in expected.items():
         experiment = tracking.get_experiment_by_name(EXPERIMENTS[stage])
         runs = tracking.search_runs(
             [experiment.experiment_id],
-            filter_string=f"tags.dataset_id = '{identifier}' and attributes.status = 'FINISHED'",
+            filter_string=(
+                f"tags.dataset_id = '{identifier}' and tags.manifest_sha256 = '{manifest_sha}' "
+                f"and tags.report_version = '{REPORT_VERSION}' and attributes.status = 'FINISHED'"
+            ),
         )
         if len(runs) != count or {run.info.run_id for run in runs} != set(
             report["run_ids"][stage]
@@ -84,18 +88,26 @@ def verify_experiments(report, identifier, manifest_sha, holdout):
                 raise AssertionError(
                     "MLflow comparison metrics differ from the experiment receipt"
                 )
-            if stage == "comparison":
-                comparison_runs[run.info.run_name] = run
-    if set(comparison_runs) != set(GRIDS):
-        raise AssertionError("MLflow comparison is missing one or more model families")
-    forest = comparison_runs["random_forest"]
-    if "comparison.json" not in {
+            if stage != "grid_search":
+                expected_params = report["models"][run.info.run_name]["params"]
+                if stage == "baseline":
+                    expected_params = {"strategy": "mean"}
+                if any(
+                    run.data.params.get(key) != str(value)
+                    for key, value in expected_params.items()
+                ):
+                    raise AssertionError("MLflow model parameters differ from the receipt")
+                model_runs[run.info.run_name] = run
+    if set(model_runs) != {"center", *GRIDS}:
+        raise AssertionError("MLflow is missing the baseline or one or more model families")
+    forest = model_runs["random_forest"]
+    if not {"comparison.json", "evaluation.png"} <= {
         item.path for item in tracking.list_artifacts(forest.info.run_id)
     }:
         raise AssertionError("Saved comparison artifact is missing")
     model_uris = {}
     test_x, test_y = arrays(holdout)
-    for name, run in comparison_runs.items():
+    for name, run in model_runs.items():
         model_uri = model_uris[name] = run.data.tags["model_uri"]
         predictions = mlflow.sklearn.load_model(model_uri).predict(test_x)
         expected_metrics = report["models"][name]["holdout"]
