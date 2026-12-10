@@ -40,7 +40,6 @@
     <string name="fingerprint_route_leaving">Leaving %1$s</string>
     <string name="fingerprint_route_arrived">Arrived at %1$s</string>
     <string name="fingerprint_route_progress">(%1$s, %2$s) · %3$d of %4$d</string>
-    <string name="fingerprint_route_all_marked">All %1$d points marked</string>
     <string name="fingerprint_route_undo_leaving">Undo \"leaving %1$s\"</string>
     <string name="fingerprint_route_undo_arrived">Undo \"arrived at %1$s\"</string>
     <string name="fingerprint_route_finish">Finish and save now</string>
@@ -66,5 +65,10 @@
     <plurals name="fingerprint_upload_done">
         <item quantity="one">Uploaded to the API (%1$d row)</item>
         <item quantity="other">Uploaded to the API (%1$d rows)</item>
+    </plurals>
+
+    <plurals name="fingerprint_route_all_marked">
+        <item quantity="one">All %1$d point marked</item>
+        <item quantity="other">All %1$d points marked</item>
     </plurals>
 </resources>
