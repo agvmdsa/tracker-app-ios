@@ -1,4 +1,15 @@
-# BluePoint
+<p align="center">
+  <img src="schematics/identidade/banner.svg" alt="BluePoint — localização indoor com Bluetooth. CESAR School, GP16" width="100%">
+</p>
+
+<h1 align="center">BluePoint</h1>
+
+<p align="center">
+  <a href="https://passionate-patience-production-152d24b5.up.railway.app"><b>Mapa ao vivo</b></a> ·
+  <a href="https://sites.google.com/cesar.school/gp16-localizao-indoor/home"><b>Google Sites</b></a> ·
+  <a href="docs/Projeto_Embarcados_Grupo4.pdf"><b>Relatório</b></a> ·
+  <a href="schematics/arquitetura/arquitetura.jpg"><b>Arquitetura</b></a>
+</p>
 
 Posicionamento interno com Bluetooth Low Energy: *beacons* ESP32 ficam fixos pela sala e um
 celular (iOS ou Android) estima a própria posição pela intensidade do sinal deles e a envia a uma
@@ -6,12 +17,8 @@ API. Dois celulares próximos também se encontram por Ultra-Wideband (UWB). A m
 BLE é a fonte de dados de um projeto de aprendizado de máquina (*fingerprinting*). Projeto do
 Grupo 4 da disciplina de Sistemas Embarcados (CESAR School).
 
-- **Relatório:** [`docs/Projeto_Embarcados_Grupo4.pdf`](docs/Projeto_Embarcados_Grupo4.pdf)
-- **Mapa ao vivo:** https://passionate-patience-production-152d24b5.up.railway.app
 - **API:** https://tracker-app-ios-production.up.railway.app (`/health`, `/fixes/recent`,
   `/fixes/stream`)
-- **Arquitetura:** [`schematics/arquitetura/arquitetura.jpg`](schematics/arquitetura/arquitetura.jpg)
-- **Google Sites:** [BluePoint](https://sites.google.com/cesar.school/gp16-localizao-indoor/home)
 
 O código do app iOS ainda usa o nome antigo, TrackerApp (`com.airtagclone.TrackerApp`), e o pacote
 do app Android o seu, BlueGuide (`br.org.cesar.blueguide`).
