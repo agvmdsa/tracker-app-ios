@@ -2,44 +2,54 @@
   width: 100%;
   height: auto;
   display: block;
-  border-radius: 8px;
-  background: var(--bg);
+  border-radius: 10px;
+  background: var(--ice);
 }
 
 .floor {
-  fill: color-mix(in srgb, var(--accent) 5%, var(--panel));
-  stroke: var(--panel-border);
-  stroke-width: 1;
+  fill: var(--ice);
+  stroke: var(--brand-2);
+  stroke-width: 3;
 }
 
 .grid {
-  stroke: color-mix(in srgb, var(--panel-border) 60%, transparent);
+  stroke: var(--grid);
   stroke-width: 1;
 }
 
+/* Beacons: quadrado arredondado na cor da própria placa, com contorno marinho. */
 .station {
-  fill: var(--text-dim);
-  stroke: var(--text);
-  stroke-width: 1;
+  stroke: var(--brand-2);
+  stroke-width: 3;
 }
 
 .stationLabel {
-  fill: var(--text-dim);
-  font-size: 10px;
-  font-family: ui-monospace, Menlo, monospace;
+  fill: var(--brand-2);
+  font-size: 11px;
+  font-weight: 800;
+  font-family: var(--text);
+  paint-order: stroke;
+  stroke: var(--ice);
+  stroke-width: 3px;
 }
 
 .mover {
-  /* Glide to the new position between polls instead of snapping. */
+  /* Desliza até a nova posição em vez de pular. */
   transition: transform 0.9s linear;
 }
 
 .moverLabel {
-  fill: var(--text);
-  font-size: 11px;
-  font-weight: 600;
-  font-family: ui-monospace, Menlo, monospace;
+  fill: var(--brand-2);
+  font-size: 12px;
+  font-weight: 800;
+  font-family: var(--text);
   paint-order: stroke;
-  stroke: var(--bg);
-  stroke-width: 3px;
+  stroke: var(--ice);
+  stroke-width: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mover {
+    transition: none;
+  }
 }

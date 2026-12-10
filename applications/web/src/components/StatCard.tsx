@@ -8,7 +8,7 @@ interface StatCardProps {
 
 export function StatCard({ label, value, hint }: StatCardProps) {
   return (
-    <div className={styles.card}>
+    <div className={styles.stat}>
       <div className={styles.statLabel}>{label}</div>
       <div className={styles.statValue}>{value}</div>
       {hint ? <div className={styles.statHint}>{hint}</div> : null}

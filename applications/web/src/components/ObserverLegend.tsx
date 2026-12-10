@@ -4,12 +4,12 @@ import type { Track } from "@/lib/tracks";
 
 function age(iso: string): string {
   const s = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
-  return s < 1 ? "now" : `${s}s ago`;
+  return s < 1 ? "agora" : `há ${s}s`;
 }
 
 export function ObserverLegend({ tracks }: { tracks: Track[] }) {
   if (tracks.length === 0) {
-    return <div className={styles.empty}>No observers currently reporting a position.</div>;
+    return <div className={styles.empty}>Nenhum observador reportando posição no momento.</div>;
   }
   return (
     <ul className={styles.legend}>

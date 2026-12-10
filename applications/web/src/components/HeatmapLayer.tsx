@@ -34,11 +34,11 @@ export function HeatmapLayer({ fixes }: { fixes: Fix[] }) {
             y={py - CELL_PX / 2}
             width={CELL_PX}
             height={CELL_PX}
-            fill="#f0883e"
+            fill="#ff6b4a"
             opacity={0.08 + intensity * 0.55}
           >
             <title>
-              {cell.distinctObservers} observer{cell.distinctObservers === 1 ? "" : "s"} near (
+              {cell.distinctObservers} observador{cell.distinctObservers === 1 ? "" : "es"} perto de (
               {cell.gridX}, {cell.gridY})
             </title>
           </rect>
