@@ -72,11 +72,11 @@
         <p>A Figura 1 mostra os componentes do sistema. O código fica num único repositório (<i>monorepo</i>) organizado conforme a estrutura demandada pela disciplina: <code>esp32-esp8266/</code> (<i>firmware</i>), <code>applications/</code> (iOS, Android, API, <i>web</i> e ML), <code>notebooks/</code> (avaliação), <code>docs/</code> (este relatório) e <code>schematics/</code> (diagramas).</p>
         <figure>
             <img src="figuras/arquitetura.jpg" style="width: 100%" />
-            <figcaption>Figura 1. Arquitetura do BluePoint. Linhas tracejadas: anúncios BLE; linhas cheias: rede IP. O <i>broker</i> Mosquitto roda localmente, em contêiner (<i>docker compose</i>); API, PostgreSQL, Grafana e o mapa ao vivo rodam no Railway. Também em <code>schematics/arquitetura/</code>.</figcaption>
+            <figcaption>Figura 1. Arquitetura do BluePoint. Linhas tracejadas: anúncios BLE; linhas cheias: rede IP. O <i>broker</i> Mosquitto, com uma API e um PostgreSQL próprios que gravam a telemetria MQTT, roda localmente, em contêiner (<i>docker compose</i>); a API que recebe os celulares e o coletor por HTTPS, o PostgreSQL, o Grafana e o mapa ao vivo rodam no Railway. Também em <code>schematics/arquitetura/</code>.</figcaption>
         </figure>
         <p>O fluxo de dados tem três caminhos, cada um com um propósito:</p>
         <ul>
-            <li><b>Telemetria contínua (MQTT):</b> o ESP32 coletor publica uma mensagem por anúncio BLE recebido; a API assina os tópicos e grava cada leitura na tabela <code>sightings</code>.</li>
+            <li><b>Telemetria contínua (MQTT):</b> o ESP32 coletor publica uma mensagem por anúncio BLE recebido; a API local (<i>docker compose</i>) assina os tópicos e grava cada leitura na tabela <code>sightings</code> do PostgreSQL local.</li>
             <li><b>Posição calculada (HTTP):</b> o celular observador calcula a própria posição a cada segundo e a envia em <code>POST /fixes</code>; a API a repassa ao mapa por SSE.</li>
             <li>
                 <b><i>Dataset</i> rotulado (HTTP):</b> gravações feitas num ponto de posição conhecida sobem em lote para <code>POST /fingerprints</code>, base de treino dos modelos de ML.
