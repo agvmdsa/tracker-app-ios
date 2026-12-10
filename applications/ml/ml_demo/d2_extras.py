@@ -92,6 +92,7 @@ def beacon_subsets(frame, meta, name="random_forest", params=None, physical=True
                 "cv_mean_m": float(np.mean(cv)),
                 "test_mean_m": float(d2.errors(y_te, model.predict(x_te)).mean()),
                 "test_p90_m": float(np.quantile(d2.errors(y_te, model.predict(x_te)), 0.9)),
+                "test_windows": int(len(usable_te)),
                 "test_coverage": float(len(usable_te) / len(test)),
             }
             if physical and size >= 3:
@@ -112,6 +113,9 @@ def beacon_subsets(frame, meta, name="random_forest", params=None, physical=True
             test_mean_m=("test_mean_m", "mean"),
             best_test_m=("test_mean_m", "min"),
             worst_test_m=("test_mean_m", "max"),
+            min_test_windows=("test_windows", "min"),
+            max_test_windows=("test_windows", "max"),
+            mean_test_coverage=("test_coverage", "mean"),
         )
         .sort_index(ascending=False)
         .reset_index()
@@ -119,10 +123,18 @@ def beacon_subsets(frame, meta, name="random_forest", params=None, physical=True
     return table, summary
 
 
+KALMAN_GRID = ((0.01, 16.0), (0.05, 16.0), (0.2, 16.0), (0.5, 16.0), (2.0, 16.0))
+
+
 def kalman_effect(readings, meta, name="random_forest", params=None, grid=None):
-    """Compara RSSI bruto e suavizado por Kalman: ruído por janela e erro de posição."""
+    """Compara RSSI bruto e suavizado por Kalman: ruído por janela e erro de posição.
+
+    A variante (bruto ou um q do Kalman) é escolhida pelo menor erro na validação cruzada
+    agrupada, só nas posições de treino; o holdout espacial é usado uma única vez, para
+    medir a escolha. A coluna ``selected`` marca a variante escolhida.
+    """
     params = params or {}
-    grid = grid or [(0.05, 16.0), (0.5, 16.0), (2.0, 16.0)]
+    grid = grid or KALMAN_GRID
     variants = {"bruto": readings}
     for q, r in grid:
         variants[f"kalman q={q:g} r={r:g}"] = d2.apply_kalman(readings, q, r)
@@ -131,6 +143,11 @@ def kalman_effect(readings, meta, name="random_forest", params=None, grid=None):
         frame = d2.windows(data, meta)
         frames[label] = frame
         train, test = d2.split(frame, meta, "spatial")
+        cv = []
+        for f_tr, f_va in d2.group_folds(train):
+            m = d2.make_estimator(name, params).fit(*d2.arrays(train.iloc[f_tr]))
+            x_va, y_va = d2.arrays(train.iloc[f_va])
+            cv.append(d2.errors(y_va, m.predict(x_va)).mean())
         model = d2.make_estimator(name, params).fit(*d2.arrays(train))
         metrics, _ = d2.evaluate(model, test)
         within = frame[[f"std_{b}" for b in d2.FEATURES]].stack()
@@ -143,10 +160,14 @@ def kalman_effect(readings, meta, name="random_forest", params=None, grid=None):
                 "reading_std_db": float(series_std),
                 "within_window_std_db": float(within.mean()),
                 "window_median_std_db": float(jitter),
+                "cv_mean_m": float(np.mean(cv)),
+                "cv_std_m": float(np.std(cv)),
                 **{f"test_{k}": v for k, v in metrics.items()},
             }
         )
-    return pd.DataFrame(rows), frames
+    table = pd.DataFrame(rows)
+    table["selected"] = table.cv_mean_m == table.cv_mean_m.min()
+    return table, frames
 
 
 def window_sensitivity(readings, meta, sizes=(1000, 2000, 3000, 5000, 10000), name="random_forest", params=None):

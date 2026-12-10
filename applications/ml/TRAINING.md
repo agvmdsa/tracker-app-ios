@@ -145,7 +145,20 @@ que o replay do holdout continue fora da amostra. O reajuste em 50 posições fi
 o alias `refit-50-posicoes`.
 
 ```sh
-docker compose -f compose.yaml -f compose.d2.yaml up --build -d   # depois, DAG trackerapp_d2_pipeline
+docker compose -f compose.yaml -f compose.d2.yaml up --build -d
+docker compose exec airflow airflow dags trigger trackerapp_d2_pipeline   # ou pela UI em :28080
 python verify_d2_local.py                                          # mesma sequência em processo, sem Docker
 python -m unittest test_d2 -v
 ```
+
+A sobreposição `compose.d2.yaml` também ajusta a infraestrutura para a D2, sem mudar a stack D1:
+
+- `mosquitto.d2.conf` aumenta `max_queued_messages` para 10000. O replay publica ~1.700 eventos em
+  segundos, e com o limite padrão (1000) o broker descartava mensagens destinadas ao consumidor.
+- `D2_N_JOBS=2` limita os processos da busca de hiperparâmetros (o resultado não muda, as sementes
+  são fixas) e `MLFLOW_SERVER_ENABLE_JOB_EXECUTION=false` desliga os executores de jobs do MLflow 3,
+  não usados. Sem isso, a stack não cabia numa VM de ~4 GB do Docker Desktop.
+
+Na execução de 10/12/2026 no Compose, a DAG concluiu as seis tarefas em ~5 min, o replay teve os
+1.718 eventos persistidos e o erro ao vivo foi 2,568 m, igual ao offline. A evidência fica em
+`.local/evidence/d2-docker-verification.json` (ignorado pelo Git).

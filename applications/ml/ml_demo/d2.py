@@ -386,8 +386,20 @@ def make_estimator(name, params=None):
     return model.set_params(**params) if params else model
 
 
-def search(name, train, folds, n_jobs=-1):
+def search_jobs():
+    """Processos paralelos da busca: D2_N_JOBS (padrão: todos os núcleos).
+
+    Limitar não muda o resultado (as sementes são fixas); serve para caber na memória
+    de uma VM pequena do Docker Desktop.
+    """
+    import os
+
+    return int(os.environ.get("D2_N_JOBS", "-1"))
+
+
+def search(name, train, folds, n_jobs=None):
     """Otimiza a família com Grid/Random Search nos folds agrupados do treino."""
+    n_jobs = search_jobs() if n_jobs is None else n_jobs
     from sklearn.model_selection import GridSearchCV, RandomizedSearchCV, cross_validate
 
     family = FAMILY[name]

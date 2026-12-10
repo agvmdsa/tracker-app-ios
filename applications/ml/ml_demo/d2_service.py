@@ -390,17 +390,34 @@ def _record_extras(mlflow, ids, tags, frame, meta, identifier, report):
     subsets, summary = d2_extras.beacon_subsets(frame, meta, "random_forest", rf)
     with mlflow.start_run(experiment_id=ids["extras"], run_name="quantidade-de-beacons", tags=tags) as run:
         for _, row in summary.iterrows():
-            mlflow.log_metrics({f"beacons_{row.n_beacons}_test_mean_m": row.test_mean_m, f"beacons_{row.n_beacons}_cv_mean_m": row.cv_mean_m})
+            mlflow.log_metrics(
+                {
+                    f"beacons_{row.n_beacons}_test_mean_m": row.test_mean_m,
+                    f"beacons_{row.n_beacons}_cv_mean_m": row.cv_mean_m,
+                    f"beacons_{row.n_beacons}_mean_test_coverage": row.mean_test_coverage,
+                }
+            )
         mlflow.log_table(subsets, "subconjuntos.json")
         run_ids["beacons"] = run.info.run_id
     out["beacons"] = summary.to_dict("records")
     kalman, _ = d2_extras.kalman_effect(clean, raw_meta, "random_forest", rf)
     with mlflow.start_run(experiment_id=ids["extras"], run_name="filtro-de-kalman", tags=tags) as run:
         for i, row in kalman.iterrows():
-            mlflow.log_metrics({f"variant_{i}_test_mean_m": row.test_mean_m, f"variant_{i}_window_median_std_db": row.window_median_std_db})
+            mlflow.log_metrics(
+                {
+                    f"variant_{i}_cv_mean_m": row.cv_mean_m,
+                    f"variant_{i}_test_mean_m": row.test_mean_m,
+                    f"variant_{i}_window_median_std_db": row.window_median_std_db,
+                }
+            )
+        chosen = kalman[kalman.selected].iloc[0]
+        mlflow.log_params({"selection": "menor erro de CV agrupada no treino", "selected_variant": chosen.variant})
+        mlflow.log_metrics({"selected_cv_mean_m": chosen.cv_mean_m, "selected_test_mean_m": chosen.test_mean_m})
         mlflow.log_table(kalman, "kalman.json")
         run_ids["kalman"] = run.info.run_id
-    out["kalman"] = kalman[["variant", "reading_std_db", "window_median_std_db", "test_mean_m", "test_p90_m"]].to_dict("records")
+    out["kalman"] = kalman[
+        ["variant", "reading_std_db", "window_median_std_db", "cv_mean_m", "test_mean_m", "test_p90_m", "selected"]
+    ].to_dict("records")
     out["run_ids"] = run_ids
     return out
 

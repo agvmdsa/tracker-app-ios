@@ -54,7 +54,7 @@ select,button{padding:6px;border:1px solid #a7bec5;border-radius:6px;background:
 </section>
 <div class="grid">
   <section><h2>Algoritmos com os mesmos beacons</h2><table><thead><tr><th>Método</th><th class="n">Holdout</th><th class="n">LOPO</th></tr></thead><tbody id="algos"></tbody></table></section>
-  <section><h2>Custo × precisão (beacons) e Kalman</h2><table><thead><tr><th>Beacons</th><th class="n">Combinações</th><th class="n">Erro médio</th><th class="n">Melhor</th></tr></thead><tbody id="beacons"></tbody></table><br><table><thead><tr><th>RSSI</th><th class="n">σ janela (dB)</th><th class="n">Erro (m)</th></tr></thead><tbody id="kalman"></tbody></table></section>
+  <section><h2>Custo × precisão (beacons) e Kalman</h2><table><thead><tr><th>Beacons</th><th class="n">Combinações</th><th class="n">Erro médio</th><th class="n">Melhor</th><th class="n">Janelas de teste</th></tr></thead><tbody id="beacons"></tbody></table><br><table><thead><tr><th>RSSI</th><th class="n">σ janela (dB)</th><th class="n">CV (m)</th><th class="n">Holdout (m)</th></tr></thead><tbody id="kalman"></tbody></table></section>
 </div>
 <p id="error" class="bad" role="status"></p>
 <script>
@@ -87,8 +87,8 @@ async function refresh(){
       $('rule').textContent=`Campeão: ${e.champion} (menor erro de CV; o teste não participa da escolha). Experimentos: ${Object.values(e.experiments).join(' · ')}. Modelo registrado: ${e.model_uri} (versão ${e.model_version}).`;
       const x=e.extras||{};
       $('algos').replaceChildren(...(x.algorithms||[]).map(r=>row([[r.label],[f(r.spatial_mean_m),1],[f(r.lopo_mean_m),1]])));
-      $('beacons').replaceChildren(...(x.beacons||[]).map(r=>row([[r.n_beacons],[r.combos,1],[f(r.test_mean_m),1],[f(r.best_test_m),1]])));
-      $('kalman').replaceChildren(...(x.kalman||[]).map(r=>row([[r.variant],[f(r.window_median_std_db),1],[f(r.test_mean_m),1]])));}
+      $('beacons').replaceChildren(...(x.beacons||[]).map(r=>row([[r.n_beacons],[r.combos,1],[f(r.test_mean_m),1],[f(r.best_test_m),1],[r.min_test_windows===r.max_test_windows?String(r.min_test_windows):r.min_test_windows+'–'+r.max_test_windows,1]])));
+      $('kalman').replaceChildren(...(x.kalman||[]).map(r=>row([[r.variant+(r.selected?' (escolhida pela CV)':'')],[f(r.window_median_std_db),1],[f(r.cv_mean_m),1],[f(r.test_mean_m),1]],r.selected?'champ':'')));}
     const prev=$('rec').value;$('rec').replaceChildren(new Option('Todas',''),...l.recordings.map(r=>new Option(r.position+' · '+r.recordingID.slice(-6),r.recordingID)));$('rec').value=prev;
     $('perrec').replaceChildren(...l.recordings.map(r=>row([[r.position],[r.windows,1],[f(r.mean_m),1]])));
     $('error').textContent='';draw();
