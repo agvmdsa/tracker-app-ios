@@ -97,6 +97,7 @@ disponibiliza previsões pela API e pelo dashboard.
 - [EDA da base D1](notebooks/ml/eda-d1.ipynb)
 - [Treino, busca de hiperparâmetros e comparação dos modelos](notebooks/ml/treino-d1.ipynb)
 - [Resultados estáticos e de caminhada](notebooks/ml/avaliacao-trackerapp-coletas-validadas.ipynb)
+- [Base de dados de treino e modelos](https://drive.google.com/drive/u/2/folders/11aNzA-PWEuw9fn1qkXio96ka2nTGH01V)
 
 Para reproduzir no Windows, use Docker Desktop com contêineres Linux, Docker Compose,
 PowerShell e Python 3.12. Extraia o pacote privado `bluepoint-insumos-avaliacao.zip` em uma
