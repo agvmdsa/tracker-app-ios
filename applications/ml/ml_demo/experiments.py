@@ -27,6 +27,7 @@ EXPERIMENTS = {
     "grid_search": "BluePoint D1 - Busca de hiperparâmetros",
     "comparison": "BluePoint D1 - Comparação de modelos",
 }
+REPORT_VERSION = "2"
 _EXPERIMENT_LOCK = Lock()
 
 
@@ -51,10 +52,14 @@ def estimator(name, params):
 
 
 def metrics(frame, actual, predicted):
-    errors = np.linalg.norm(actual - predicted, axis=1)
+    residuals = predicted - actual
+    errors = np.linalg.norm(residuals, axis=1)
     recording_means = pd.Series(errors).groupby(frame.recording.to_numpy()).mean()
     return {
         "mean_m": float(errors.mean()),
+        "rmse_m": float(np.sqrt(np.mean(errors**2))),
+        "bias_x_m": float(residuals[:, 0].mean()),
+        "bias_y_m": float(residuals[:, 1].mean()),
         "median_m": float(np.median(errors)),
         "p90_m": float(np.quantile(errors, 0.9)),
         "within_1m": float(np.mean(errors <= 1)),
@@ -109,11 +114,13 @@ def analyze(train, holdout):
     models, fitted = {}, {}
     for name, choice in selected.items():
         model = fitted[name] = estimator(name, choice["params"]).fit(x, y)
+        train_scores = metrics(train, y, model.predict(x))
         models[name] = {
             "params": choice["params"],
             "cv_m": choice["selection_m"],
             "cv_std_fold_m": choice["std_fold_m"],
-            "train_mean_m": metrics(train, y, model.predict(x))["mean_m"],
+            "train_mean_m": train_scores["mean_m"],
+            "train_macro_recording_mean_m": train_scores["macro_recording_mean_m"],
             "holdout": metrics(holdout, test_y, model.predict(test_x)),
         }
     return {
@@ -124,6 +131,36 @@ def analyze(train, holdout):
         "candidates": candidates,
         "models": models,
     }, fitted
+
+
+def evaluation_figure(holdout, fitted):
+    """Plot aggregate holdout errors and signed residuals without row identifiers."""
+    from matplotlib.figure import Figure
+
+    features, actual = d1_reader.arrays(holdout)
+    residuals = {name: model.predict(features) - actual for name, model in fitted.items()}
+    bound = max(float(np.max(np.abs(values))) for values in residuals.values()) or 1.0
+    bins = np.linspace(-bound, bound, 25)
+    figure = Figure(figsize=(12, 4), layout="constrained")
+    error_ax, x_ax, y_ax = figure.subplots(1, 3)
+    for index, (name, values) in enumerate(residuals.items()):
+        color = f"C{index}"
+        errors = np.sort(np.linalg.norm(values, axis=1))
+        error_ax.step(
+            np.r_[0, errors], np.arange(len(errors) + 1) / len(errors),
+            where="post", label=name, color=color,
+        )
+        for axis, column in ((x_ax, 0), (y_ax, 1)):
+            axis.hist(
+                values[:, column], bins=bins, histtype="step",
+                weights=np.full(len(values), 1 / len(values)), color=color,
+            )
+    error_ax.set(xlabel="Erro euclidiano (m)", ylabel="Fração acumulada")
+    error_ax.legend()
+    for axis, label in ((x_ax, "x"), (y_ax, "y")):
+        axis.axvline(0, color="gray", linestyle=":")
+        axis.set(xlabel=f"Resíduo {label}: previsto − real (m)", ylabel="Fração por faixa")
+    return figure
 
 
 def record_experiments(identifier):
@@ -167,6 +204,7 @@ def _record_experiments(identifier):
             [exp.experiment_id for exp in experiments.values()],
             filter_string=(
                 f"tags.dataset_id = '{identifier}' and tags.manifest_sha256 = '{manifest_sha}' "
+                f"and tags.report_version = '{REPORT_VERSION}' "
                 "and attributes.status = 'FINISHED'"
             ),
         )
@@ -189,11 +227,12 @@ def _record_experiments(identifier):
                 "manifest_sha256": manifest_sha,
                 "scope": report["scope"],
                 "stage": kind,
+                "report_version": REPORT_VERSION,
             },
         ) as run:
             mlflow.log_params(params)
             mlflow.log_metrics(scores)
-            if kind == "comparison":
+            if kind in {"baseline", "comparison"}:
                 model = fitted[name]
                 example = np.array([[-65.0, -72.0, -79.0, -82.0]])
                 saved = mlflow.sklearn.log_model(
@@ -213,6 +252,7 @@ def _record_experiments(identifier):
                 mlflow.set_tag("model_uri", saved.model_uri)
             if name == "random_forest":
                 mlflow.log_dict(report, "comparison.json")
+                mlflow.log_figure(evaluation_figure(holdout, fitted), "evaluation.png")
             run_ids[kind].append(run.info.run_id)
 
     for index, candidate in enumerate(report["candidates"], 1):
@@ -234,7 +274,7 @@ def _record_experiments(identifier):
             "baseline" if name == "center" else "comparison",
             name,
             {
-                **row["params"],
+                **({"strategy": "mean"} if name == "center" else row["params"]),
                 "train_windows": report["train_windows"],
                 "holdout_windows": report["holdout_windows"],
                 "holdout_used_for_selection": False,
@@ -243,6 +283,7 @@ def _record_experiments(identifier):
                 "cv_m": row["cv_m"],
                 "cv_std_fold_m": row["cv_std_fold_m"],
                 "train_mean_m": row["train_mean_m"],
+                "train_macro_recording_mean_m": row["train_macro_recording_mean_m"],
                 **{
                     f"holdout_{metric}": value
                     for metric, value in row["holdout"].items()
@@ -256,6 +297,7 @@ def _record_experiments(identifier):
             "dataset_id": identifier,
             "manifest_sha256": manifest_sha,
             "experiments": EXPERIMENTS,
+            "report_version": REPORT_VERSION,
             "run_ids": run_ids,
             "serving_updated": False,
         },

@@ -3,17 +3,17 @@
 Este documento acompanha, item por item, as sugestões da especificação extra do projeto (orientação sobre o
 artigo de Wichmann [2022]) e diz o que foi medido, com quais dados e onde está cada resultado.
 
-As medições usam a **base D2**: 50 gravações estáticas de 60 s, feitas com um Pixel 6a numa sala de
-10 × 5 m. Há uma gravação por marca no chão, numa grade de 1 m, e um beacon ESP32 em cada canto. Salvo indicação, os números são o erro
+As medições usam a **base D2**: 50 gravações estáticas de 60 s, feitas com um Pixel 6a numa área de
+10 × 5 m da mesma sala da D1 (que cobria 5 × 5 m). Há uma gravação por marca no chão, numa grade de 1 m, e um beacon ESP32 em cada canto. Salvo indicação, os números são o erro
 euclidiano médio no **holdout espacial**: 10 posições que nenhum modelo viu no treino. Para comparação, o centro
-da sala (sem usar o sinal) dá 3,24 m.
+da área (sem usar o sinal) dá 3,24 m.
 
 | # | Sugestão | Situação | Resultado principal |
 |---|---|---|---|
 | 1 | BLE × Wi-Fi no mesmo percurso | Não medido (sem dados de Wi-Fi) | Protocolo proposto |
 | 2 | Complexidade do algoritmo com os mesmos beacons | **Feito** | 4,22 m (sinal mais forte) → ~2,6 m (trilateração e kNN) |
 | 3 | Quantidade de beacons (4, 3, 2, 1): custo × precisão | **Feito** | ~0,1 m a mais por beacon retirado (com cobertura informada) |
-| 4 | Mais de um aparelho | **Parcial** (iPhone da D1 × Pixel da D2, salas diferentes) | Comparação descritiva: o Pixel recebe 8× menos leituras por beacon |
+| 4 | Mais de um aparelho | **Parcial** (iPhone da D1 × Pixel da D2, mesma sala com áreas diferentes) | Comparação descritiva: o Pixel recebe 8× menos leituras por beacon |
 | 5 | Interferência | Não medido (sem fontes controladas) | Protocolo proposto |
 | 6 | Tempo até um destino com e sem o sistema | Não medido | Protocolo proposto |
 | 7a | Filtro de Kalman ou de partículas, antes e depois | **Feito (Kalman)**; partículas não | 2,57 → 1,80 m (−30%), com q escolhido por CV no treino |
@@ -93,11 +93,11 @@ Max da D1 com o do Pixel 6a da D2. Os beacons são os mesmos e o contrato de jan
   nos dois (n ≈ 0,9).
 - Com a Random Forest, a fração com erro de até 1 m é de 29% na D1 e de 3% na D2. A menor taxa de recepção é uma
   explicação plausível para parte dessa diferença, mas **não demonstrada**: entre as bases mudaram ao mesmo tempo
-  o aparelho, a sala, a posição dos beacons, a área coberta e o protocolo de teste (outro dia na D1, posições
+  o aparelho, a posição dos beacons, a área coberta e o protocolo de teste (outro dia na D1, posições
   inéditas na D2).
 - Por isso a comparação é apenas descritiva e o item fica como parcial. Falta o experimento sugerido: vários
-  celulares nas mesmas marcas da mesma sala.
-- Consequência prática: um modelo por aparelho e sala. A API usa um roteador de preditores que serve o modelo D1
+  celulares nas mesmas marcas.
+- Consequência prática: um modelo por base. A API usa um roteador de preditores que serve o modelo D1
   às gravações D1 e o modelo D2 às gravações D2.
 
 ## 7a. Filtro de Kalman no RSSI bruto (antes e depois)

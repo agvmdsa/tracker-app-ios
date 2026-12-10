@@ -56,15 +56,23 @@ export function toPx(x: number, y: number, b: FloorBounds = FLOOR): { px: number
   };
 }
 
-/** Categorical palette for per-observer dots — readable in light and dark. */
+/** Fill of each beacon marker: the color of the physical board it is named after. */
+export const STATION_COLORS: Record<string, string> = {
+  Yellow: "#ffd84a",
+  Blue: "#4a8bff",
+  Pink: "#ff8fc0",
+  Green: "#4fcf7a",
+};
+
+/** Categorical palette for per-observer dots — all legible against the ice floor with a navy outline. */
 const PALETTE = [
-  "#4f9cf9",
-  "#3fb950",
-  "#d29922",
-  "#db61a2",
-  "#a371f7",
-  "#f0883e",
-  "#2dd4bf",
+  "#ff6b4a",
+  "#143f8c",
+  "#0f8b8d",
+  "#6137ae",
+  "#e0a100",
+  "#c2185b",
+  "#2e7d32",
 ];
 
 /** Stable color for an observer id (hash → palette slot). */

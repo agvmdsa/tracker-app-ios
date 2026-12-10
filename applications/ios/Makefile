@@ -39,7 +39,7 @@ help: ## Lista os alvos
 
 $(SECRETS):
 	cp $(SECRETS).example $(SECRETS)
-	@echo "Criado $(SECRETS) a partir do exemplo (ignorado pelo Git). Para enviar dados a API, troque a chave nele pela do Render."
+	@echo "Criado $(SECRETS) a partir do exemplo (ignorado pelo Git). Para enviar dados a API, troque a chave nele pela do Railway."
 
 devices: ## Lista os iPhones pareados com este Mac e se estao acessiveis
 	xcrun devicectl list devices

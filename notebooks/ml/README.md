@@ -4,7 +4,7 @@
 
 - [EDA D2](eda-d2.ipynb) inventaria e limpa a base, descreve o RSSI e traz oito visualizações (planta, distribuições, RSSI × distância, mapas por beacon, ausências, ruído e agregação, correlação e deriva, orientação) e o preparo das janelas.
 - [Treino D2](treino-d2.ipynb) define métricas e validação agrupada (holdout espacial, GroupKFold, Leave-One-Position-Out, holdout temporal), compara os mesmos modelos da D1 — centro, beacon mais forte e Ridge (baseline) com k-NN, árvore e Random Forest, otimizados por Grid/Random Search, e analisa sobreajuste, estabilidade e generalização.
-- [Experimentos extras D2](experimentos-extras-d2.ipynb) compara algoritmos com os mesmos beacons (proximidade, trilateração, fingerprinting, k-NN ponderado), varia a quantidade de beacons, aplica Kalman ao RSSI bruto, testa o tamanho da janela e compara iPhone (D1) × Pixel (D2).
+- [Fatores de projeto na D2](experimentos-extras-d2.ipynb) compara algoritmos com os mesmos beacons (proximidade, trilateração, fingerprinting, k-NN ponderado), varia a quantidade de beacons, aplica Kalman ao RSSI bruto, testa o tamanho da janela e compara iPhone (D1) × Pixel (D2).
 
 Os três usam `applications/ml/ml_demo/d2.py` e `d2_extras.py` (o mesmo código da API e da DAG `trackerapp_d2_pipeline`) e gravam as figuras do artigo em `docs/relatorio-ml/figuras/`. Para executar: instale `requirements.txt` e rode os notebooks na ordem acima (o treino leva cerca de 5 minutos).
 

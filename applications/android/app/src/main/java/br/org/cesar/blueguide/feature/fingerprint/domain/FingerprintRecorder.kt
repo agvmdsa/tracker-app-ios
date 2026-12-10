@@ -189,7 +189,15 @@ class FingerprintRecorder(
     /** Before recording only: during one, the marks point at the route's positions. */
     fun removeWaypoint(index: Int) {
         scope.launch {
-            _state.update { if (it.isRecording || index !in it.route.indices) it else it.copy(route = it.route.filterIndexed { i, _ -> i != index }) }
+            _state.update {
+                if (it.isRecording ||
+                    index !in it.route.indices
+                ) {
+                    it
+                } else {
+                    it.copy(route = it.route.filterIndexed { i, _ -> i != index })
+                }
+            }
         }
     }
 
@@ -307,7 +315,12 @@ class FingerprintRecorder(
         )
         val current = _state.value
         val walk = current.route.takeIf { it.isNotEmpty() }?.let {
-            FingerprintRoute(csvFile = currentWriter.recording.csv.name, session = active.label.session, planned = it, marks = current.marks)
+            FingerprintRoute(
+                csvFile = currentWriter.recording.csv.name,
+                session = active.label.session,
+                planned = it,
+                marks = current.marks
+            )
         }
         val recording = try {
             currentWriter.finish(info, walk)

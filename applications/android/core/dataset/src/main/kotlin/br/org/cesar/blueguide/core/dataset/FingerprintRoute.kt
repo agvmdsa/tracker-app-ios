@@ -1,10 +1,10 @@
 package br.org.cesar.blueguide.core.dataset
 
-import kotlin.ConsistentCopyVisibility
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlin.ConsistentCopyVisibility
 
 /**
  * A point of a walking route: where the phone is meant to pass. Same rules as a recording's

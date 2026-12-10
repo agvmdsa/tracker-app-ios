@@ -1,7 +1,7 @@
 # Positioning API
 
 Ingestion API for the TrackerApp indoor positioning feature: receives BLE sighting,
-computed-position, and labelled fingerprinting reports from the iOS app (eventually Android, and
+computed-position, and labelled fingerprinting reports from the iOS and Android apps (and
 an ESP32 acting as a fixed scanning/beacon station too), stores them in Postgres, and exposes that
 data to Grafana for dashboards (peak hours, anchor coverage), to the live floor-plan map
 (`../web`) via `GET /fixes/stream` (pushed over Server-Sent Events as each fix arrives, not

@@ -1,4 +1,4 @@
-# TrackerApp — Live Position Map (skeleton)
+# BluePoint — Live Position Map
 
 A Next.js (App Router) + TypeScript front end that shows a **2D floor-plan map**
 with a moving dot per tracked observer, updated in real time from the
@@ -7,8 +7,9 @@ position fix (`x`, `y` in meters); the fixed ESP32 scanning stations are drawn
 as square markers. This is the floor-plan view the API's README says "doesn't
 exist yet."
 
-It's a **skeleton**: the map, coordinate mapping, polling, per-observer tracks
-and trails are in place and runnable, but intentionally minimal.
+The map, coordinate mapping, per-observer tracks and trails, the occupancy heatmap and the
+BluePoint visual identity are in place. Positions are pushed over Server-Sent Events; only
+`GET /health` is polled.
 
 ## Quick start
 

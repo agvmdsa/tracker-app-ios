@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-labelledby="t d">
+  <title id="t">BluePoint</title>
+  <desc id="d">BluePoint, localização indoor com Bluetooth. CESAR School, GP16. Planta de uma sala com quatro beacons nos cantos e dois celulares.</desc>
+  <defs>
+    <pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#d5deeb" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="360" fill="#eaf2ff"/>
+  <rect width="1280" height="360" fill="url(#g)"/>
+  <rect y="352" width="1280" height="8" fill="#0a1f44"/>
+
+  <!-- marca -->
+  <g font-family="'Gasoek One','Archivo Black','Arial Black',Impact,sans-serif">
+    <text x="68" y="186" font-size="104" textLength="640" lengthAdjust="spacingAndGlyphs" fill="#0a1f44" transform="translate(7 7)">BluePoint</text>
+    <text x="68" y="186" font-size="104" textLength="640" lengthAdjust="spacingAndGlyphs" fill="#143f8c">BluePoint</text>
+  </g>
+  <rect x="68" y="226" width="270" height="40" rx="20" fill="#1a2226"/>
+  <text x="203" y="253" text-anchor="middle" font-family="Poppins,Inter,'Segoe UI',Arial,sans-serif" font-weight="700" font-size="18" fill="#fff">CESAR School · GP16</text>
+  <text x="68" y="304" font-family="Inter,'Segoe UI',Arial,sans-serif" font-weight="600" font-size="26" fill="#5b6b80">Localização indoor com Bluetooth</text>
+
+  <!-- planta da sala 10 × 5 m -->
+  <rect x="805" y="95" width="400" height="200" rx="14" fill="#0a1f44"/>
+  <rect x="795" y="85" width="400" height="200" rx="14" fill="#fff" stroke="#0a1f44" stroke-width="6"/>
+  <rect x="801" y="91" width="388" height="188" rx="10" fill="#eaf2ff"/>
+  <rect x="801" y="91" width="388" height="188" rx="10" fill="url(#g)" opacity=".8"/>
+  <g stroke="#0a1f44" stroke-width="4">
+    <rect x="817" y="107" width="26" height="26" rx="7" fill="#4fcf7a"/>
+    <rect x="1147" y="107" width="26" height="26" rx="7" fill="#ff8fc0"/>
+    <rect x="817" y="237" width="26" height="26" rx="7" fill="#ffd84a"/>
+    <rect x="1147" y="237" width="26" height="26" rx="7" fill="#4a8bff"/>
+  </g>
+  <g stroke="#ff6b4a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".55">
+    <path d="M900 215 L930 170 L975 195 L1010 150"/>
+  </g>
+  <circle cx="1010" cy="150" r="30" fill="#ff6b4a" opacity=".16"/>
+  <g stroke="#0a1f44" stroke-width="5">
+    <circle cx="1010" cy="150" r="14" fill="#ff6b4a"/>
+    <circle cx="1090" cy="215" r="14" fill="#143f8c"/>
+  </g>
+  <circle cx="1010" cy="150" r="4" fill="#fff"/>
+  <circle cx="1090" cy="215" r="4" fill="#fff"/>
+</svg>

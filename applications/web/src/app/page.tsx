@@ -29,76 +29,91 @@ export default function DashboardPage() {
   const streamStatus = fixes.error ? "down" : fixes.connected ? "ok" : "unknown";
 
   return (
-    <main className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <h1 className={styles.title}>BluePoint — Live Position Map</h1>
-          <p className={styles.subtitle}>
-            Tracking observer positions from <span className={styles.mono}>/fixes/stream</span>{" "}
-            (Server-Sent Events) at{" "}
-            <span className={styles.mono}>{config.apiBaseUrl}</span>
-          </p>
-        </div>
-        <div className={styles.meta}>
-          <HealthBadge status={healthStatus} />
-          <span className={styles.statusRow}>
-            <span
-              className={`${styles.dot} ${streamStatus === "ok" ? styles.dotOk : streamStatus === "down" ? styles.dotBad : styles.dotWarn}`}
-            />
-            {streamStatus === "ok" ? "Live" : streamStatus === "down" ? "Reconnecting…" : "Connecting…"}
-          </span>
-          <span>Updated {fixes.lastUpdated ? fixes.lastUpdated.toLocaleTimeString() : "—"}</span>
-          <button className={styles.button} onClick={() => health.refresh()}>
-            Refresh health
-          </button>
+    <div className={styles.page}>
+      <header className={styles.masthead}>
+        <div className={styles.mastheadInner}>
+          <div>
+            <div className={styles.brandRow}>
+              <span className={styles.wordmark}>BluePoint</span>
+              <span className={styles.badge}>CESAR School · GP16</span>
+            </div>
+            <h1 className={styles.title}>Mapa ao vivo</h1>
+            <p className={styles.subtitle}>
+              Posições recebidas em <span className={styles.mono}>/fixes/stream</span> (Server-Sent
+              Events) de <span className={styles.mono}>{config.apiBaseUrl}</span>
+            </p>
+          </div>
+          <div className={styles.meta}>
+            <HealthBadge status={healthStatus} />
+            <span className={styles.statusRow}>
+              <span
+                className={`${styles.dot} ${streamStatus === "ok" ? styles.dotOk : streamStatus === "down" ? styles.dotBad : styles.dotWarn}`}
+              />
+              {streamStatus === "ok" ? "Ao vivo" : streamStatus === "down" ? "Reconectando…" : "Conectando…"}
+            </span>
+            <span className={styles.updated}>
+              Atualizado {fixes.lastUpdated ? fixes.lastUpdated.toLocaleTimeString("pt-BR") : "—"}
+            </span>
+            <button className={styles.button} onClick={() => health.refresh()}>
+              Verificar API
+            </button>
+          </div>
         </div>
       </header>
 
-      {config.useMock ? (
-        <div className={styles.banner}>
-          <strong>Mock mode.</strong> The dots below are simulated tracks, not real
-          data — <span className={styles.mono}>GET /fixes/stream</span> exists on the
-          backend now, this is just the default while developing without it running. Set{" "}
-          <span className={styles.mono}>NEXT_PUBLIC_USE_MOCK=false</span> (the
-          docker-compose setup already does) to read real positions from{" "}
-          <span className={styles.mono}>{config.apiBaseUrl}</span>.
-        </div>
-      ) : null}
-
-      {fixes.error ? (
-        <div className={styles.errorBanner}>{fixes.error.message}</div>
-      ) : null}
-
-      <section className={styles.mapLayout}>
-        <div className={styles.card}>
-          <label className={styles.checkboxRow}>
-            <input
-              type="checkbox"
-              checked={showHeatmap}
-              onChange={(e) => setShowHeatmap(e.target.checked)}
-            />
-            Occupancy heatmap
-          </label>
-          <FloorMap tracks={tracks} fixes={fixes.data ?? []} showHeatmap={showHeatmap} />
-        </div>
-
-        <div className={styles.side}>
-          <section className={styles.statStack}>
-            <StatCard label="Tracked observers" value={tracks.length} />
-            <StatCard
-              label="Position fixes"
-              value={fixes.data?.length ?? "—"}
-              hint="in current window"
-            />
-          </section>
-          <div className={styles.card}>
-            <div className={styles.panelHead}>
-              <h2 className={styles.panelTitle}>Observers</h2>
-            </div>
-            <ObserverLegend tracks={tracks} />
+      <main className={styles.content}>
+        {config.useMock ? (
+          <div className={styles.banner}>
+            <strong>Modo simulado.</strong> Os pontos abaixo são trajetos simulados, não dados reais.
+            Defina <span className={styles.mono}>NEXT_PUBLIC_USE_MOCK=false</span> (o docker-compose já
+            faz isso) para ler as posições reais de{" "}
+            <span className={styles.mono}>{config.apiBaseUrl}</span>.
           </div>
+        ) : null}
+
+        {fixes.error ? <div className={styles.errorBanner}>{fixes.error.message}</div> : null}
+
+        <section className={styles.mapLayout}>
+          <div className={styles.card}>
+            <div className={styles.cardHead}>
+              <h2 className={styles.panelTitle}>Planta da sala · 10 × 5 m</h2>
+              <label className={styles.checkboxRow}>
+                <input
+                  type="checkbox"
+                  checked={showHeatmap}
+                  onChange={(e) => setShowHeatmap(e.target.checked)}
+                />
+                Mapa de calor
+              </label>
+            </div>
+            <FloorMap tracks={tracks} fixes={fixes.data ?? []} showHeatmap={showHeatmap} />
+          </div>
+
+          <div className={styles.side}>
+            <section className={styles.statStack}>
+              <StatCard label="Observadores" value={tracks.length} />
+              <StatCard
+                label="Posições"
+                value={fixes.data?.length ?? "—"}
+                hint="na janela atual"
+              />
+            </section>
+            <div className={styles.card}>
+              <div className={styles.cardHead}>
+                <h2 className={styles.panelTitle}>Observadores</h2>
+              </div>
+              <ObserverLegend tracks={tracks} />
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className={styles.footer}>
+        <div className={styles.footerInner}>
+          <span className={styles.footerBrand}>BluePoint</span>
+          <span>Localização indoor com beacons BLE · CESAR School · Sistemas Embarcados · GP16</span>
         </div>
-      </section>
-    </main>
+      </footer>
+    </div>
   );
 }

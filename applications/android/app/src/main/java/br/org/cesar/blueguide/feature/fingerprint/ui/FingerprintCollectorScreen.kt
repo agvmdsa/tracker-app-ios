@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
@@ -18,9 +20,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import br.org.cesar.blueguide.R
 import br.org.cesar.blueguide.core.dataset.FingerprintLabel
@@ -74,7 +74,11 @@ fun FingerprintCollectorScreen(
     var waypointPoint by remember { mutableStateOf("") }
     var waypointX by remember { mutableStateOf("") }
     var waypointY by remember { mutableStateOf("") }
-    val newWaypoint = RouteWaypoint.of(waypointPoint, DecimalInput.parse(waypointX) ?: Double.NaN, DecimalInput.parse(waypointY) ?: Double.NaN)
+    val newWaypoint = RouteWaypoint.of(
+        waypointPoint,
+        DecimalInput.parse(waypointX) ?: Double.NaN,
+        DecimalInput.parse(waypointY) ?: Double.NaN
+    )
 
     // iOS stops scanning in the background and Android throttles it with the screen off, so the
     // screen stays on while recording, as in the iOS app.
@@ -141,22 +145,41 @@ fun FingerprintCollectorScreen(
         }
 
         item {
-            Text(stringResource(R.string.fingerprint_route_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 16.dp))
+            Text(
+                stringResource(R.string.fingerprint_route_title),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
         }
         items(state.route.size) { index ->
             val waypoint = state.route[index]
             ListItem(
-                headlineContent = { Text("${index + 1}. ${waypoint.point}  (${DecimalInput.text(waypoint.x)}, ${DecimalInput.text(waypoint.y)})") },
+                headlineContent = {
+                    Text("${index + 1}. ${waypoint.point}  (${DecimalInput.text(waypoint.x)}, ${DecimalInput.text(waypoint.y)})")
+                },
                 trailingContent = {
                     when {
                         index < state.marks.size -> Text(
-                            stringResource(if (index == 0) R.string.fingerprint_route_state_left else R.string.fingerprint_route_state_arrived),
+                            stringResource(
+                                if (index ==
+                                    0
+                                ) {
+                                    R.string.fingerprint_route_state_left
+                                } else {
+                                    R.string.fingerprint_route_state_arrived
+                                }
+                            ),
                             color = MaterialTheme.colorScheme.primary
                         )
-                        state.isRecording && index == state.marks.size -> Text(stringResource(R.string.fingerprint_route_state_next), color = MaterialTheme.colorScheme.tertiary)
+                        state.isRecording && index == state.marks.size -> Text(
+                            stringResource(R.string.fingerprint_route_state_next),
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
                         !state.isRecording -> Row {
                             TextButton(onClick = { onMoveWaypoint(index, index - 1) }, enabled = index > 0) { Text("↑") }
-                            TextButton(onClick = { onMoveWaypoint(index, index + 1) }, enabled = index < state.route.lastIndex) { Text("↓") }
+                            TextButton(onClick = {
+                                onMoveWaypoint(index, index + 1)
+                            }, enabled = index < state.route.lastIndex) { Text("↓") }
                             TextButton(onClick = { onRemoveWaypoint(index) }) { Text(stringResource(R.string.fingerprint_route_remove)) }
                         }
                     }
@@ -172,9 +195,13 @@ fun FingerprintCollectorScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(Modifier.padding(top = 8.dp)) {
-                    OutlinedTextField(value = waypointX, onValueChange = { waypointX = it }, label = { Text(stringResource(R.string.fingerprint_x)) }, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = waypointX, onValueChange = {
+                        waypointX = it
+                    }, label = { Text(stringResource(R.string.fingerprint_x)) }, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(8.dp))
-                    OutlinedTextField(value = waypointY, onValueChange = { waypointY = it }, label = { Text(stringResource(R.string.fingerprint_y)) }, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = waypointY, onValueChange = {
+                        waypointY = it
+                    }, label = { Text(stringResource(R.string.fingerprint_y)) }, modifier = Modifier.weight(1f))
                 }
                 OutlinedButton(
                     onClick = {
@@ -330,22 +357,45 @@ private fun RouteMarkingControls(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        stringResource(if (state.marks.isEmpty()) R.string.fingerprint_route_leaving else R.string.fingerprint_route_arrived, next.point),
+                        stringResource(
+                            if (state.marks.isEmpty()) R.string.fingerprint_route_leaving else R.string.fingerprint_route_arrived,
+                            next.point
+                        ),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        stringResource(R.string.fingerprint_route_progress, DecimalInput.text(next.x), DecimalInput.text(next.y), state.marks.size + 1, state.route.size),
+                        stringResource(
+                            R.string.fingerprint_route_progress,
+                            DecimalInput.text(next.x),
+                            DecimalInput.text(next.y),
+                            state.marks.size + 1,
+                            state.route.size
+                        ),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
         } else {
-            Text(stringResource(R.string.fingerprint_route_all_marked, state.route.size), color = MaterialTheme.colorScheme.primary)
+            Text(
+                pluralStringResource(R.plurals.fingerprint_route_all_marked, state.route.size, state.route.size),
+                color = MaterialTheme.colorScheme.primary
+            )
         }
         state.marks.lastOrNull()?.let { last ->
             TextButton(onClick = onUndo) {
-                Text(stringResource(if (state.marks.size == 1) R.string.fingerprint_route_undo_leaving else R.string.fingerprint_route_undo_arrived, last.point))
+                Text(
+                    stringResource(
+                        if (state.marks.size ==
+                            1
+                        ) {
+                            R.string.fingerprint_route_undo_leaving
+                        } else {
+                            R.string.fingerprint_route_undo_arrived
+                        },
+                        last.point
+                    )
+                )
             }
         }
         Button(onClick = onFinishNow, modifier = Modifier.padding(top = 4.dp)) {

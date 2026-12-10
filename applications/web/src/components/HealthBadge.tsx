@@ -9,9 +9,9 @@ const DOT: Record<Status, string> = {
 };
 
 const LABEL: Record<Status, string> = {
-  ok: "API healthy",
-  down: "API unreachable",
-  unknown: "Checking…",
+  ok: "API saudável",
+  down: "API fora do ar",
+  unknown: "Verificando…",
 };
 
 export function HealthBadge({ status }: { status: Status }) {

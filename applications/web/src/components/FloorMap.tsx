@@ -1,6 +1,6 @@
 "use client";
 
-import { FLOOR, PX_PER_M, STATIONS, floorHeight, floorWidth, observerColor, toPx } from "@/lib/floor";
+import { FLOOR, PX_PER_M, STATIONS, STATION_COLORS, floorHeight, floorWidth, observerColor, toPx } from "@/lib/floor";
 import type { Fix } from "@/lib/types";
 import type { Track } from "@/lib/tracks";
 import { HeatmapLayer } from "./HeatmapLayer";
@@ -43,7 +43,7 @@ export function FloorMap({
       viewBox={`0 0 ${W} ${H}`}
       preserveAspectRatio="xMidYMid meet"
       role="img"
-      aria-label="Live floor-plan tracking map"
+      aria-label="Planta da sala com as posições ao vivo"
     >
       {/* floor */}
       <rect x={0} y={0} width={W} height={H} className={mapStyles.floor} />
@@ -55,8 +55,16 @@ export function FloorMap({
         const { px, py } = toPx(s.x, s.y);
         return (
           <g key={s.id} transform={`translate(${px} ${py})`}>
-            <rect x={-6} y={-6} width={12} height={12} className={mapStyles.station} />
-            <text x={0} y={-10} className={mapStyles.stationLabel} textAnchor="middle">
+            <rect
+              x={-8}
+              y={-8}
+              width={16}
+              height={16}
+              rx={4}
+              fill={STATION_COLORS[s.id] ?? "#ffffff"}
+              className={mapStyles.station}
+            />
+            <text x={0} y={-14} className={mapStyles.stationLabel} textAnchor="middle">
               {s.id}
             </text>
           </g>
@@ -85,9 +93,10 @@ export function FloorMap({
             ) : null}
             {/* current position — transform transition makes it glide between polls */}
             <g className={mapStyles.mover} transform={`translate(${head.px} ${head.py})`}>
-              <circle r={uncertaintyPx} fill={color} opacity={0.12} />
-              <circle r={6} fill={color} stroke="#0b0e14" strokeWidth={1.5} />
-              <text x={10} y={4} className={mapStyles.moverLabel}>
+              <circle r={uncertaintyPx} fill={color} opacity={0.14} />
+              <circle r={9} fill={color} stroke="#0a1f44" strokeWidth={3} />
+              <circle r={2.5} fill="#ffffff" />
+              <text x={15} y={4} className={mapStyles.moverLabel}>
                 {t.observerID}
               </text>
             </g>
