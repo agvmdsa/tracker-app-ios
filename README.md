@@ -123,8 +123,8 @@ O [guia dos notebooks](notebooks/ml/README.md) descreve a execução independent
 - Anderson Gabriel ([@agvmdsa](https://github.com/agvmdsa))
 - Debora Souza ([@DeboraCASouza](https://github.com/DeboraCASouza))
 - Filipe Macedo ([@filipe-ms](https://github.com/filipe-ms))
-- Pedro Gusmao
+- Pedro Gusmao ([@PedroGusma0](https://github.com/PedroGusma0))
 - Camila Cirne ([@camilacirne](https://github.com/camilacirne))
 - Yuri Cavalcanti ([@yuricavalcanti06](https://github.com/yuricavalcanti06))
-- Rafael Peixoto
-- Raphael Vilela
+- Rafael Peixoto ([@rafael-zzz](https://github.com/rafael-zzz))
+- Raphael Vilela ([@rafatito03](https://github.com/rafatito03))

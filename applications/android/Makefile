@@ -44,7 +44,7 @@ check-adb: check-sdk
 
 $(SECRETS):
 	cp $(SECRETS).example $(SECRETS)
-	@echo "Criado $(SECRETS) a partir do exemplo (ignorado pelo Git). Para enviar dados a API, troque a chave nele pela do Render."
+	@echo "Criado $(SECRETS) a partir do exemplo (ignorado pelo Git). Para enviar dados a API, troque a chave nele pela do Railway."
 
 local.properties: | check-sdk
 	@echo "sdk.dir=$(ANDROID_HOME)" > local.properties
