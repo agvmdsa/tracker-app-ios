@@ -4,87 +4,123 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BluePoint | Localização indoor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236137ae'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ffe6a9'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light;--ink:#15273d;--muted:#4b6077;--teal:#006968;--line:#dce5ed;--bg:#f2f6fb}
+:root{
+  color-scheme:light;
+  --ink:#271d36;--muted:#62576e;--accent:#6137ae;--accent-soft:#f0e8fc;
+  --line:#e7ddeb;--bg:#faf7f3;--surface:#fff;--amber:#985014;--amber-soft:#fff1db;
+  --error:#a12843;--error-soft:#fce9ee;--focus:#914b0d;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Aptos",system-ui,sans-serif}
 main{max-width:1180px;margin:auto;padding:32px 24px 48px}
-header{background:#122c45;color:white;padding:26px max(24px,calc((100% - 1132px)/2))}
-header p{margin:0;color:#c4dce8}
-h1{margin:0;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.05em}
-h2{margin:0 0 12px;font-size:1.2rem}
+header{background:#2d1c44;color:white;padding:28px max(24px,calc((100% - 1132px)/2))}
+.brand{display:flex;align-items:center;gap:15px}
+.brand-mark{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:16px;background:#e8d9fd;color:#4a257e}
+.brand-mark .icon{width:30px;height:30px}
+header p{margin:2px 0 0;color:#e0d5e9;font-size:.94rem}
+h1{margin:0;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.05em;line-height:1.05}
+h2{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:1.2rem;letter-spacing:-.02em}
+.icon{display:inline-block;width:1.15em;height:1.15em;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h2 .icon{color:var(--accent)}
 nav,.toolbar,.legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-nav{margin-bottom:22px}
-button,select{font:inherit;color:inherit;background:white;border:1px solid #aabccd;border-radius:8px;padding:8px 14px;cursor:pointer}
-button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:white}
-button:focus-visible,select:focus-visible,svg circle:focus-visible{outline:3px solid #cc6c16;outline-offset:3px}
-.status{margin-left:auto;font-size:.9rem;color:var(--muted)}
-.error{color:#a32824}
+nav{gap:7px;width:fit-content;max-width:100%;margin-bottom:22px;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+button,select{font:inherit;color:inherit;background:var(--surface);border:1px solid #bdb0c8;border-radius:9px;padding:8px 14px;cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:650}
+nav button{border-color:transparent}
+button:hover{background:var(--accent-soft)}
+nav button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:white}
+#refresh{color:var(--accent)}
+button:focus-visible,select:focus-visible,svg circle:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.status{margin-left:auto;padding:5px 10px;border-radius:20px;background:var(--accent-soft);font-size:.85rem;color:#472380}
+.status.error{color:var(--error);background:var(--error-soft)}
 .toolbar{justify-content:space-between;margin-bottom:16px}
 label{font-weight:600}
 select{max-width:min(100%,320px)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
-.card,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px}
-.card span{display:block;color:var(--muted);font-size:.9rem}
-.card strong{font-size:1.7rem;font-variant-numeric:tabular-nums}
+.card,.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 4px 12px #38234c08}
+.card-label{display:flex;align-items:center;gap:8px}
+.card-icon{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent)}
+.card-amber .card-icon{background:var(--amber-soft);color:var(--amber)}
+.card-error .card-icon{background:var(--error-soft);color:var(--error)}
+.card-label span{display:block;color:var(--muted);font-size:.9rem}
+.card strong{display:block;margin-top:6px;font-size:1.85rem;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
 small,.muted{color:var(--muted)}
-.map{display:block;width:100%;max-height:470px;background:#f7fafc;border:1px solid var(--line);border-radius:10px}
-.grid-line{stroke:#cbd9e5;stroke-width:1}
-svg text{fill:#425972;font:12px system-ui}
+.map{display:block;width:100%;max-height:470px;background:#fbf8fd;border:1px solid var(--line);border-radius:10px}
+.grid-line{stroke:#dbcee7;stroke-width:1}
+svg text{fill:var(--muted);font:12px system-ui}
 .point{cursor:pointer;stroke:white;stroke-width:1.5}
-.point:hover,.point[aria-pressed="true"]{stroke:#142d45;stroke-width:3}
-.synthetic{fill:#007b7d}.observed{fill:#a6530a}
+.point:hover,.point[aria-pressed="true"]{stroke:var(--ink);stroke-width:3}
+.synthetic{fill:var(--accent)}.observed{fill:var(--amber)}
+.dot-synthetic{background:var(--accent)}.dot-observed{background:var(--amber)}
 .dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:4px}
 .legend{font-size:.85rem;margin:10px 0;color:var(--muted)}
 #selection{min-height:3em;margin-bottom:0}
 .table-wrap{overflow:auto;max-height:480px}
 table{border-collapse:collapse;width:100%;font-size:.88rem}
 th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}
-th{background:#edf4f8}
+th{background:#f3edf8}
 td{overflow-wrap:anywhere}
 .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .chart{display:grid;gap:9px;margin:14px 0 22px}
 .chart-row{display:grid;grid-template-columns:8.5rem 1fr 4rem;gap:8px;align-items:center;font-size:.88rem}
-.track{background:#e7eef4;border-radius:4px}
-.bar{height:12px;background:var(--teal);border-radius:4px}
-a{color:var(--teal)}
+.track{background:var(--accent-soft);border-radius:4px}
+.bar{height:12px;background:var(--accent);border-radius:4px}
+a{color:var(--accent)}
 [hidden]{display:none!important}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.status{margin-left:0}main{padding-inline:14px}}
 </style>
 </head>
 <body>
-<header><h1>BluePoint</h1><p>Localização indoor por Bluetooth</p></header>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2m10 8h-2m-8 10v-2M2 12h2"/></symbol>
+  <symbol id="icon-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-7 4 14 3-7h5"/></symbol>
+  <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M9 16v-4m5 4V8m5 8V5"/></symbol>
+  <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5L4 8m0-4v4h4m-4 5a8 8 0 0 0 14 5l2-2m-4 0h4v4"/></symbol>
+  <symbol id="icon-signal" viewBox="0 0 24 24"><path d="M3 18h2m2-4h2m2-4h2m2-4h2m2-4h2"/></symbol>
+  <symbol id="icon-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="icon-alert" viewBox="0 0 24 24"><path d="M12 3 2.8 19h18.4L12 3Zm0 6v4m0 3h.01"/></symbol>
+  <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+</svg>
+<header>
+  <div class="brand">
+    <div class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-target"/></svg></div>
+    <div><h1>BluePoint</h1><p>Localização indoor por Bluetooth</p></div>
+  </div>
+</header>
 <main>
 <nav aria-label="Seções do dashboard">
-  <button type="button" aria-controls="operation" aria-pressed="true">Operação</button>
-  <button type="button" aria-controls="evaluation" aria-pressed="false">Avaliação D1</button>
+  <button type="button" aria-controls="operation" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#icon-pulse"/></svg>Operação</button>
+  <button type="button" aria-controls="evaluation" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-chart"/></svg>Avaliação D1</button>
 </nav>
 <section id="operation" aria-label="Operação">
   <div class="toolbar">
     <label for="recording">Gravação <select id="recording"><option value="">Todas</option></select></label>
-    <button id="refresh" type="button">Atualizar</button>
+    <button id="refresh" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg>Atualizar</button>
     <span id="status" class="status" role="status">Conectando à API…</span>
   </div>
   <div class="cards" aria-label="Indicadores globais">
-    <div class="card"><span>Eventos recebidos</span><strong id="events">—</strong></div>
-    <div class="card"><span>Janelas com previsão</span><strong id="predicted">—</strong></div>
-    <div class="card"><span>Janelas sem previsão</span><strong id="pending">—</strong></div>
-    <div class="card"><span>Mensagens rejeitadas</span><strong id="rejected">—</strong></div>
+    <div class="card"><div class="card-label"><i class="card-icon"><svg class="icon" aria-hidden="true"><use href="#icon-signal"/></svg></i><span>Eventos recebidos</span></div><strong id="events">—</strong></div>
+    <div class="card"><div class="card-label"><i class="card-icon"><svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg></i><span>Janelas com previsão</span></div><strong id="predicted">—</strong></div>
+    <div class="card card-amber"><div class="card-label"><i class="card-icon"><svg class="icon" aria-hidden="true"><use href="#icon-clock"/></svg></i><span>Janelas sem previsão</span></div><strong id="pending">—</strong></div>
+    <div class="card card-error"><div class="card-label"><i class="card-icon"><svg class="icon" aria-hidden="true"><use href="#icon-alert"/></svg></i><span>Mensagens rejeitadas</span></div><strong id="rejected">—</strong></div>
   </div>
   <div class="layout">
     <section class="panel">
-      <h2>Posições previstas</h2>
+      <h2><svg class="icon" aria-hidden="true"><use href="#icon-target"/></svg>Posições previstas</h2>
       <p class="muted">Cada ponto representa uma janela de 3 segundos.</p>
       <svg id="map" class="map" viewBox="0 0 460 430" role="group" aria-label="Mapa de posições previstas em metros"></svg>
       <div class="legend">
-        <span><i class="dot" style="background:#007b7d"></i>Sintética</span>
-        <span><i class="dot" style="background:#a6530a"></i>Observada</span>
+        <span><i class="dot dot-synthetic"></i>Sintética</span>
+        <span><i class="dot dot-observed"></i>Observada</span>
       </div>
       <p id="selection" class="muted" aria-live="polite">Selecione um ponto para ver a janela.</p>
     </section>
     <section class="panel">
-      <h2>Janelas recentes</h2>
+      <h2><svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg>Janelas recentes</h2>
       <p id="summary" class="muted">Aguardando a primeira consulta.</p>
       <div class="table-wrap">
         <table>
@@ -97,7 +133,7 @@ a{color:var(--teal)}
   <p id="model" class="muted"></p>
 </section>
 <section id="evaluation" class="panel" aria-label="Avaliação D1" hidden>
-  <h2>Avaliação histórica D1</h2>
+  <h2><svg class="icon" aria-hidden="true"><use href="#icon-chart"/></svg>Avaliação histórica D1</h2>
   <p class="muted">Teste retrospectivo em outro dia, com posições fixas na mesma sala e no mesmo iPhone. Fonte: saída versionada do notebook de treinamento.</p>
   <label for="metric">Métrica <select id="metric">
     <option value="0">Erro médio (m)</option><option value="1">Mediana (m)</option>
