@@ -29,15 +29,41 @@ Package `br.org.cesar.blueguide`, app name "BlueGuide".
   another), UWB ranging and ARCore all need a physical device — the UWB chip and ARCore support
   in particular are far from universal (see "Known gaps" below).
 
-```bash
-make setup    # checks the SDK, adb and Java, writes local.properties
-make test     # JVM unit tests, no device needed
-make run      # builds, installs and opens the app on the phone connected over USB
-make          # lists every target (lint, build, install, logs, uninstall, clean, devices)
-```
+## Commands (`cd applications/android`)
 
-From the repository root the same is `make android` (and `make android-setup`, `-build`, `-test`,
-`-devices`, `-logs`); see the root README's "Commands".
+Needs Java 17 or newer on the `PATH` (Gradle then downloads the JDK 21 the project asks for) and
+the Android SDK (Android Studio's works; it is found through `ANDROID_HOME`, `ANDROID_SDK_ROOT`,
+`~/Library/Android/sdk` or `~/Android/Sdk`, and `local.properties` is written for you). On the
+phone, turn on Developer options → USB debugging and accept the "Allow USB debugging" prompt.
+`make` with no target lists the targets.
+
+| Command | What it does |
+|---|---|
+| `make setup` | Checks the SDK, `adb` and Java, writes `local.properties` |
+| `make devices` | Lists connected phones (`adb devices -l`) |
+| `make test` | JVM unit tests (`testDebugUnitTest` plus the `core/*` and `tools/replay` modules' tests) |
+| `make lint` | Android lint (`lintDebug`) |
+| `make build` | Builds `app/build/outputs/apk/debug/app-debug.apk` |
+| `make install` | Builds and installs on the connected phone |
+| `make run` | Installs and opens the app |
+| `make logs` | `logcat` of the running app (Ctrl+C quits) |
+| `make uninstall` | Removes the app from the phone, with the anchors, calibration and saved locations stored on it |
+| `make replay ARGS="..."` | Replays fingerprint recordings on the computer (see "Replaying recordings" below) |
+| `make clean` | Deletes the build output |
+
+`DEVICE=<serial>` (from `make devices`) picks the phone when several are connected. `install`,
+`run`, `logs` and `uninstall` stop with a plain message when no phone is connected, it has not
+authorised the computer, or several are connected.
+
+From the repository root the same is `make android` (`run`), `make android-setup`, `-build`,
+`-test`, `-devices`, `-logs` and `make android-replay ARGS="..."` (whose paths are then relative
+to the root).
+
+The API key stays out of Git: the app reads it from
+`app/src/main/java/br/org/cesar/blueguide/core/network/http/Secrets.kt` (gitignored), which the
+Makefile creates from its `Secrets.kt.example` the first time. The app builds and runs with the
+example's placeholder; to upload to the API, put the real key (the `API_KEY` of the Railway
+service) in that file.
 
 ## Structure
 
@@ -108,6 +134,34 @@ column and a summary per engine: how a new engine is compared with the app's
 | UWB "find this phone" | NearbyInteraction | `androidx.core.uwb` | **Android-to-Android only** — the two platforms' UWB stacks don't interoperate, so this can't range an iPhone and vice versa |
 | Camera-based position tracking | ARKit (`ARPositionTracker`) | ARCore (`AndroidArPositionTracker`) | Same camera-space convention, so the same `x, -z` mapping applies unchanged |
 | AR anchor capture (`ARAnchorCaptureView`) | ✅ | ❌ | Not ported yet: anchors are typed in by hand |
+
+## Collecting the same data as the iOS app
+
+A model trained on data from both apps only holds if both collect the same way. The iOS collector
+is the reference (its format is described in
+[`../ios/README.md`, "Fingerprinting data collection"](../ios/README.md#3-fingerprinting-data-collection));
+the Android collector (Fingerprint tab) writes the same CSV and JSON, with these platform
+differences handled:
+
+| What | iOS (reference) | Android equivalent |
+|---|---|---|
+| Scan | `scanForPeripherals(withServices: [serviceUUID], options: [AllowDuplicates: true])`, foreground, screen kept on | `BluetoothLeScanner.startScan` with a `ScanFilter` on the service UUID and `SCAN_MODE_LOW_LATENCY` (callback type and report delay left at their defaults, all matches and 0); foreground, screen kept on |
+| One row per | advertisement delivered (no dedup, no averaging) | `onScanResult` call (same) |
+| Beacon ID | manufacturer data (company `0xFFFF` + 4 bytes), else local name if it is 8 hex | the same order: `getManufacturerSpecificData(0xFFFF)`, else `scanRecord.deviceName` |
+| `t_ms` | `CLOCK_MONOTONIC` ms, read in the delegate callback | `ScanResult.getTimestampNanos() / 1_000_000` (same clock as `elapsedRealtime()`, taken at reception) |
+| `timestamp_ms` | Unix ms (`Date()`) | `System.currentTimeMillis()` |
+| `model` / `system_version` | `"iPhone15,2"` / `"iOS 26.0.1"` | `Build.MODEL` / `Build.VERSION.RELEASE` (`SystemModule`), e.g. `"Pixel 8"` / `"15"` |
+| Unavailable RSSI | 127, dropped | not filtered in the Android code |
+| `roll/pitch/yaw` | computed from CoreMotion's gravity and magnetic field (`xMagneticNorthZVertical`), radians | rotation-vector sensor through `getOrientation()` (`AndroidOrientationReader`); same angles, signs and zero point |
+| `motion_state/confidence` | `CMMotionActivityManager`; low/medium/high become 33/67/100 | `ActivityRecognitionClient`, 0–100 as reported |
+| JSON `platform` / `scan_api` | `"iOS"` / CoreBluetooth | `"Android"` / a description of the scan settings above |
+| JSON `beacons` | copy of `AnchorStore.anchors` at the start of the recording, sorted by ID | the same structure, from the Android app's own anchor list |
+| Upload | while the app is open, resumed on the next launch | WorkManager, also with the app closed |
+
+The label rules (`FingerprintLabel`: 1–16 characters of `[A-Za-z0-9_-]`), the fixed-length
+recordings, discarding cancelled ones, writing the JSON only on completion, the walking route
+(`.route.json`, `FingerprintRoute` in `core/dataset`) and the beacon-position warnings are part of
+the format too, not iOS details.
 
 ## Known gaps
 
