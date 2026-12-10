@@ -353,6 +353,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Idade da última captura: o texto é aproximado e o hover (title) traz a data exata. */
+.age {
+  text-decoration: underline dotted var(--muted);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
 .footer {
   background: var(--brand-2);
   color: #c9d8f2;
