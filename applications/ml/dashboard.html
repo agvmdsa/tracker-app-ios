@@ -44,6 +44,10 @@ th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}
 th{background:#edf4f8}
 td{overflow-wrap:anywhere}
 .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chart{display:grid;gap:9px;margin:14px 0 22px}
+.chart-row{display:grid;grid-template-columns:8.5rem 1fr 4rem;gap:8px;align-items:center;font-size:.88rem}
+.track{background:#e7eef4;border-radius:4px}
+.bar{height:12px;background:var(--teal);border-radius:4px}
 a{color:var(--teal)}
 [hidden]{display:none!important}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.status{margin-left:0}main{padding-inline:14px}}
@@ -52,6 +56,10 @@ a{color:var(--teal)}
 <body>
 <header><h1>BluePoint</h1><p>Localização indoor por Bluetooth</p></header>
 <main>
+<nav aria-label="Seções do dashboard">
+  <button type="button" aria-controls="operation" aria-pressed="true">Operação</button>
+  <button type="button" aria-controls="evaluation" aria-pressed="false">Avaliação D1</button>
+</nav>
 <section id="operation" aria-label="Operação">
   <div class="toolbar">
     <label for="recording">Gravação <select id="recording"><option value="">Todas</option></select></label>
@@ -87,6 +95,21 @@ a{color:var(--teal)}
     </section>
   </div>
   <p id="model" class="muted"></p>
+</section>
+<section id="evaluation" class="panel" aria-label="Avaliação D1" hidden>
+  <h2>Avaliação histórica D1</h2>
+  <p class="muted">Teste retrospectivo em outro dia, com posições fixas na mesma sala e no mesmo iPhone. Fonte: saída versionada do notebook de treinamento.</p>
+  <label for="metric">Métrica <select id="metric">
+    <option value="0">Erro médio (m)</option><option value="1">Mediana (m)</option>
+    <option value="2">P90 (m)</option><option value="3">Até 1 m (%)</option>
+  </select></label>
+  <div id="chart" class="chart" role="group" aria-label="Comparação da métrica selecionada"></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Modelo</th><th class="num">Média (m)</th><th class="num">Mediana (m)</th><th class="num">P90 (m)</th><th class="num">Até 1 m (%)</th></tr></thead>
+    <tbody id="scores"></tbody>
+  </table></div>
+  <p>Para inspecionar os resíduos por eixo após reproduzir o treino, abra <code>evaluation.png</code> na run <code>random_forest</code> no MLflow.</p>
+  <p><a href="https://github.com/agvmdsa/tracker-app-ios/blob/91b35132f1a78469fe653f5670cb5dc32b20bf5b/notebooks/ml/treino-d1.ipynb">Ver notebook de treinamento</a></p>
 </section>
 </main>
 <script>
@@ -204,11 +227,53 @@ async function refresh(preserveMapFocus = false) {
     if (request === controller) request = undefined;
   }
 }
+document.querySelectorAll("nav button").forEach(button => button.addEventListener("click", () => {
+  for (const tab of document.querySelectorAll("nav button")) {
+    const active = tab === button;
+    tab.setAttribute("aria-pressed", String(active));
+    byId(tab.getAttribute("aria-controls")).hidden = !active;
+  }
+  if (button.getAttribute("aria-controls") === "operation") refresh();
+}));
 byId("recording").addEventListener("change", () => { selectedId = undefined; refresh(); });
 byId("refresh").addEventListener("click", () => refresh());
+const scores = [
+  ["Centro do treino",1.906,2.005,2.831,11.797],
+  ["k-NN",1.616,1.505,2.789,30.127],
+  ["CART",1.620,1.543,2.479,22.505],
+  ["Random Forest",1.566,1.499,2.584,29.220],
+  ["Ridge",1.660,1.702,2.460,17.967],
+];
+for (const [model, ...values] of scores) addRow(byId("scores"), [model, ...values.map(value => number(value, 3))], true);
+function drawChart() {
+  const metric = Number(byId("metric").value) + 1;
+  const max = metric === 4 ? 100 : Math.ceil(Math.max(...scores.map(row => row[metric])));
+  const chart = byId("chart");
+  chart.replaceChildren();
+  for (const row of scores) {
+    const line = document.createElement("div");
+    line.className = "chart-row";
+    const label = document.createElement("span");
+    label.textContent = row[0];
+    const track = document.createElement("div");
+    track.className = "track";
+    track.setAttribute("aria-hidden", "true");
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    bar.style.width = `${100 * row[metric] / max}%`;
+    track.append(bar);
+    const value = document.createElement("span");
+    value.className = "num";
+    value.textContent = number(row[metric], 3);
+    line.append(label, track, value);
+    chart.append(line);
+  }
+}
+byId("metric").addEventListener("change", drawChart);
+drawChart();
 drawMap();
 refresh();
-setInterval(() => { if (!request && !document.hidden) refresh(true); }, 5000);
+setInterval(() => { if (!request && !byId("operation").hidden && !document.hidden) refresh(true); }, 5000);
 </script>
 </body>
 </html>
