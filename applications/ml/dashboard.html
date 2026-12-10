@@ -1,11 +1,214 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BlueGuide · laboratório ML</title>
-<style>:root{font-family:system-ui;color:#172f3b;background:#f2f6f6}body{max-width:1150px;margin:36px auto;padding:0 24px}h1{font-size:32px;margin-bottom:6px}.muted{color:#526873}.banner{background:#e5f0f2;border-left:4px solid #146578;padding:14px 18px;line-height:1.55}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}.card,section{background:white;border:1px solid #d5e1e4;border-radius:12px;padding:18px}.value{font-size:30px;font-weight:650}.grid{display:grid;grid-template-columns:1fr 1.15fr;gap:20px}canvas{width:100%;max-width:430px;aspect-ratio:1}label,button,select{font-size:14px}select,button{padding:8px;border:1px solid #a7bec5;border-radius:6px;background:white}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px 5px;border-bottom:1px solid #e4ecee}.scroll{max-height:410px;overflow:auto}.ok{color:#12634e}#error{color:#9f1239}footer{font-size:13px;line-height:1.7;margin-top:20px}@media(max-width:760px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}}</style>
-<header><p class="muted">TRACKERAPP / BLUEGUIDE · DEMONSTRAÇÃO LOCAL</p><h1>Inferência estática, com operação visível</h1><p id="health" class="muted">Conectando ao modelo…</p></header>
-<p class="banner"><strong>Dados de laboratório.</strong> As leituras abaixo são simuladas ou fixtures derivadas, identificadas por origem. A Random Forest foi avaliada retrospectivamente no mesmo iPhone e sala. Este painel não demonstra navegação validada nem precisão ao vivo.</p>
-<div class="cards"><div class="card">Eventos persistidos<div id="events" class="value">—</div></div><div class="card">Janelas previstas<div id="predicted" class="value">—</div></div><div class="card">Mensagens inválidas<div id="invalid" class="value">—</div></div><div class="card">Erro médio de referência<div id="reference" class="value">—</div><small>Teste fixo anterior · não é métrica ao vivo</small></div></div>
-<p><label for="recording">Gravação:</label> <select id="recording"><option value="">Todas</option></select> <button id="refresh">Atualizar</button> <span id="updated" class="muted"></span></p><p id="error" role="status"></p>
-<div class="grid"><section><h2>Posições previstas (m)</h2><canvas id="map" width="460" height="460" aria-label="Mapa de posições previstas na sala D1"></canvas><p class="muted">Marcas são previsões discretas por janela de 3 s. Sem interpolação, trilha contínua ou incerteza calibrada.</p></section><section><h2>Janelas e origem</h2><div class="scroll"><table><thead><tr><th>Gravação</th><th>Janela</th><th>Beacons</th><th>x / y (m)</th><th>Origem</th></tr></thead><tbody id="rows"></tbody></table></div></section></div>
-<footer><strong>Contrato:</strong> quatro medianas RSSI; ≥2 beacons observados; ausente −105 dBm. Eixos e origem da sala D1. A campanha Android e validação entre ambientes permanecem pendentes.<br><span id="model"></span></footer>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BluePoint | Localização indoor</title>
+<style>
+:root{color-scheme:light;--ink:#15273d;--muted:#4b6077;--teal:#006968;--line:#dce5ed;--bg:#f2f6fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:32px 24px 48px}
+header{background:#122c45;color:white;padding:26px max(24px,calc((100% - 1132px)/2))}
+header p{margin:0;color:#c4dce8}
+h1{margin:0;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.05em}
+h2{margin:0 0 12px;font-size:1.2rem}
+nav,.toolbar,.legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+nav{margin-bottom:22px}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #aabccd;border-radius:8px;padding:8px 14px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:white}
+button:focus-visible,select:focus-visible,svg circle:focus-visible{outline:3px solid #cc6c16;outline-offset:3px}
+.status{margin-left:auto;font-size:.9rem;color:var(--muted)}
+.error{color:#a32824}
+.toolbar{justify-content:space-between;margin-bottom:16px}
+label{font-weight:600}
+select{max-width:min(100%,320px)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px}
+.card span{display:block;color:var(--muted);font-size:.9rem}
+.card strong{font-size:1.7rem;font-variant-numeric:tabular-nums}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+small,.muted{color:var(--muted)}
+.map{display:block;width:100%;max-height:470px;background:#f7fafc;border:1px solid var(--line);border-radius:10px}
+.grid-line{stroke:#cbd9e5;stroke-width:1}
+svg text{fill:#425972;font:12px system-ui}
+.point{cursor:pointer;stroke:white;stroke-width:1.5}
+.point:hover,.point[aria-pressed="true"]{stroke:#142d45;stroke-width:3}
+.synthetic{fill:#007b7d}.observed{fill:#a6530a}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:4px}
+.legend{font-size:.85rem;margin:10px 0;color:var(--muted)}
+#selection{min-height:3em;margin-bottom:0}
+.table-wrap{overflow:auto;max-height:480px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:#edf4f8}
+td{overflow-wrap:anywhere}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+a{color:var(--teal)}
+[hidden]{display:none!important}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.status{margin-left:0}main{padding-inline:14px}}
+</style>
+</head>
+<body>
+<header><h1>BluePoint</h1><p>Localização indoor por Bluetooth</p></header>
+<main>
+<section id="operation" aria-label="Operação">
+  <div class="toolbar">
+    <label for="recording">Gravação <select id="recording"><option value="">Todas</option></select></label>
+    <button id="refresh" type="button">Atualizar</button>
+    <span id="status" class="status" role="status">Conectando à API…</span>
+  </div>
+  <div class="cards" aria-label="Indicadores globais">
+    <div class="card"><span>Eventos recebidos</span><strong id="events">—</strong></div>
+    <div class="card"><span>Janelas com previsão</span><strong id="predicted">—</strong></div>
+    <div class="card"><span>Janelas sem previsão</span><strong id="pending">—</strong></div>
+    <div class="card"><span>Mensagens rejeitadas</span><strong id="rejected">—</strong></div>
+  </div>
+  <div class="layout">
+    <section class="panel">
+      <h2>Posições previstas</h2>
+      <p class="muted">Cada ponto representa uma janela de 3 segundos.</p>
+      <svg id="map" class="map" viewBox="0 0 460 430" role="group" aria-label="Mapa de posições previstas em metros"></svg>
+      <div class="legend">
+        <span><i class="dot" style="background:#007b7d"></i>Sintética</span>
+        <span><i class="dot" style="background:#a6530a"></i>Observada</span>
+      </div>
+      <p id="selection" class="muted" aria-live="polite">Selecione um ponto para ver a janela.</p>
+    </section>
+    <section class="panel">
+      <h2>Janelas recentes</h2>
+      <p id="summary" class="muted">Aguardando a primeira consulta.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Gravação</th><th>Janela</th><th>Beacons</th><th>x / y (m)</th><th>Origem</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <p id="model" class="muted"></p>
+</section>
+</main>
 <script>
-const $=id=>document.getElementById(id);let all=[];function map(rows){const c=$('map'),g=c.getContext('2d'),p=45,s=370;g.clearRect(0,0,460,460);g.strokeStyle='#d6e3e7';g.font='12px system-ui';g.fillStyle='#526873';for(let i=-2;i<=2;i++){let z=p+(i+2.5)/5*s;g.beginPath();g.moveTo(z,p);g.lineTo(z,p+s);g.stroke();g.beginPath();g.moveTo(p,z);g.lineTo(p+s,z);g.stroke();g.fillText(i,z-4,440);g.fillText(-i,15,z+4)}g.fillText('x (m)',220,457);g.fillText('y (m)',5,22);rows.filter(r=>r.status==='predicted').forEach(r=>{g.fillStyle=r.source==='synthetic'?'#006c80':'#ad5700';g.beginPath();g.arc(p+(r.x_m+2.5)/5*s,p+(2.5-r.y_m)/5*s,6,0,Math.PI*2);g.fill();});}function draw(){const selected=$('recording').value,rows=all.filter(r=>!selected||r.recordingID===selected);$('rows').replaceChildren();for(const r of rows){const tr=document.createElement('tr');for(const value of [r.recordingID,r.window_index,r.n_beacons,r.status==='predicted'?`${r.x_m.toFixed(2)} / ${r.y_m.toFixed(2)}`:'sem previsão',r.source]){const td=document.createElement('td');td.textContent=value;tr.append(td)}$('rows').append(tr)}map(rows);}async function refresh(){try{const [h,m,r]=await Promise.all(['/ml/health','/ml/metrics','/ml/predictions?limit=1000'].map(async u=>{const x=await fetch(u);if(!x.ok)throw Error('API indisponível');return x.json()}));all=r;$('health').textContent=`Modelo pronto · ${h.database} · ${h.scope}`;$('health').className='ok';$('model').textContent=`Modelo: ${h.model_id}`;$('events').textContent=m.events;$('predicted').textContent=m.predicted;$('invalid').textContent=m.dead_letters;const ref=m.static_evaluation_reference.find(x=>x.scenario==='fixed');$('reference').textContent=Number(ref.mean_m).toFixed(3)+' m';const previous=$('recording').value;$('recording').replaceChildren(new Option('Todas',''),...Object.keys(m.events_by_recording).sort().map(x=>new Option(x,x)));$('recording').value=previous;$('updated').textContent=new Date().toLocaleTimeString('pt-BR');$('error').textContent='';draw();}catch(e){$('error').textContent='Sem conexão com a API local. '+e.message;}}$('recording').onchange=draw;$('refresh').onclick=refresh;refresh();setInterval(refresh,2000);
-</script></html>
+const byId = id => document.getElementById(id);
+const number = (value, digits = 0) => value.toLocaleString("pt-BR", {
+  minimumFractionDigits: digits, maximumFractionDigits: digits,
+});
+const sourceLabel = value => ({synthetic:"Sintética", derived_fixture:"Amostra derivada", local_replay:"Replay local"})[value] ?? value;
+const isPoint = row => row.status === "predicted" && Number.isFinite(row.x_m) && Number.isFinite(row.y_m);
+const coordinates = row => isPoint(row) ? `${number(row.x_m, 2)} / ${number(row.y_m, 2)}` : "Sem previsão";
+const svg = (tag, attributes, label) => {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  if (label) element.textContent = label;
+  return element;
+};
+const addRow = (body, values, numeric = false) => {
+  const row = body.insertRow();
+  values.forEach((value, index) => {
+    const cell = row.insertCell();
+    cell.textContent = value;
+    if (numeric && index) cell.className = "num";
+  });
+};
+let rows = [];
+let selectedId;
+let request;
+function showPoint(row, point) {
+  selectedId = row.id;
+  byId("map").querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+  point.setAttribute("aria-pressed", "true");
+  byId("selection").textContent = `${row.recordingID} · Janela ${row.window_index} · ${coordinates(row)} m · ${row.n_beacons} beacons · ${sourceLabel(row.source)}`;
+}
+function drawMap() {
+  const map = byId("map");
+  map.replaceChildren();
+  const points = rows.filter(isPoint);
+  const half = Math.max(2.5, ...points.map(row => Math.max(Math.abs(row.x_m), Math.abs(row.y_m)) + .15));
+  const x = value => 230 + (value / half) * 180;
+  const y = value => 205 - (value / half) * 180;
+  const step = Math.max(1, Math.ceil(half / 3));
+  const ticks = Math.floor(half / step);
+  for (let i = -ticks; i <= ticks; i++) {
+    const value = i * step;
+    map.append(svg("line", {x1:x(value), x2:x(value), y1:25, y2:385, class:"grid-line"}),
+      svg("line", {x1:50, x2:410, y1:y(value), y2:y(value), class:"grid-line"}),
+      svg("text", {x:x(value), y:404, "text-anchor":"middle"}, String(value)),
+      svg("text", {x:40, y:y(value)+4, "text-anchor":"end"}, String(value)));
+  }
+  map.append(svg("text", {x:426, y:404}, "x (m)"), svg("text", {x:12, y:18}, "y (m)"));
+  byId("selection").textContent = points.length ? "Selecione um ponto para ver a janela." : "Nenhuma previsão neste recorte.";
+  // As janelas mais recentes ficam acima das mais antigas quando posições coincidem.
+  for (const row of [...points].reverse()) {
+    const point = svg("circle", {cx:x(row.x_m), cy:y(row.y_m), r:6,
+      class:`point ${row.source === "synthetic" ? "synthetic" : "observed"}`,
+      tabindex:0, role:"button", "aria-pressed":"false",
+      "aria-label":`${row.recordingID}, janela ${row.window_index}, ${coordinates(row)} m`});
+    point.addEventListener("click", () => showPoint(row, point));
+    point.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        showPoint(row, point);
+      }
+    });
+    map.append(point);
+    if (row.id === selectedId) showPoint(row, point);
+  }
+}
+async function refresh(preserveMapFocus = false) {
+  request?.abort();
+  const controller = new AbortController();
+  request = controller;
+  const filter = byId("recording").value;
+  const query = new URLSearchParams({limit: "1000"});
+  if (filter) query.set("recordingID", filter);
+  try {
+    const [health, metrics, predictions] = await Promise.all(
+      ["/ml/health", "/ml/metrics", `/ml/predictions?${query}`].map(async path => {
+        const response = await fetch(path, {signal:controller.signal, cache:"no-store"});
+        if (!response.ok) throw new Error("API indisponível");
+        return response.json();
+      })
+    );
+    if (request !== controller) return;
+    rows = predictions;
+    const recordings = Object.keys(metrics.events_by_recording).sort();
+    if (filter && !recordings.includes(filter)) {
+      byId("recording").value = "";
+      return refresh();
+    }
+    byId("recording").replaceChildren(new Option("Todas", ""),
+      ...recordings.map(name => new Option(name, name)));
+    byId("recording").value = filter;
+    for (const [id, value] of Object.entries({
+      events:metrics.events, predicted:metrics.predicted,
+      pending:metrics.windows - metrics.predicted, rejected:metrics.dead_letters,
+    })) byId(id).textContent = number(value);
+    if (!preserveMapFocus || !byId("map").contains(document.activeElement)) drawMap();
+    const body = byId("rows");
+    body.replaceChildren();
+    for (const row of rows) addRow(body, [
+      row.recordingID, row.window_index, row.n_beacons, coordinates(row), sourceLabel(row.source),
+    ]);
+    byId("summary").textContent = rows.length
+      ? `${number(rows.length)} janelas exibidas · até 1.000 por consulta`
+      : "Nenhuma janela encontrada para esta seleção.";
+    byId("model").textContent = `Modelo em operação: ${health.model_id}`;
+    byId("status").classList.remove("error");
+    byId("status").textContent = `Atualizado às ${new Date().toLocaleTimeString("pt-BR")}`;
+  } catch (error) {
+    if (controller.signal.aborted) return;
+    byId("status").classList.add("error");
+    byId("status").textContent = "Sem conexão com a API. Os dados exibidos podem estar desatualizados.";
+  } finally {
+    if (request === controller) request = undefined;
+  }
+}
+byId("recording").addEventListener("change", () => { selectedId = undefined; refresh(); });
+byId("refresh").addEventListener("click", () => refresh());
+drawMap();
+refresh();
+setInterval(() => { if (!request && !document.hidden) refresh(true); }, 5000);
+</script>
+</body>
+</html>
