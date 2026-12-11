@@ -20,7 +20,12 @@ NOTEBOOKS = {
     "resultados": ("avaliacao-trackerapp-coletas-validadas.ipynb", 6),
     "eda": ("eda-d1.ipynb", 6),
     "treino": ("treino-d1.ipynb", 2),
+    "xai": ("explicabilidade-d1.ipynb", 6),
+    "eda-d2": ("eda-d2.ipynb", 8),
+    "treino-d2": ("treino-d2.ipynb", 7),
+    "extras-d2": ("experimentos-extras-d2.ipynb", 4),  # 3 sem a D1 (comparação entre aparelhos)
 }
+TIMEOUT = {"treino-d2": 1800, "extras-d2": 1800}
 
 def validate_inputs(root):
     try:
@@ -91,7 +96,7 @@ def main():
             try:
                 os.environ.update(JUPYTER_PATH=str(temp), IPYTHONDIR=str(temp / "ipython"),
                                   JUPYTER_RUNTIME_DIR=str(temp / "runtime"))
-                NotebookClient(notebook, timeout=180, kernel_name="trackerapp-local",
+                NotebookClient(notebook, timeout=TIMEOUT.get(args.notebook, 180), kernel_name="trackerapp-local",
                                resources={"metadata": {"path": str(root)}}).execute()
             finally:
                 for name, value in previous.items():
@@ -115,7 +120,7 @@ def main():
             output.get("text", "") + output.get("data", {}).get("text/plain", "")
             for output in outputs
         )
-        assert not re.search(r"[A-Za-z]:[\\/]|202611\d{2}-\d{6}", rendered_text)
+        assert not re.search(r"[A-Za-z]:[\\/]|2026(11|12)\d{2}-\d{6}", rendered_text)
     assert notebook.metadata.kernelspec.name == "python3"
     for cell in notebook.cells:
         # Execution timing is local QA metadata, not part of the public result.

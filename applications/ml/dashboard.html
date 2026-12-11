@@ -29,6 +29,8 @@ nav{gap:7px;width:fit-content;max-width:100%;margin-bottom:22px;padding:5px;bord
 button,select{font:inherit;color:inherit;background:var(--surface);border:1px solid #bdb0c8;border-radius:9px;padding:8px 14px;cursor:pointer}
 button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:650}
 nav button{border-color:transparent}
+nav a{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:9px;font-weight:650;color:inherit;text-decoration:none}
+nav a:hover{background:var(--accent-soft)}
 button:hover{background:var(--accent-soft)}
 nav button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:white}
 #refresh{color:var(--accent)}
@@ -95,6 +97,7 @@ a{color:var(--accent)}
 <nav aria-label="Seções do dashboard">
   <button type="button" aria-controls="operation" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#icon-pulse"/></svg>Operação</button>
   <button type="button" aria-controls="evaluation" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-chart"/></svg>Avaliação D1</button>
+  <a href="/ml/d2/dashboard"><svg class="icon" aria-hidden="true"><use href="#icon-target"/></svg>Painel D2</a>
 </nav>
 <section id="operation" aria-label="Operação">
   <div class="toolbar">
@@ -230,8 +233,12 @@ async function refresh(preserveMapFocus = false) {
       })
     );
     if (request !== controller) return;
-    rows = predictions;
-    const recordings = Object.keys(metrics.events_by_recording).sort();
+    // Gravações D2 (sala 10 × 5 m, outra origem) ficam no painel D2: aqui o mapa é o da sala D1.
+    const isD2 = name => name.startsWith("d2-");
+    rows = predictions.filter(row => !isD2(row.recordingID));
+    const allRecordings = Object.keys(metrics.events_by_recording);
+    const recordings = allRecordings.filter(name => !isD2(name)).sort();
+    const d2Recordings = allRecordings.length - recordings.length;
     if (filter && !recordings.includes(filter)) {
       byId("recording").value = "";
       return refresh();
@@ -240,7 +247,8 @@ async function refresh(preserveMapFocus = false) {
       ...recordings.map(name => new Option(name, name)));
     byId("recording").value = filter;
     for (const [id, value] of Object.entries({
-      events:metrics.events, predicted:metrics.predicted,
+      events:recordings.reduce((total, name) => total + metrics.events_by_recording[name], 0),
+      predicted:metrics.predicted,
       pending:metrics.windows - metrics.predicted, rejected:metrics.dead_letters,
     })) byId(id).textContent = number(value);
     if (!preserveMapFocus || !byId("map").contains(document.activeElement)) drawMap();
@@ -252,7 +260,9 @@ async function refresh(preserveMapFocus = false) {
     byId("summary").textContent = rows.length
       ? `${number(rows.length)} janelas exibidas · até 1.000 por consulta`
       : "Nenhuma janela encontrada para esta seleção.";
-    byId("model").textContent = `Modelo em operação: ${health.model_id}`;
+    byId("model").textContent = `Modelo em operação: ${health.model_id}` + (d2Recordings
+      ? ` · ${d2Recordings} gravações D2 aparecem no painel D2 (as contagens de janelas incluem as duas bases)`
+      : "");
     byId("status").classList.remove("error");
     byId("status").textContent = `Atualizado às ${new Date().toLocaleTimeString("pt-BR")}`;
   } catch (error) {

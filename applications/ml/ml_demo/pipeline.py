@@ -82,6 +82,11 @@ def serialize_recordings(db, ids):
 
 
 def process_recording(db, record, through, predictor):
+    if hasattr(predictor, "for_recording"):
+        # Roteador: gravações D2 (sala 10 x 5 m) usam o campeão D2; sem ele, a janela espera.
+        predictor = predictor.for_recording(record.id)
+        if predictor is None:
+            return 0
     if through < record.closed_t:
         return 0
     if through > record.max_t + WINDOW_MS or through - record.start_t > MAX_DURATION_MS:

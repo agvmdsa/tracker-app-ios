@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BluePoint · D2 · painel de ML</title>
+<style>
+:root{font-family:system-ui;color:#172f3b;background:#f2f6f6}
+body{max-width:1200px;margin:32px auto;padding:0 24px}
+h1{font-size:30px;margin:4px 0}h2{font-size:18px;margin-top:0}
+.muted{color:#526873}.ok{color:#12634e}.bad{color:#9f1239}
+.banner{background:#e5f0f2;border-left:4px solid #146578;padding:12px 16px;line-height:1.5}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:20px 0}
+.card,section{background:#fff;border:1px solid #d5e1e4;border-radius:12px;padding:16px}
+.value{font-size:26px;font-weight:650}.card small{color:#526873}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-bottom:18px}
+canvas{width:100%;aspect-ratio:2/1.15}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:7px 5px;border-bottom:1px solid #e4ecee}td.n,th.n{text-align:right}
+tr.champ{background:#eef7f1;font-weight:600}
+select,button{padding:6px;border:1px solid #a7bec5;border-radius:6px;background:#fff}
+.legend span{display:inline-block;margin-right:14px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:4px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}}
+</style>
+<header>
+  <p class="muted">BLUEPOINT · BASE D2 (PIXEL 6A, SALA 10 × 5 m) · <a href="/ml/dashboard">painel D1</a></p>
+  <h1>Localização por fingerprinting BLE — modelo D2 em operação</h1>
+  <p id="health" class="muted">Conectando à API…</p>
+</header>
+<p class="banner"><strong>Como ler.</strong> As leituras ao vivo vêm do <em>replay</em> por MQTT das 10 posições do holdout espacial (embarcado simulado com as gravações reais D2). O campeão servido foi ajustado só nas 40 posições de treino, então essas 10 posições continuam inéditas para ele. Cada ponto é a previsão para uma janela de 3 s; o quadrado é a marca no chão (verdade). As métricas offline vêm dos experimentos registrados no MLflow.</p>
+<div class="cards">
+  <div class="card">Modelo implantado<div id="model" class="value">—</div><small id="modelv"></small></div>
+  <div class="card">Erro CV (treino)<div id="cv" class="value">—</div><small>5 folds por posição</small></div>
+  <div class="card">Erro holdout espacial<div id="holdout" class="value">—</div><small>10 posições inéditas</small></div>
+  <div class="card">Erro ao vivo<div id="live" class="value">—</div><small id="livesub">replay MQTT</small></div>
+  <div class="card">Eventos MQTT<div id="events" class="value">—</div><small id="dead"></small></div>
+  <div class="card">Janelas previstas<div id="windows" class="value">—</div><small id="updated"></small></div>
+</div>
+<div class="grid">
+  <section>
+    <h2>Previsões ao vivo × marcas no chão</h2>
+    <p><label for="rec">Gravação:</label> <select id="rec"><option value="">Todas</option></select> <button id="refresh">Atualizar</button></p>
+    <canvas id="map" width="760" height="440" aria-label="Mapa da sala D2 com previsões"></canvas>
+    <p class="legend muted"><span><i class="dot" style="background:#1f6feb"></i>previsão (janela de 3 s)</span><span><i class="dot" style="background:#172f3b;border-radius:0"></i>marca real</span><span><i class="dot" style="background:#e3a008"></i>beacon</span></p>
+  </section>
+  <section>
+    <h2>Erro ao vivo por posição</h2>
+    <div style="max-height:470px;overflow:auto"><table><thead><tr><th>Posição</th><th class="n">Janelas</th><th class="n">Erro médio (m)</th></tr></thead><tbody id="perrec"></tbody></table></div>
+  </section>
+</div>
+<section style="margin-bottom:18px">
+  <h2>Comparação de modelos (offline, MLflow)</h2>
+  <table><thead><tr><th>Modelo</th><th>Hiperparâmetros escolhidos</th><th class="n">Treino</th><th class="n">CV</th><th class="n">Holdout espacial</th><th class="n">p90</th><th class="n">Holdout temporal</th><th class="n">LOPO</th></tr></thead><tbody id="models"></tbody></table>
+  <p class="muted" id="rule"></p>
+</section>
+<div class="grid">
+  <section><h2>Algoritmos com os mesmos beacons</h2><table><thead><tr><th>Método</th><th class="n">Holdout</th><th class="n">LOPO</th></tr></thead><tbody id="algos"></tbody></table></section>
+  <section><h2>Custo × precisão (beacons) e Kalman</h2><table><thead><tr><th>Beacons</th><th class="n">Combinações</th><th class="n">Erro médio</th><th class="n">Melhor</th><th class="n">Janelas de teste</th></tr></thead><tbody id="beacons"></tbody></table><br><table><thead><tr><th>RSSI</th><th class="n">σ janela (dB)</th><th class="n">CV (m)</th><th class="n">Holdout (m)</th></tr></thead><tbody id="kalman"></tbody></table></section>
+</div>
+<p id="error" class="bad" role="status"></p>
+<script>
+const $=id=>document.getElementById(id), f=(v,d=2)=>v==null?'—':Number(v).toFixed(d);
+let live=null;
+const BEACONS=[[0,5],[0,0],[10,5],[10,0]];
+function row(cells,cls){const tr=document.createElement('tr');if(cls)tr.className=cls;cells.forEach(([v,n])=>{const td=document.createElement('td');td.textContent=v;if(n)td.className='n';tr.append(td)});return tr}
+function draw(){
+  const c=$('map'),g=c.getContext('2d'),W=c.width,H=c.height,p=40,s=(W-2*p)/10,X=x=>p+x*s,Y=y=>H-p-y*s;
+  g.clearRect(0,0,W,H);g.font='12px system-ui';g.strokeStyle='#d6e3e7';g.fillStyle='#526873';
+  for(let x=0;x<=10;x++){g.beginPath();g.moveTo(X(x),Y(0));g.lineTo(X(x),Y(5));g.stroke();g.fillText(x,X(x)-3,H-p+16)}
+  for(let y=0;y<=5;y++){g.beginPath();g.moveTo(X(0),Y(y));g.lineTo(X(10),Y(y));g.stroke();g.fillText(y,p-16,Y(y)+4)}
+  g.fillStyle='#e3a008';BEACONS.forEach(([x,y])=>{g.beginPath();g.arc(X(x),Y(y),8,0,7);g.fill()});
+  if(!live)return;const sel=$('rec').value,rows=live.predictions.filter(r=>!sel||r.recordingID===sel);
+  rows.forEach(r=>{g.strokeStyle='rgba(31,111,235,.25)';g.beginPath();g.moveTo(X(r.x),Y(r.y));g.lineTo(X(r.x_m),Y(r.y_m));g.stroke();g.fillStyle='#1f6feb';g.beginPath();g.arc(X(r.x_m),Y(r.y_m),4,0,7);g.fill()});
+  g.fillStyle='#172f3b';live.recordings.filter(r=>!sel||r.recordingID===sel).forEach(r=>{g.fillRect(X(r.x)-6,Y(r.y)-6,12,12)});
+}
+async function get(u){const r=await fetch(u);if(!r.ok)throw Error(u+' → '+r.status);return r.json()}
+async function refresh(){
+  try{
+    const [h,m,s,l]=await Promise.all([get('/ml/health'),get('/ml/metrics'),get('/ml/d2/summary'),get('/ml/d2/live')]);
+    live=l;const e=s.experiments;
+    $('health').textContent=`API pronta · banco ${h.database} · D1: ${h.model_id} · D2: ${s.active_model_id||'não implantado'}`;$('health').className=s.active_model_id?'ok':'muted';
+    $('model').textContent=e?e.champion:'—';$('modelv').textContent=s.active_model_uri||(s.load_error||'execute a DAG trackerapp_d2_pipeline');
+    $('events').textContent=m.events;$('dead').textContent=`${m.dead_letters} inválidas (fila de erros)`;
+    $('windows').textContent=l.windows;$('updated').textContent='atualizado '+new Date().toLocaleTimeString('pt-BR');
+    $('live').textContent=l.overall?f(l.overall.mean_m)+' m':'—';$('livesub').textContent=l.overall?`p90 ${f(l.overall.p90_m)} m · ≤2 m ${f(100*l.overall.within_2m,0)}%`:'aguardando replay';
+    if(e){const c=e.models[e.champion];$('cv').textContent=f(c.cv_mean_m)+' m';$('holdout').textContent=f(c.spatial_test.mean_m)+' m';
+      $('models').replaceChildren(...Object.entries(e.models).map(([n,r])=>row([[r.label],[JSON.stringify(r.params).replace(/[{}"]/g,'')],[f(r.train_mean_m),1],[f(r.cv_mean_m)+' ± '+f(r.cv_std_m),1],[f(r.spatial_test.mean_m),1],[f(r.spatial_test.p90_m),1],[f(r.temporal_test.mean_m),1],[r.lopo?f(r.lopo.mean_m):'—',1]],n===e.champion?'champ':'')));
+      $('rule').textContent=`Campeão: ${e.champion} (menor erro de CV; o teste não participa da escolha). Experimentos: ${Object.values(e.experiments).join(' · ')}. Modelo registrado: ${e.model_uri} (versão ${e.model_version}).`;
+      const x=e.extras||{};
+      $('algos').replaceChildren(...(x.algorithms||[]).map(r=>row([[r.label],[f(r.spatial_mean_m),1],[f(r.lopo_mean_m),1]])));
+      $('beacons').replaceChildren(...(x.beacons||[]).map(r=>row([[r.n_beacons],[r.combos,1],[f(r.test_mean_m),1],[f(r.best_test_m),1],[r.min_test_windows===r.max_test_windows?String(r.min_test_windows):r.min_test_windows+'–'+r.max_test_windows,1]])));
+      $('kalman').replaceChildren(...(x.kalman||[]).map(r=>row([[r.variant+(r.selected?' (escolhida pela CV)':'')],[f(r.window_median_std_db),1],[f(r.cv_mean_m),1],[f(r.test_mean_m),1]],r.selected?'champ':'')));}
+    const prev=$('rec').value;$('rec').replaceChildren(new Option('Todas',''),...l.recordings.map(r=>new Option(r.position+' · '+r.recordingID.slice(-6),r.recordingID)));$('rec').value=prev;
+    $('perrec').replaceChildren(...l.recordings.map(r=>row([[r.position],[r.windows,1],[f(r.mean_m),1]])));
+    $('error').textContent='';draw();
+  }catch(err){$('error').textContent='Falha ao consultar a API local: '+err.message}
+}
+$('rec').onchange=draw;$('refresh').onclick=refresh;refresh();setInterval(refresh,3000);
+</script>
+</html>

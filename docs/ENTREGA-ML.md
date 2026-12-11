@@ -12,7 +12,10 @@ beacons BLE e a intensidade de sinal recebida por um telefone.
 | Pesquisadora de localização | Precisa repetir experimentos e comparar modelos com o mesmo recorte | Revisar as partições, os resultados por gravação e a proveniência no Airflow e no MLflow. |
 | Equipe de operação predial | Precisa localizar equipamentos em áreas sem GPS confiável | Investigar localização assistida por BLE em uma sala piloto, com calibração e validação próprias. |
 
-O recorte avaliado usa posições fixas da sala D1 e o mesmo iPhone. Pilotos com
+O trabalho usa duas bases. A **D1** tem posições fixas e caminhadas numa grade
+de 4 × 4 m, coletadas com o mesmo iPhone em dois dias. A **D2** tem 50 posições
+fixas numa grade de 1 m que cobre uma área de 10 × 5 m da mesma sala (a D1 cobre 5 × 5 m), coletadas com um Pixel 6a
+em um dia, e é avaliada em posições nunca vistas no treino. Pilotos com
 equipamentos, outros ambientes ou navegação exigem coleta e avaliação próprias.
 
 ## Arquitetura
@@ -51,7 +54,22 @@ flowchart LR
     Tracking -->|Arquivos| Artifacts[("Volume mlflow_data")]
     Batch -->|SQL · estado das DAGs| PG
     Airflow -->|SQL · estado das DAGs| PG
+
+    RawD2["Coletas D2 · Pixel 6a"] -->|Montagem somente leitura| D2Prep["Preparo D2 · manifesto e janelas"]
+    AirflowD2["Airflow · DAG D2"] -->|HTTP · preparar, treinar, implantar, replay e avaliar| API
+    API --> D2Prep
+    D2Prep --> D2Exp["Busca com GroupKFold por posição e holdout espacial"]
+    D2Exp -->|HTTP · experimentos e registro do campeão| Tracking
+    Tracking -->|HTTP · bluepoint-d2-posicao@champion| Router["Roteador D1/D2"]
+    Replay["Replay MQTT das posições de teste"] -->|tracker/D2-REPLAY/ml-readings| Broker
+    Pipeline -->|gravações d2-*| Router
+    Router -->|x/y na área D2| Pipeline
+    DashboardD2["Dashboard D2 · erro ao vivo"] -->|HTTP · /ml/d2/*| API
 ```
+
+O roteador envia as gravações `d2-*` ao campeão D2 e mantém as demais no
+preditor D1 congelado, porque cada base tem seu modelo. A D2 sobe
+com a sobreposição `applications/ml/compose.d2.yaml`.
 
 ## Avaliação e interpretação
 
@@ -84,6 +102,30 @@ do sobreajuste pela subtração direta. Ridge ficou mais perto da baseline
 em CV (1,989 m ante 2,105 m), um indício de capacidade limitada a investigar
 com o novo erro de treino por gravação e os resíduos por eixo. O desempenho
 de Ridge na cauda impede resumir seu comportamento a esse único indício.
+
+### Base D2
+
+A D2 usa os mesmos seis métodos da D1 (centro, *beacon* mais forte, Ridge,
+k-NN, CART e Random Forest). Como há uma gravação por posição, todas as divisões
+são agrupadas por posição: a busca usa GroupKFold com cinco folds nas 40
+posições de treino, e o teste principal são dez posições nunca vistas. No
+[notebook de treino D2](../notebooks/ml/treino-d2.ipynb), a Random Forest teve
+o menor erro médio no holdout espacial (2,567 m), ante 3,238 m do centro e
+2,849 m da Ridge, com a mesma ordem dos modelos da D1. CV (2,30 m),
+Leave-One-Position-Out (2,33 m) e 30 holdouts sorteados (2,31 m) concordam.
+
+- Os modelos regridem ao centro: o erro é de 2,9 m no perímetro e 1,8 m no
+  miolo, e só 3% das janelas ficam a até 1 m.
+- Um filtro de Kalman no RSSI bruto, escolhido por validação cruzada no
+  treino, reduz o erro do holdout para 1,80 m. A memória do filtro ainda
+  precisa ser avaliada em movimento.
+- A precisão menor que a da D1 não pode ser atribuída só ao aparelho:
+  aparelho, área coberta, posição dos beacons e protocolo de teste mudaram juntos.
+
+Na execução da DAG D2 no Docker Compose, o replay MQTT das dez posições de
+teste teve todos os 1.718 eventos persistidos, e o erro ao vivo nas 190
+janelas foi igual ao da avaliação offline (2,568 m). Os detalhes estão no
+[artigo](Projeto_ML_Grupo4.pdf), Seções 6 a 11.
 
 Os valores acima foram lidos das saídas versionadas. A reprodução dos novos
 artefatos exige o pacote de avaliação privado. O fluxo de experimentos mantém
