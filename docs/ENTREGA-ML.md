@@ -88,34 +88,3 @@ de Ridge na cauda impede resumir seu comportamento a esse único indício.
 Os valores acima foram lidos das saídas versionadas. A reprodução dos novos
 artefatos exige o pacote de avaliação privado. O fluxo de experimentos mantém
 a referência congelada de serving.
-
-## Roteiro de apresentação
-
-1. Apresente o problema, o mapa de componentes e o recorte estático D1.
-2. Com Docker Desktop em modo Linux, PowerShell e Python 3.12, rode na raiz
-   `./applications/ml/demo.ps1 -TrainingData -InputsDirectory '<pasta-extraída>' -KeepRunning`.
-   A pasta autorizada deve conter `serving/` e `acquisition/`. Use a opção
-   `-Project` se precisar nomear a instância. O padrão é `trackerapp-candidate-ml`.
-3. Abra [o dashboard](http://127.0.0.1:28000/ml/dashboard). Mostre a origem
-   sintética, os contadores de eventos e previsões e a posição por janela.
-   Use `docker compose -p trackerapp-candidate-ml -f applications/ml/compose.yaml ps -a` e os logs de
-   `producer` e `consumer` para mostrar aquisição e consumo.
-4. No [Airflow](http://127.0.0.1:28080), mostre as tarefas das DAGs
-   `trackerapp_ml_batch` e `trackerapp_training_data`. Use as evidências
-   locais geradas pelo script para confirmar janela processada, estado das
-   tarefas e validação de montagem da aquisição.
-5. No [MLflow](http://127.0.0.1:25000), mostre a baseline, os doze candidatos
-   com cinco scores de fold e os quatro modelos comparados. Na run
-   `random_forest` da comparação, abra `comparison.json` e `evaluation.png`.
-   Contraste o identificador da referência em `/ml/health` com os modelos
-   experimentais registrados.
-6. Explique a ponderação por gravação, os resíduos e o limite de generalização.
-   Trate o MQTT simulado como evidência de integração e o holdout como
-   evidência da avaliação estática.
-7. Encerre com `docker compose -f applications/ml/compose.yaml down` usando
-   `-p` com o mesmo projeto do passo 2. Preserve os volumes para inspeção posterior.
-
-Sem o pacote privado, apresente o diagrama e os notebooks versionados, rode
-os testes independentes e registre a ausência da prova integrada de serving
-e treinamento. O [guia da API](../applications/ml/API.md) descreve as portas
-e os pré-requisitos do ambiente.

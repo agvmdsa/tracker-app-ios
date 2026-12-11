@@ -93,7 +93,7 @@ recebe eventos de um coletor simulado por MQTT, grava no PostgreSQL, processa ja
 disponibiliza previsões pela API e pelo dashboard.
 
 - [Artigo de ML no template SBC](docs/Projeto_ML_Grupo4.pdf)
-- [Arquitetura, avaliação e roteiro de demonstração](docs/ENTREGA-ML.md)
+- [Arquitetura e avaliação](docs/ENTREGA-ML.md)
 - [EDA da base D1](notebooks/ml/eda-d1.ipynb)
 - [Treino, busca de hiperparâmetros e comparação dos modelos](notebooks/ml/treino-d1.ipynb)
 - [Resultados estáticos e de caminhada](notebooks/ml/avaliacao-trackerapp-coletas-validadas.ipynb)
