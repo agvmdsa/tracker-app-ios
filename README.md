@@ -95,7 +95,7 @@ disponibiliza previsões pela API e pelo dashboard.
 As duas bases foram coletadas na mesma sala: a **base D1** cobre uma área de 5 × 5 m e a **base D2**, uma de 10 × 5 m.
 
 - [Artigo de ML no template SBC](docs/Projeto_ML_Grupo4.pdf): bases D1 e D2 (fonte em `docs/relatorio-ml/`)
-- [Arquitetura, avaliação e roteiro de demonstração](docs/ENTREGA-ML.md)
+- [Arquitetura e avaliação](docs/ENTREGA-ML.md)
 - [EDA (Base D1)](notebooks/ml/eda-d1.ipynb)
 - [Treino, busca de hiperparâmetros e comparação dos modelos (Base D1)](notebooks/ml/treino-d1.ipynb)
 - [Explicabilidade dos modelos com SHAP (Base D1)](notebooks/ml/explicabilidade-d1.ipynb)
