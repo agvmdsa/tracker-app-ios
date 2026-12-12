@@ -66,6 +66,7 @@ positions) to match your real deployment.
 | Variable                       | Default                 | Meaning                              |
 | ------------------------------ | ----------------------- | ------------------------------------ |
 | `NEXT_PUBLIC_API_BASE_URL`     | `http://localhost:8000` | FastAPI base URL                     |
+| `NEXT_PUBLIC_ML_API_BASE_URL`  | `https://bluepoint-ml-production.up.railway.app` | API de ML lida pela página `/ml` (previsões do modelo D1) |
 | `NEXT_PUBLIC_POLL_INTERVAL_MS` | `1000`                  | `/health` poll cadence, and the mock-mode tick rate (real positions are pushed, not polled) |
 | `NEXT_PUBLIC_USE_MOCK`         | `true`                  | Simulate tracks instead of calling the API |
 

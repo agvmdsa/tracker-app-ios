@@ -10,7 +10,7 @@ const text = Inter({ subsets: ["latin"], weight: ["400", "600", "800"], variable
 const pop = Poppins({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-pop", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "BluePoint — Mapa ao vivo",
+  title: { default: "BluePoint — Mapa ao vivo", template: "BluePoint — %s" },
   description: "Mapa ao vivo das posições do BluePoint, localização indoor com beacons BLE",
 };
 

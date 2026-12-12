@@ -24,8 +24,11 @@ NOTEBOOKS = {
     "eda-d2": ("eda-d2.ipynb", 8),
     "treino-d2": ("treino-d2.ipynb", 7),
     "extras-d2": ("experimentos-extras-d2.ipynb", 4),  # 3 sem a D1 (comparação entre aparelhos)
+    "filtros-d2": ("filtros-temporais-d2.ipynb", 3),
+    "curvas": ("curvas-validacao.ipynb", 2),
+    "filtros-d1": ("filtros-temporais-d1.ipynb", 1),
 }
-TIMEOUT = {"treino-d2": 1800, "extras-d2": 1800}
+TIMEOUT = {"treino-d2": 1800, "extras-d2": 1800, "filtros-d2": 1800, "curvas": 3600, "filtros-d1": 3600}
 
 def validate_inputs(root):
     try:

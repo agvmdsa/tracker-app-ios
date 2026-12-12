@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="1024" height="1024">
+  <!-- Ícone dos apps BluePoint: o mesmo desenho do ícone adaptativo do Android
+       (applications/android/.../drawable/ic_launcher_*.xml), nas cores da identidade azul. -->
+  <rect width="108" height="108" fill="#0A1F44"/>
+  <path d="M54,35a19,19 0,1 1,0 38a19,19 0,1 1,0 -38z M54,29v3 M54,76v3 M29,54h3 M76,54h3"
+        fill="none" stroke="#EAF2FF" stroke-linecap="round" stroke-width="3.5"/>
+  <circle cx="54" cy="54" r="6" fill="#FF6B4A"/>
+</svg>

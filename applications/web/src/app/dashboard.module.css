@@ -55,6 +55,42 @@
   border-radius: 999px;
 }
 
+/* Navegação entre as páginas do site, em pílulas. */
+.siteNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.siteNavLink {
+  display: inline-block;
+  background: #fff;
+  color: var(--brand-2);
+  border: 3px solid var(--brand-2);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-family: var(--pop);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    transform 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+
+.siteNavLink:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.siteNavLink[aria-current="page"] {
+  background: var(--brand-2);
+  color: #fff;
+  box-shadow: 3px 3px 0 var(--accent);
+}
+
 .title {
   margin: 0;
   font-family: var(--display);
