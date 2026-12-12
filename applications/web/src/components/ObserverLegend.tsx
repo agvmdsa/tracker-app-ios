@@ -40,9 +40,15 @@ function lastCapture(iso: string): string {
   return `Última captura: ${when} (${exactAge(iso)} atrás)`;
 }
 
-export function ObserverLegend({ tracks }: { tracks: Track[] }) {
+export function ObserverLegend({
+  tracks,
+  emptyText = "Nenhum observador reportando posição no momento.",
+}: {
+  tracks: Track[];
+  emptyText?: string;
+}) {
   if (tracks.length === 0) {
-    return <div className={styles.empty}>Nenhum observador reportando posição no momento.</div>;
+    return <div className={styles.empty}>{emptyText}</div>;
   }
   return (
     <ul className={styles.legend}>

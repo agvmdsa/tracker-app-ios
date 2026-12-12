@@ -419,3 +419,69 @@
   font-size: 18px;
   color: #fff;
 }
+
+/* Ao vivo | Histórico, acima do mapa. */
+.segmented {
+  display: inline-flex;
+  border: 2px solid var(--brand-2);
+  border-radius: 999px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.segment {
+  padding: 5px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--brand-2);
+  font-family: var(--pop);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.segment + .segment {
+  border-left: 2px solid var(--brand-2);
+}
+
+.segment[aria-pressed="true"] {
+  background: var(--brand-2);
+  color: #fff;
+}
+
+.segment:focus-visible,
+.linkButton:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.periodSelect {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--pop);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--brand-2);
+}
+
+.periodSelect select {
+  padding: 5px 10px;
+  border: 2px solid var(--brand-2);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--brand-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
