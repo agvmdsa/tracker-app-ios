@@ -1,0 +1,192 @@
+/* Página /ml: operação do modelo D1, na mesma identidade do mapa ao vivo. */
+
+/* Faixa de números com quatro indicadores (a do mapa tem dois). */
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 24px;
+  background: var(--brand-2);
+  color: #fff;
+  border: 4px solid var(--brand-2);
+  border-radius: 18px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+@media (max-width: 720px) {
+  .statGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--pop);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--brand-2);
+}
+
+.select select {
+  max-width: 14rem;
+  padding: 5px 10px;
+  border: 2px solid var(--brand-2);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--brand-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.map {
+  display: block;
+  width: 100%;
+  max-height: 460px;
+  background: var(--ice);
+  border: 3px solid var(--brand-2);
+  border-radius: 12px;
+}
+
+.room {
+  fill: #fff;
+  stroke: var(--brand-2);
+  stroke-width: 2;
+}
+
+.gridLine {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+
+.axis {
+  fill: var(--muted);
+  font-size: 11px;
+  font-family: var(--text);
+}
+
+.beacon {
+  fill: var(--brand-2);
+}
+
+.pointSynthetic,
+.pointObserved {
+  stroke: var(--brand-2);
+  stroke-width: 1.5;
+  fill-opacity: 0.85;
+}
+
+.pointSynthetic {
+  fill: var(--brand);
+}
+
+.pointObserved {
+  fill: var(--accent);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot,
+.square {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--brand-2);
+}
+
+.dot {
+  border-radius: 50%;
+}
+
+.dotSynthetic {
+  background: var(--brand);
+}
+
+.dotObserved {
+  background: var(--accent);
+}
+
+.square {
+  background: var(--brand-2);
+}
+
+.summary {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.tableWrap {
+  max-height: 460px;
+  overflow: auto;
+  border: 3px solid var(--brand-2);
+  border-radius: 12px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th,
+.table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 2px solid var(--grid);
+  overflow-wrap: anywhere;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--brand-2);
+  color: #fff;
+  font-family: var(--pop);
+  font-weight: 600;
+  border-bottom: 0;
+}
+
+.table tbody tr:nth-child(even) td {
+  background: var(--bg);
+}
+
+.num {
+  text-align: right !important;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.model {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}

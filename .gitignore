@@ -46,3 +46,7 @@ applications/ml/evidence/
 applications/ml/training-data/
 applications/ml/assets/model/
 applications/ml/assets/parity_fixture.*
+
+# Dados brutos D1 e D2 (pacote de acesso restrito), extraídos na raiz para os notebooks
+/bluepoint-insumos-avaliacao/
+/Fingerprints/

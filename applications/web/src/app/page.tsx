@@ -5,6 +5,7 @@ import styles from "./dashboard.module.css";
 import { FloorMap } from "@/components/FloorMap";
 import { HealthBadge } from "@/components/HealthBadge";
 import { ObserverLegend } from "@/components/ObserverLegend";
+import { SiteNav } from "@/components/SiteNav";
 import { StatCard } from "@/components/StatCard";
 import { useFixStream } from "@/hooks/useFixStream";
 import { usePolling } from "@/hooks/usePolling";
@@ -37,6 +38,7 @@ export default function DashboardPage() {
               <span className={styles.wordmark}>BluePoint</span>
               <span className={styles.badge}>CESAR School · GP16</span>
             </div>
+            <SiteNav />
             <h1 className={styles.title}>Mapa ao vivo</h1>
             <p className={styles.subtitle}>
               Posições recebidas em <span className={styles.mono}>/fixes/stream</span> (Server-Sent

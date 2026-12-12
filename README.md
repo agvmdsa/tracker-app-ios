@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://passionate-patience-production-152d24b5.up.railway.app"><b>Mapa ao vivo</b></a> ·
+  <a href="https://passionate-patience-production-152d24b5.up.railway.app/ml"><b>Painel de ML</b></a> ·
   <a href="https://sites.google.com/cesar.school/gp16-localizao-indoor/home"><b>Google Sites</b></a> ·
   <a href="docs/Projeto_Embarcados_Grupo4.pdf"><b>Relatório</b></a> ·
   <a href="schematics/arquitetura/arquitetura.jpg"><b>Arquitetura</b></a>
@@ -19,6 +20,13 @@ Grupo 4 da disciplina de Sistemas Embarcados (CESAR School).
 
 - **API:** https://tracker-app-ios-production.up.railway.app (`/health`, `/fixes/recent`,
   `/fixes/stream`)
+- **Site:** https://passionate-patience-production-152d24b5.up.railway.app (mapa ao vivo) e
+  [`/ml`](https://passionate-patience-production-152d24b5.up.railway.app/ml) (painel de ML: previsões
+  do modelo D1 e resultados das bases D1 e D2)
+- **API de ML:** https://bluepoint-ml-production.up.railway.app (`/ml/health`, `/ml/metrics`,
+  `/ml/predictions`), lida pelo painel de ML
+- **Dados brutos D1 e D2:** [`dados-brutos-bluepoint.zip`](https://drive.google.com/file/d/162hXXJ9EjrdOFogWG4sqkHxYsMkD2SVn/view?usp=sharing) (cerca de 2 MB), para reproduzir
+  os notebooks; ver [notebooks/ml](notebooks/ml/README.md#dados-brutos)
 
 O código do app iOS ainda usa o nome antigo, TrackerApp (`com.airtagclone.TrackerApp`), e o pacote
 do app Android o seu, BlueGuide (`br.org.cesar.blueguide`).
@@ -30,7 +38,7 @@ do app Android o seu, BlueGuide (`br.org.cesar.blueguide`).
 | [`applications/ios/`](applications/ios/README.md) | App iOS (Swift/SwiftUI): UWB entre iPhones, posicionamento BLE e coletor de *fingerprints* |
 | [`applications/android/`](applications/android/README.md) | App Android (Kotlin/Compose), o mesmo sistema; *replay* de gravações no computador |
 | [`applications/api/`](applications/api/README.md) | API FastAPI + PostgreSQL + Mosquitto + Grafana |
-| [`applications/web/`](applications/web/README.md) | Mapa ao vivo em Next.js, lê a API |
+| [`applications/web/`](applications/web/README.md) | Site em Next.js: mapa ao vivo (`/`) e painel de ML (`/ml`) |
 | [`applications/ml/`](applications/ml/API.md) | Demo de ML: Airflow, MLflow, serviço do modelo ([treinamento](applications/ml/TRAINING.md)) |
 | [`esp32-esp8266/`](esp32-esp8266/USAGE.md) | *Firmware* das ESP32 (*beacon* e coletor), PlatformIO |
 | [`notebooks/ml/`](notebooks/ml/README.md) | Notebooks de EDA, treino e avaliação |
@@ -121,7 +129,7 @@ O modelo em uso na API continua sendo a Random Forest de referência.
 
 ### Base D2 (Pixel 6a, sala 10 × 5 m)
 
-Os brutos D2 (pares CSV/JSON) não são versionados; por padrão são lidos de `Fingerprints/Fingerprints`
+Os brutos D2 (pares CSV/JSON) não são versionados (estão no [pacote de dados brutos](https://drive.google.com/file/d/162hXXJ9EjrdOFogWG4sqkHxYsMkD2SVn/view?usp=sharing)); por padrão são lidos de `Fingerprints/Fingerprints`
 na raiz do clone (ou de `TRACKERAPP_D2_DIR`). Com o pacote de serving já preparado (`.local/bootstrap/serving`,
 ver [API.md](applications/ml/API.md)), um único comando sobe tudo, a partir de `applications/ml`:
 
