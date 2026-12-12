@@ -3,7 +3,7 @@
 ## Dados brutos
 
 Os notebooks que recalculam os resultados leem as gravações brutas, que não estão no Git e ficam num
-pacote à parte: [`dados-brutos-bluepoint.zip`](https://drive.google.com/file/d/162hXXJ9EjrdOFogWG4sqkHxYsMkD2SVn/view?usp=sharing) (cerca de 2 MB, no Google Drive). Baixe e extraia o
+pacote à parte: [`dados-brutos-bluepoint.zip`](https://drive.google.com/file/d/1gDJyOPOeWS4v32OHmjMcHKwondEYyUeX/view?usp=sharing) (cerca de 2 MB, no Google Drive). Baixe e extraia o
 pacote na **raiz do repositório**:
 
 ```

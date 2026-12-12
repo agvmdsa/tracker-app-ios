@@ -25,7 +25,7 @@ Grupo 4 da disciplina de Sistemas Embarcados (CESAR School).
   do modelo D1 e resultados das bases D1 e D2)
 - **API de ML:** https://bluepoint-ml-production.up.railway.app (`/ml/health`, `/ml/metrics`,
   `/ml/predictions`), lida pelo painel de ML
-- **Dados brutos D1 e D2:** [`dados-brutos-bluepoint.zip`](https://drive.google.com/file/d/162hXXJ9EjrdOFogWG4sqkHxYsMkD2SVn/view?usp=sharing) (cerca de 2 MB), para reproduzir
+- **Dados brutos D1 e D2:** [`dados-brutos-bluepoint.zip`](https://drive.google.com/file/d/1gDJyOPOeWS4v32OHmjMcHKwondEYyUeX/view?usp=sharing) (cerca de 2 MB), para reproduzir
   os notebooks; ver [notebooks/ml](notebooks/ml/README.md#dados-brutos)
 
 O código do app iOS ainda usa o nome antigo, TrackerApp (`com.airtagclone.TrackerApp`), e o pacote
@@ -129,7 +129,7 @@ O modelo em uso na API continua sendo a Random Forest de referência.
 
 ### Base D2 (Pixel 6a, sala 10 × 5 m)
 
-Os brutos D2 (pares CSV/JSON) não são versionados (estão no [pacote de dados brutos](https://drive.google.com/file/d/162hXXJ9EjrdOFogWG4sqkHxYsMkD2SVn/view?usp=sharing)); por padrão são lidos de `Fingerprints/Fingerprints`
+Os brutos D2 (pares CSV/JSON) não são versionados (estão no [pacote de dados brutos](https://drive.google.com/file/d/1gDJyOPOeWS4v32OHmjMcHKwondEYyUeX/view?usp=sharing)); por padrão são lidos de `Fingerprints/Fingerprints`
 na raiz do clone (ou de `TRACKERAPP_D2_DIR`). Com o pacote de serving já preparado (`.local/bootstrap/serving`,
 ver [API.md](applications/ml/API.md)), um único comando sobe tudo, a partir de `applications/ml`:
 
